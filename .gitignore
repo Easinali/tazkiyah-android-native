@@ -1,0 +1,15 @@
+# Ignore Gradle build outputs and caches
+.gradle/
+build/
+app/build/
+
+# Ignore local configuration & Android Studio files
+*.iml
+.idea/
+local.properties
+.DS_Store
+
+# Captures and logs
+captures/
+.externalNativeBuild/
+.cxx/

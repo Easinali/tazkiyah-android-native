@@ -1,0 +1,185 @@
+package app.tazkiyah.prayer.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Brightness5
+import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.model.DayPrayerSchedule
+import app.tazkiyah.prayer.ui.theme.HindSiliguri
+import app.tazkiyah.prayer.ui.theme.LocalAppColors
+
+@Composable
+fun SunNaflSection(
+    schedule: DayPrayerSchedule,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalAppColors.current
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // 1. Sunrise & Sunset Card
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.border, RoundedCornerShape(18.dp))
+                .padding(14.dp)
+        ) {
+            Text(
+                text = "সূর্যোদয়, সূর্যাস্ত ও রোজা ওয়াক্ত",
+                color = colors.text,
+                fontFamily = HindSiliguri,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SunItem(
+                    label = "সাহরির শেষ",
+                    time = schedule.sahri.time12Bn,
+                    icon = Icons.Default.NightsStay,
+                    iconColor = colors.primary
+                )
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(30.dp)
+                        .background(colors.border)
+                )
+                SunItem(
+                    label = "সূর্যোদয়",
+                    time = schedule.sunrise.time12Bn,
+                    icon = Icons.Default.Brightness5,
+                    iconColor = Color(0xFFD97706)
+                )
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(30.dp)
+                        .background(colors.border)
+                )
+                SunItem(
+                    label = "সূর্যাস্ত / ইফতার",
+                    time = schedule.sunset.time12Bn,
+                    icon = Icons.Default.Brightness6,
+                    iconColor = Color(0xFFE11D48)
+                )
+            }
+        }
+
+        // 2. Nafl Prayers List
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.border, RoundedCornerShape(18.dp))
+                .padding(14.dp)
+        ) {
+            Text(
+                text = "নফল সালাতের সময়সূচী",
+                color = colors.text,
+                fontFamily = HindSiliguri,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+
+            schedule.naflPrayers.forEachIndexed { index, nafl ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = nafl.nameBn,
+                            color = colors.text,
+                            fontFamily = HindSiliguri,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                        Text(
+                            text = "${nafl.startBn} - ${nafl.endBn}",
+                            color = colors.primary,
+                            fontFamily = HindSiliguri,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = nafl.benefitBn,
+                        color = colors.textSecondary,
+                        fontFamily = HindSiliguri,
+                        fontSize = 11.sp
+                    )
+                }
+                if (index < schedule.naflPrayers.size - 1) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(colors.border.copy(alpha = 0.6f))
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SunItem(
+    label: String,
+    time: String,
+    icon: ImageVector,
+    iconColor: Color
+) {
+    val colors = LocalAppColors.current
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = iconColor,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            color = colors.textSecondary,
+            fontFamily = HindSiliguri,
+            fontSize = 11.sp
+        )
+        Text(
+            text = time,
+            color = colors.text,
+            fontFamily = HindSiliguri,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp
+        )
+    }
+}

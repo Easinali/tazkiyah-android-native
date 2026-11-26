@@ -1,0 +1,86 @@
+package app.tazkiyah.prayer.data.repository
+
+import app.tazkiyah.prayer.data.model.District
+
+object DistrictsRepository {
+    val defaultDistrict = District(
+        id = "dhaka",
+        nameBn = "ঢাকা",
+        nameEn = "Dhaka",
+        offset = 0,
+        lat = 23.8103,
+        lng = 90.4125,
+        division = "Dhaka"
+    )
+
+    val districts = listOf(
+        District("dhaka", "ঢাকা", "Dhaka", 0, 23.8103, 90.4125, "Dhaka"),
+        District("gazipur", "গাজীপুর", "Gazipur", 0, 23.9999, 90.4203, "Dhaka"),
+        District("narayanganj", "নারায়ণগঞ্জ", "Narayanganj", -1, 23.6238, 90.5, "Dhaka"),
+        District("narsingdi", "নরসিংদী", "Narsingdi", -2, 23.9322, 90.7154, "Dhaka"),
+        District("manikganj", "মানিকগঞ্জ", "Manikganj", 2, 23.8617, 90.0003, "Dhaka"),
+        District("munshiganj", "মুন্সীগঞ্জ", "Munshiganj", -1, 23.4981, 90.5372, "Dhaka"),
+        District("tangail", "টাঙ্গাইল", "Tangail", 2, 24.2513, 89.9167, "Dhaka"),
+        District("kishoreganj", "কিশোরগঞ্জ", "Kishoreganj", -3, 24.4449, 90.7766, "Dhaka"),
+        District("faridpur", "ফরিদপুর", "Faridpur", 3, 23.6071, 89.8429, "Dhaka"),
+        District("gopalganj", "গোপালগঞ্জ", "Gopalganj", 3, 23.0051, 89.8266, "Dhaka"),
+        District("madaripur", "মাদারীপুর", "Madaripur", 1, 23.1641, 90.1897, "Dhaka"),
+        District("rajbari", "রাজবাড়ী", "Rajbari", 4, 23.7574, 89.6445, "Dhaka"),
+        District("shariatpur", "শরীয়তপুর", "Shariatpur", 0, 23.2423, 90.4348, "Dhaka"),
+        District("chattogram", "চট্টগ্রাম", "Chattogram", -5, 22.3569, 91.7832, "Chattogram"),
+        District("coxsbazar", "কক্সবাজার", "Cox's Bazar", -6, 21.4272, 92.0058, "Chattogram"),
+        District("cumilla", "কুমিল্লা", "Cumilla", -3, 23.4607, 91.1809, "Chattogram"),
+        District("feni", "ফেনী", "Feni", -4, 23.0187, 91.3966, "Chattogram"),
+        District("brahmanbaria", "ব্রাহ্মণবাড়িয়া", "Brahmanbaria", -3, 23.9571, 91.1119, "Chattogram"),
+        District("chandpur", "চাঁদপুর", "Chandpur", -1, 23.2333, 90.6667, "Chattogram"),
+        District("noakhali", "নোয়াখালী", "Noakhali", -3, 22.8696, 91.0994, "Chattogram"),
+        District("lakshmipur", "লক্ষ্মীপুর", "Lakshmipur", -2, 22.9425, 90.8412, "Chattogram"),
+        District("rangamati", "রাঙ্গামাটি", "Rangamati", -7, 22.7324, 92.2985, "Chattogram"),
+        District("bandarban", "বান্দরবান", "Bandarban", -6, 22.1953, 92.2184, "Chattogram"),
+        District("khagrachhari", "খাগড়াছড়ি", "Khagrachhari", -6, 23.1193, 91.9847, "Chattogram"),
+        District("sylhet", "সিলেট", "Sylhet", -6, 24.8949, 91.8687, "Sylhet"),
+        District("moulvibazar", "মৌলভীবাজার", "Moulvibazar", -6, 24.4829, 91.7774, "Sylhet"),
+        District("habiganj", "হবিগঞ্জ", "Habiganj", -4, 24.3749, 91.4155, "Sylhet"),
+        District("sunamganj", "সুনামগঞ্জ", "Sunamganj", -5, 25.0658, 91.395, "Sylhet"),
+        District("rajshahi", "রাজশাহী", "Rajshahi", 7, 24.3745, 88.6042, "Rajshahi"),
+        District("bogra", "বগুড়া", "Bogra", 4, 24.8465, 89.3777, "Rajshahi"),
+        District("pabna", "পাবনা", "Pabna", 5, 24.0129, 89.2458, "Rajshahi"),
+        District("sirajganj", "সিরাজগঞ্জ", "Sirajganj", 3, 24.4534, 89.7008, "Rajshahi"),
+        District("natore", "নাটোর", "Natore", 6, 24.4206, 88.9324, "Rajshahi"),
+        District("naogaon", "নওগাঁ", "Naogaon", 7, 24.7936, 88.9318, "Rajshahi"),
+        District("chapai_nawabganj", "চাঁপাইনবাবগঞ্জ", "Chapai Nawabganj", 9, 24.5965, 88.2776, "Rajshahi"),
+        District("joypurhat", "জয়পুরহাট", "Joypurhat", 5, 25.0968, 89.0227, "Rajshahi"),
+        District("khulna", "খুলনা", "Khulna", 4, 22.8456, 89.5403, "Khulna"),
+        District("jashore", "যশোর", "Jashore", 5, 23.1664, 89.2081, "Khulna"),
+        District("kushtia", "কুষ্টিয়া", "Kushtia", 6, 23.9013, 89.1205, "Khulna"),
+        District("jhenaidah", "ঝিনাইদহ", "Jhenaidah", 5, 23.545, 89.1726, "Khulna"),
+        District("satkhira", "সাতক্ষীরা", "Satkhira", 6, 22.7185, 89.0705, "Khulna"),
+        District("chuadanga", "চুয়াডাঙ্গা", "Chuadanga", 7, 23.6402, 88.8418, "Khulna"),
+        District("meherpur", "মেহেরপুর", "Meherpur", 8, 23.7622, 88.6318, "Khulna"),
+        District("bagerhat", "বাগেরহাট", "Bagerhat", 3, 22.6516, 89.7859, "Khulna"),
+        District("magura", "মাগুরা", "Magura", 4, 23.4873, 89.4199, "Khulna"),
+        District("narail", "নড়াইল", "Narail", 3, 23.1725, 89.5127, "Khulna"),
+        District("barishal", "বরিশাল", "Barishal", 1, 22.701, 90.3535, "Barishal"),
+        District("bhola", "ভোলা", "Bhola", -1, 22.6859, 90.6481, "Barishal"),
+        District("patuakhali", "পটুয়াখালী", "Patuakhali", 1, 22.3596, 90.3298, "Barishal"),
+        District("pirojpur", "পিরোজপুর", "Pirojpur", 2, 22.5841, 89.972, "Barishal"),
+        District("jhalokati", "ঝালকাঠি", "Jhalokati", 1, 22.6406, 90.1987, "Barishal"),
+        District("barguna", "বরগুনা", "Barguna", 1, 22.157, 90.1256, "Barishal"),
+        District("rangpur", "রংপুর", "Rangpur", 5, 25.7439, 89.2752, "Rangpur"),
+        District("dinajpur", "দিনাজপুর", "Dinajpur", 7, 25.6217, 88.6355, "Rangpur"),
+        District("gaibandha", "গাইবান্ধা", "Gaibandha", 3, 25.3288, 89.5403, "Rangpur"),
+        District("kurigram", "কুড়িগ্রাম", "Kurigram", 3, 25.8054, 89.6362, "Rangpur"),
+        District("lalmonirhat", "লালমনিরহাট", "Lalmonirhat", 4, 25.9923, 89.2847, "Rangpur"),
+        District("nilphamari", "নীলফামারী", "Nilphamari", 7, 25.9318, 88.856, "Rangpur"),
+        District("panchagarh", "পঞ্চগড়", "Panchagarh", 10, 26.3411, 88.5542, "Rangpur"),
+        District("thakurgaon", "ঠাকুরগাঁও", "Thakurgaon", 9, 26.0337, 88.4617, "Rangpur"),
+        District("mymensingh", "ময়মনসিংহ", "Mymensingh", 0, 24.7471, 90.4203, "Mymensingh"),
+        District("jamalpur", "জামালপুর", "Jamalpur", 2, 24.9375, 89.9378, "Mymensingh"),
+        District("netrokona", "নেত্রকোণা", "Netrokona", -2, 24.871, 90.7277, "Mymensingh"),
+        District("sherpur", "শেরপুর", "Sherpur", 2, 25.0205, 90.0153, "Mymensingh"),
+    )
+
+    fun getDistrictById(id: String): District {
+        return districts.find { it.id == id } ?: defaultDistrict
+    }
+}

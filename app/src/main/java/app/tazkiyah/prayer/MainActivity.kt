@@ -1,0 +1,162 @@
+package app.tazkiyah.prayer
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.tazkiyah.prayer.ui.components.AppTab
+import app.tazkiyah.prayer.ui.components.BottomNavigationBar
+import app.tazkiyah.prayer.ui.screens.home.HomeScreen
+import app.tazkiyah.prayer.ui.screens.home.HomeViewModel
+import app.tazkiyah.prayer.ui.theme.AppThemeMode
+import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.TazkiyahTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            val homeViewModel: HomeViewModel = viewModel()
+            val uiState by homeViewModel.uiState.collectAsState()
+            var currentTab by remember { mutableStateOf(AppTab.HOME) }
+
+            TazkiyahTheme(themeMode = uiState.themeMode) {
+                val appColors = LocalAppColors.current
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = appColors.bg,
+                    bottomBar = {
+                        BottomNavigationBar(
+                            currentTab = currentTab,
+                            onTabSelected = { currentTab = it }
+                        )
+                    }
+                ) { innerPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = innerPadding.calculateBottomPadding())
+                    ) {
+                        when (currentTab) {
+                            AppTab.HOME -> {
+                                HomeScreen(
+                                    viewModel = homeViewModel,
+                                    onDistrictClick = { /* Will open District modal */ },
+                                    onQiblaClick = { /* Will open Qibla modal */ },
+                                    onMosqueClick = { currentTab = AppTab.MOSQUE },
+                                    onTasbihClick = { /* Will open Tasbih modal */ }
+                                )
+                            }
+                            AppTab.QURAN -> PlaceholderMigrationScreen(
+                                title = "আল-কুরআন",
+                                subtitle = "সূরা তালিকা, অডিও তিলাওয়াত ও তাফসীর",
+                                phase = "Phase 2"
+                            )
+                            AppTab.HADITH -> PlaceholderMigrationScreen(
+                                title = "হাদিস গ্রন্থ",
+                                subtitle = "সহীহ বুখারী, মুসলিম ও অন্যান্য গ্রন্থ",
+                                phase = "Phase 2"
+                            )
+                            AppTab.DUA -> PlaceholderMigrationScreen(
+                                title = "দৈনন্দিন দু'আ",
+                                subtitle = "হিসনুল মুসলিম ও বিষয়ভিত্তিক দু'আ",
+                                phase = "Phase 2"
+                            )
+                            AppTab.MOSQUE -> PlaceholderMigrationScreen(
+                                title = "কাছের মসজিদ ও জামা'আত",
+                                subtitle = "মসজিদ ডিরেক্টরি ও জামা'আতের সময়সূচী",
+                                phase = "Phase 2"
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PlaceholderMigrationScreen(
+    title: String,
+    subtitle: String,
+    phase: String
+) {
+    val appColors = LocalAppColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(appColors.bg)
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = title,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = appColors.text,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = subtitle,
+                fontSize = 15.sp,
+                color = appColors.subtext,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = appColors.primary.copy(alpha = 0.12f),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                    )
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = "🚧 মাইগ্রেশন প্রক্রিয়াধীন ($phase-এ স্থানান্তরিত হবে)",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = appColors.primary,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "ইউজার রিকুয়েস্ট অনুযায়ী কোনো ফেক বা সিম্প্লিফায়েড স্ক্রিন প্রদর্শন করা হচ্ছে না।\nআসল সোর্স কোডের শতভাগ লজিক নিয়ে ধাপে ধাপে এটি নেটিভ কোডবেসে যুক্ত হবে।",
+                fontSize = 12.sp,
+                color = appColors.subtext.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center,
+                lineHeight = 18.sp
+            )
+        }
+    }
+}
