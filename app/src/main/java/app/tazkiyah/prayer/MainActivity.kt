@@ -30,8 +30,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.tazkiyah.prayer.ui.components.AppTab
 import app.tazkiyah.prayer.ui.components.BottomNavigationBar
+import app.tazkiyah.prayer.ui.screens.dua.DuaScreen
+import app.tazkiyah.prayer.ui.screens.hadith.HadithScreen
 import app.tazkiyah.prayer.ui.screens.home.HomeScreen
 import app.tazkiyah.prayer.ui.screens.home.HomeViewModel
+import app.tazkiyah.prayer.ui.screens.mosque.MosqueScreen
+import app.tazkiyah.prayer.ui.screens.quran.QuranScreen
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.TazkiyahTheme
@@ -72,26 +76,34 @@ class MainActivity : ComponentActivity() {
                                     onTasbihClick = { /* Will open Tasbih modal */ }
                                 )
                             }
-                            AppTab.QURAN -> PlaceholderMigrationScreen(
-                                title = "আল-কুরআন",
-                                subtitle = "সূরা তালিকা, অডিও তিলাওয়াত ও তাফসীর",
-                                phase = "Phase 2"
-                            )
-                            AppTab.HADITH -> PlaceholderMigrationScreen(
-                                title = "হাদিস গ্রন্থ",
-                                subtitle = "সহীহ বুখারী, মুসলিম ও অন্যান্য গ্রন্থ",
-                                phase = "Phase 2"
-                            )
-                            AppTab.DUA -> PlaceholderMigrationScreen(
-                                title = "দৈনন্দিন দু'আ",
-                                subtitle = "হিসনুল মুসলিম ও বিষয়ভিত্তিক দু'আ",
-                                phase = "Phase 2"
-                            )
-                            AppTab.MOSQUE -> PlaceholderMigrationScreen(
-                                title = "কাছের মসজিদ ও জামা'আত",
-                                subtitle = "মসজিদ ডিরেক্টরি ও জামা'আতের সময়সূচী",
-                                phase = "Phase 2"
-                            )
+                            AppTab.QURAN -> {
+                                QuranScreen(
+                                    onSurahClick = { surah ->
+                                        // Opened surah
+                                    }
+                                )
+                            }
+                            AppTab.HADITH -> {
+                                HadithScreen(
+                                    onBookClick = { book ->
+                                        // Opened hadith book
+                                    }
+                                )
+                            }
+                            AppTab.DUA -> {
+                                DuaScreen(
+                                    onCategoryClick = { category ->
+                                        // Opened category
+                                    }
+                                )
+                            }
+                            AppTab.MOSQUE -> {
+                                MosqueScreen(
+                                    onMosqueClick = { mosque ->
+                                        // Opened mosque detail
+                                    }
+                                )
+                            }
                         }
                     }
                 }
