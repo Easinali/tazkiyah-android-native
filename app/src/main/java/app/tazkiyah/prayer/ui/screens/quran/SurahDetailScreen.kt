@@ -33,8 +33,9 @@ import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.BackHandler
 
 @Composable
 fun SurahDetailScreen(
@@ -43,9 +44,15 @@ fun SurahDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val context = LocalContext.current
 
-    var verses by remember { mutableStateOf<List<Verse>>(QuranVerseRepository.localVerses[surah.number] ?: emptyList()) }
-    var isLoading by remember { mutableStateOf(verses.isEmpty()) }
+    // BackHandler to guarantee Back button in Surah detail returns to list
+    BackHandler {
+        onBack()
+    }
+
+    var verses by remember { mutableStateOf<List<Verse>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     // Audio Player States
@@ -73,62 +80,14 @@ fun SurahDetailScreen(
         }
     }
 
-    // Remote Fetch if verses are not locally present
+    // Fully offline loading from bundled JSON database (100% offline verified)
     LaunchedEffect(surah.number) {
-        if (verses.size >= surah.totalAyah) {
-            isLoading = false
-            return@LaunchedEffect
-        }
         isLoading = true
         withContext(Dispatchers.IO) {
-            try {
-                val urlStr = "https://api.alquran.cloud/v1/surah/${surah.number}/editions/quran-uthmani,bn.bengali"
-                val conn = URL(urlStr).openConnection() as HttpURLConnection
-                conn.connectTimeout = 8000
-                conn.readTimeout = 8000
-                val stream = conn.inputStream
-                val text = stream.bufferedReader().use { it.readText() }
-                val root = JSONObject(text)
-                if (root.getInt("code") == 200) {
-                    val data = root.getJSONArray("data")
-                    val arAyahs = data.getJSONObject(0).getJSONArray("ayahs")
-                    val bnAyahs = data.getJSONObject(1).getJSONArray("ayahs")
-
-                    val fetched = mutableListOf<Verse>()
-                    for (i in 0 until arAyahs.length()) {
-                        val arObj = arAyahs.getJSONObject(i)
-                        val bnObj = bnAyahs.getJSONObject(i)
-                        var arText = arObj.getString("text")
-                        val num = arObj.getInt("numberInSurah")
-
-                        // Strip Bismillah from verse 1 for surahs 2..114
-                        if (surah.number != 9 && num == 1) {
-                            val bismillah = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
-                            if (arText.startsWith(bismillah)) {
-                                arText = arText.substring(bismillah.length).trim()
-                            }
-                        }
-
-                        fetched.add(
-                            Verse(
-                                num = num,
-                                ar = arText,
-                                bn = bnObj.getString("text")
-                            )
-                        )
-                    }
-                    withContext(Dispatchers.Main) {
-                        verses = fetched
-                        isLoading = false
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    if (verses.isEmpty()) {
-                        errorMessage = "ইন্টারনেট সংযোগ নেই। অফলাইন সূরার জন্য সূরা ফাতিহা, ইনশিরাহ বা চার কুল দেখুন।"
-                    }
-                    isLoading = false
-                }
+            val list = QuranVerseRepository.getVersesForSurah(context, surah.number)
+            withContext(Dispatchers.Main) {
+                verses = list
+                isLoading = false
             }
         }
     }
@@ -216,6 +175,7 @@ fun SurahDetailScreen(
                                     isPlaying = false
                                 } catch (_: Exception) {}
                             } else {
+                                Toast.makeText(context, "অনলাইন অডিও তিলাওয়াত লোড হচ্ছে (ইন্টারনেট প্রয়োজন)", Toast.LENGTH_SHORT).show()
                                 isAudioBuffering = true
                                 val audioUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${surah.number}.mp3"
                                 try {
@@ -233,6 +193,7 @@ fun SurahDetailScreen(
                                     mediaPlayer.setOnErrorListener { _, _, _ ->
                                         isAudioBuffering = false
                                         isPlaying = false
+                                        Toast.makeText(context, "অডিও তিলাওয়াত প্লে করা সম্ভব হয়নি (ইন্টারনেট চেক করুন)", Toast.LENGTH_SHORT).show()
                                         true
                                     }
                                 } catch (e: Exception) {

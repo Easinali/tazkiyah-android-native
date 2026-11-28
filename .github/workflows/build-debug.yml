@@ -29,9 +29,9 @@ jobs:
       - name: Grant Execute Permission to Gradlew
         run: chmod +x gradlew
 
-      - name: Build Clean Debug APK with Gradle
+      - name: Run Unit Tests and Assemble Debug APK with Gradle
         run: |
-          ./gradlew --no-daemon --console=plain clean assembleDebug 2>&1 | tee raw_build.log
+          ./gradlew --no-daemon --console=plain clean testDebugUnitTest assembleDebug 2>&1 | tee raw_build.log
           echo "Generated APK files:"
           find app/build/outputs/ -type f -name "*.apk" || true
 

@@ -1,6 +1,10 @@
 package app.tazkiyah.prayer
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -49,15 +53,45 @@ class MainActivity : ComponentActivity() {
             var currentTab by remember { mutableStateOf(AppTab.HOME) }
             var selectedSurah by remember { mutableStateOf<Surah?>(null) }
 
+            // Back-button hierarchy handling:
+            // 1. If inside Surah Detail -> BackHandler inside SurahDetailScreen returns to Quran list (selectedSurah = null)
+            // 2. If non-Home tab (Quran, Hadith, Dua, Mosque) and not in detail -> Back returns to Home tab
+            // 3. At Home tab -> Double back within 2 seconds to exit app
+            var lastBackPressTime by remember { mutableLongStateOf(0L) }
+            val context = androidx.compose.ui.platform.LocalContext.current
+
+            BackHandler(enabled = true) {
+                if (selectedSurah != null) {
+                    selectedSurah = null
+                } else if (currentTab != AppTab.HOME) {
+                    currentTab = AppTab.HOME
+                } else {
+                    val currentTime = System.currentTimeMillis()
+                    if (currentTime - lastBackPressTime < 2000) {
+                        (context as? android.app.Activity)?.finish()
+                    } else {
+                        lastBackPressTime = currentTime
+                        Toast.makeText(context, "অ্যাপ বন্ধ করতে আবার ব্যাক চাপুন", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+
             TazkiyahTheme(themeMode = uiState.themeMode) {
                 val appColors = LocalAppColors.current
                 Scaffold(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .safeDrawingPadding(),
                     containerColor = appColors.bg,
                     bottomBar = {
                         BottomNavigationBar(
                             currentTab = currentTab,
-                            onTabSelected = { currentTab = it }
+                            onTabSelected = { tab ->
+                                if (tab == AppTab.QURAN) {
+                                    selectedSurah = null
+                                }
+                                currentTab = tab
+                            }
                         )
                     }
                 ) { innerPadding ->
