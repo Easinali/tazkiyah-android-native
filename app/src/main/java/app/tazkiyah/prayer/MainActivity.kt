@@ -30,12 +30,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.tazkiyah.prayer.ui.components.AppTab
 import app.tazkiyah.prayer.ui.components.BottomNavigationBar
-import app.tazkiyah.prayer.ui.screens.dua.DuaScreen
-import app.tazkiyah.prayer.ui.screens.hadith.HadithScreen
+import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.ui.screens.home.HomeScreen
 import app.tazkiyah.prayer.ui.screens.home.HomeViewModel
-import app.tazkiyah.prayer.ui.screens.mosque.MosqueScreen
 import app.tazkiyah.prayer.ui.screens.quran.QuranScreen
+import app.tazkiyah.prayer.ui.screens.quran.SurahDetailScreen
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.TazkiyahTheme
@@ -48,6 +47,7 @@ class MainActivity : ComponentActivity() {
             val homeViewModel: HomeViewModel = viewModel()
             val uiState by homeViewModel.uiState.collectAsState()
             var currentTab by remember { mutableStateOf(AppTab.HOME) }
+            var selectedSurah by remember { mutableStateOf<Surah?>(null) }
 
             TazkiyahTheme(themeMode = uiState.themeMode) {
                 val appColors = LocalAppColors.current
@@ -77,33 +77,34 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             AppTab.QURAN -> {
-                                QuranScreen(
-                                    onSurahClick = { surah ->
-                                        // Opened surah
-                                    }
-                                )
+                                if (selectedSurah != null) {
+                                    SurahDetailScreen(
+                                        surah = selectedSurah!!,
+                                        onBack = { selectedSurah = null }
+                                    )
+                                } else {
+                                    QuranScreen(
+                                        onSurahClick = { surah ->
+                                            selectedSurah = surah
+                                        }
+                                    )
+                                }
                             }
-                            AppTab.HADITH -> {
-                                HadithScreen(
-                                    onBookClick = { book ->
-                                        // Opened hadith book
-                                    }
-                                )
-                            }
-                            AppTab.DUA -> {
-                                DuaScreen(
-                                    onCategoryClick = { category ->
-                                        // Opened category
-                                    }
-                                )
-                            }
-                            AppTab.MOSQUE -> {
-                                MosqueScreen(
-                                    onMosqueClick = { mosque ->
-                                        // Opened mosque detail
-                                    }
-                                )
-                            }
+                            AppTab.HADITH -> PlaceholderMigrationScreen(
+                                title = "হাদিস গ্রন্থ",
+                                subtitle = "সহীহ বুখারী, মুসলিম ও অন্যান্য গ্রন্থ",
+                                phase = "Pending"
+                            )
+                            AppTab.DUA -> PlaceholderMigrationScreen(
+                                title = "দৈনন্দিন দু'আ",
+                                subtitle = "হিসনুল মুসলিম ও বিষয়ভিত্তিক দু'আ",
+                                phase = "Pending"
+                            )
+                            AppTab.MOSQUE -> PlaceholderMigrationScreen(
+                                title = "কাছের মসজিদ ও জামা'আত",
+                                subtitle = "মসজিদ ডিরেক্টরি ও জামা'আতের সময়সূচী",
+                                phase = "Pending"
+                            )
                         }
                     }
                 }
