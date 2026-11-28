@@ -141,7 +141,7 @@ fun PlaceholderMigrationScreen(
             Text(
                 text = subtitle,
                 fontSize = 15.sp,
-                color = appColors.subtext,
+                color = appColors.textSecondary,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(20.dp))
@@ -165,7 +165,7 @@ fun PlaceholderMigrationScreen(
             Text(
                 text = "ইউজার রিকুয়েস্ট অনুযায়ী কোনো ফেক বা সিম্প্লিফায়েড স্ক্রিন প্রদর্শন করা হচ্ছে না।\nআসল সোর্স কোডের শতভাগ লজিক নিয়ে ধাপে ধাপে এটি নেটিভ কোডবেসে যুক্ত হবে।",
                 fontSize = 12.sp,
-                color = appColors.subtext.copy(alpha = 0.8f),
+                color = appColors.textSecondary.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
                 lineHeight = 18.sp
             )
