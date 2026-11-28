@@ -44,10 +44,10 @@ val LocalAppColors = androidx.compose.runtime.staticCompositionLocalOf {
 
 @Composable
 fun TazkiyahTheme(
-    mode: AppThemeMode = AppThemeMode.LIGHT,
+    themeMode: AppThemeMode = AppThemeMode.LIGHT,
     content: @Composable () -> Unit
 ) {
-    val customColors = when (mode) {
+    val customColors = when (themeMode) {
         AppThemeMode.DARK -> CustomColors(
             bg = DarkBg,
             surface = DarkSurface,
@@ -93,8 +93,8 @@ fun TazkiyahTheme(
             window.statusBarColor = customColors.bg.toArgb()
             window.navigationBarColor = customColors.surface.toArgb()
             val insetsController = WindowCompat.getInsetsController(window, view)
-            insetsController.isAppearanceLightStatusBars = mode != AppThemeMode.DARK
-            insetsController.isAppearanceLightNavigationBars = mode != AppThemeMode.DARK
+            insetsController.isAppearanceLightStatusBars = themeMode != AppThemeMode.DARK
+            insetsController.isAppearanceLightNavigationBars = themeMode != AppThemeMode.DARK
         }
     }
 

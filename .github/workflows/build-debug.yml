@@ -33,9 +33,28 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Debug APK with Gradle
-        run: ./gradlew assembleDebug --stacktrace
+        id: gradle_build
+        continue-on-error: true
+        run: |
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build_log.txt
+
+      - name: Upload Build Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: build_log.txt
+          retention-days: 7
+
+      - name: Check Build Status
+        if: steps.gradle_build.outcome != 'success'
+        run: |
+          echo "Gradle build failed! Inspecting errors from log:"
+          grep -E "e: |ERROR:|FAILURE:" build_log.txt || tail -n 50 build_log.txt
+          exit 1
 
       - name: Upload Debug APK Artifact
+        if: steps.gradle_build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: tazkiyah-debug-apk
