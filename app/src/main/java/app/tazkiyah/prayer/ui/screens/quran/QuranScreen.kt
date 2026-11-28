@@ -90,7 +90,7 @@ fun QuranScreen(
                 },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Search,
+                        imageVector = Icons.Filled.Search,
                         contentDescription = "Search",
                         tint = colors.textSecondary
                     )

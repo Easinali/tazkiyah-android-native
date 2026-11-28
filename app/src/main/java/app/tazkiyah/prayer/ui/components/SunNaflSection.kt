@@ -56,7 +56,7 @@ fun SunNaflSection(
                 SunItem(
                     label = "সাহরির শেষ",
                     time = schedule.sahri.time12Bn,
-                    icon = Icons.Default.NightsStay,
+                    icon = Icons.Filled.NightsStay,
                     iconColor = colors.primary
                 )
                 Box(
@@ -68,7 +68,7 @@ fun SunNaflSection(
                 SunItem(
                     label = "সূর্যোদয়",
                     time = schedule.sunrise.time12Bn,
-                    icon = Icons.Default.Brightness5,
+                    icon = Icons.Filled.Brightness5,
                     iconColor = Color(0xFFD97706)
                 )
                 Box(
@@ -80,7 +80,7 @@ fun SunNaflSection(
                 SunItem(
                     label = "সূর্যাস্ত / ইফতার",
                     time = schedule.sunset.time12Bn,
-                    icon = Icons.Default.Brightness6,
+                    icon = Icons.Filled.Brightness6,
                     iconColor = Color(0xFFE11D48)
                 )
             }

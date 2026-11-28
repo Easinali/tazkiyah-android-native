@@ -106,7 +106,7 @@ fun MosqueItemCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Mosque,
+                        imageVector = Icons.Filled.Mosque,
                         contentDescription = "Mosque",
                         tint = colors.primary,
                         modifier = Modifier.size(22.dp)
@@ -127,7 +127,7 @@ fun MosqueItemCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.LocationOn,
+                            imageVector = Icons.Filled.LocationOn,
                             contentDescription = "Location",
                             tint = colors.textSecondary,
                             modifier = Modifier.size(13.dp)

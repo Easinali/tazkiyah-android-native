@@ -51,7 +51,7 @@ fun BottomNavigationBar(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppTab.values().forEach { tab ->
+            AppTab.entries.forEach { tab ->
                 val isSelected = tab == currentTab
                 val icon = when (tab) {
                     AppTab.HOME -> if (isSelected) Icons.Filled.AccessTimeFilled else Icons.Outlined.AccessTime

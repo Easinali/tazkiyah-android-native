@@ -55,7 +55,7 @@ fun TopMiniCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.CalendarToday,
+                    imageVector = Icons.Filled.CalendarToday,
                     contentDescription = "Date",
                     tint = colors.primary,
                     modifier = Modifier.size(18.dp)
@@ -90,7 +90,7 @@ fun TopMiniCard(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.LocationOn,
+                imageVector = Icons.Filled.LocationOn,
                 contentDescription = "Location",
                 tint = colors.primary,
                 modifier = Modifier.size(14.dp)

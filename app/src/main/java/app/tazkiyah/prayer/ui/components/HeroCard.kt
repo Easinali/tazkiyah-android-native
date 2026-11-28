@@ -69,7 +69,7 @@ fun HeroCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Brightness5,
+                            imageVector = Icons.Filled.Brightness5,
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.9f),
                             modifier = Modifier.size(14.dp)
@@ -104,7 +104,7 @@ fun HeroCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ArrowForward,
+                            imageVector = Icons.Filled.ArrowForward,
                             contentDescription = null,
                             tint = Color(0xFFFDE68A),
                             modifier = Modifier.size(14.dp)

@@ -54,7 +54,7 @@ fun WaqtCard(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isAlarmOn) Icons.Default.Notifications else Icons.Default.NotificationsOff,
+                imageVector = if (isAlarmOn) Icons.Filled.Notifications else Icons.Filled.NotificationsOff,
                 contentDescription = "Toggle Alarm",
                 tint = if (isAlarmOn) colors.primary else colors.textSecondary,
                 modifier = Modifier.size(18.dp)

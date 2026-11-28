@@ -30,7 +30,16 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Clean Debug APK with Gradle
-        run: ./gradlew --no-daemon --console=plain clean assembleDebug
+        run: |
+          ./gradlew --no-daemon --console=plain clean assembleDebug 2>&1 | tee raw_build.log
+
+      - name: Upload Build Log Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-diagnostics-log
+          path: raw_build.log
+          retention-days: 7
 
       - name: Upload Debug APK Artifact
         if: success()

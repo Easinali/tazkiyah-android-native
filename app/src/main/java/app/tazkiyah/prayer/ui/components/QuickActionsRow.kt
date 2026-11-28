@@ -37,19 +37,19 @@ fun QuickActionsRow(
     ) {
         QuickActionItem(
             title = "কিবলা কম্পাস",
-            icon = Icons.Default.CompassCalibration,
+            icon = Icons.Filled.CompassCalibration,
             onClick = onQiblaClick,
             modifier = Modifier.weight(1f)
         )
         QuickActionItem(
             title = "কাছের মসজিদ",
-            icon = Icons.Default.Mosque,
+            icon = Icons.Filled.Mosque,
             onClick = onMosqueClick,
             modifier = Modifier.weight(1f)
         )
         QuickActionItem(
             title = "ডিজিটাল তাসবিহ",
-            icon = Icons.Default.Fingerprint,
+            icon = Icons.Filled.Fingerprint,
             onClick = onTasbihClick,
             modifier = Modifier.weight(1f)
         )

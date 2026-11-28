@@ -101,9 +101,9 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 val icon = when (state.themeMode) {
-                    AppThemeMode.LIGHT -> Icons.Default.LightMode
-                    AppThemeMode.DARK -> Icons.Default.DarkMode
-                    AppThemeMode.NIGHT_RED -> Icons.Default.LocalFireDepartment
+                    AppThemeMode.LIGHT -> Icons.Filled.LightMode
+                    AppThemeMode.DARK -> Icons.Filled.DarkMode
+                    AppThemeMode.NIGHT_RED -> Icons.Filled.LocalFireDepartment
                 }
                 val iconColor = when (state.themeMode) {
                     AppThemeMode.LIGHT -> Color(0xFFD97706)
@@ -168,7 +168,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ChevronLeft,
+                            imageVector = Icons.Filled.ChevronLeft,
                             contentDescription = "Prev Day",
                             tint = colors.primary,
                             modifier = Modifier.size(18.dp)
@@ -205,7 +205,7 @@ fun HomeScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = Icons.Filled.ChevronRight,
                             contentDescription = "Next Day",
                             tint = colors.primary,
                             modifier = Modifier.size(18.dp)

@@ -70,7 +70,7 @@ fun DailyInspirationCard(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ContentCopy,
+                        imageVector = Icons.Filled.ContentCopy,
                         contentDescription = "Copy",
                         tint = colors.primary,
                         modifier = Modifier.size(14.dp)
@@ -153,7 +153,7 @@ fun DailyInspirationCard(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ContentCopy,
+                        imageVector = Icons.Filled.ContentCopy,
                         contentDescription = "Copy",
                         tint = colors.primary,
                         modifier = Modifier.size(14.dp)

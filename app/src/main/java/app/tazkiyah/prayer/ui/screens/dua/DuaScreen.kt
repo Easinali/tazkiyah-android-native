@@ -118,7 +118,7 @@ fun DuaCategoryItem(
         }
 
         Icon(
-            imageVector = Icons.Default.ChevronRight,
+            imageVector = Icons.Filled.ChevronRight,
             contentDescription = "Open",
             tint = colors.textSecondary,
             modifier = Modifier.size(20.dp)
