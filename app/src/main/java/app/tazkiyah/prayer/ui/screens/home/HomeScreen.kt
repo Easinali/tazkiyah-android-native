@@ -37,6 +37,7 @@ fun HomeScreen(
     onQiblaClick: () -> Unit,
     onMosqueClick: () -> Unit,
     onTasbihClick: () -> Unit,
+    onMenuClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -57,7 +58,11 @@ fun HomeScreen(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onMenuClick() }
+                    .padding(4.dp)
             ) {
                 Box(
                     modifier = Modifier

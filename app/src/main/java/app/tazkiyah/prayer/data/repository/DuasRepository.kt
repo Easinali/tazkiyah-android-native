@@ -1,24 +1,74 @@
 package app.tazkiyah.prayer.data.repository
 
+import android.content.Context
+import app.tazkiyah.prayer.data.model.Dua
 import app.tazkiyah.prayer.data.model.DuaCategory
+import org.json.JSONArray
+import org.json.JSONObject
 
 object DuasRepository {
-    val categories: List<DuaCategory> = listOf(
-        DuaCategory(id = "post_salah", nameBn = "ফরয সালাতের পর", nameEn = "After Fardh Salah", nameAr = "أذكار الصلاة", descBn = "সালাতের সালাম ফেরানোর পর পঠিত মাসনূন জিকির ও দোয়া"),
-        DuaCategory(id = "morning_evening", nameBn = "সকাল ও সন্ধ্যা", nameEn = "Morning & Evening", nameAr = "أذكار الصباح والمساء", descBn = "দিন ও রাতের শুরুতে বরকত ও সুরক্ষার সহিহ দোয়া"),
-        DuaCategory(id = "daily", nameBn = "প্রতিদিনের আমল", nameEn = "Daily Habits", nameAr = "الأعمال اليومية", descBn = "ঘুম, ঘর থেকে বের হওয়া, খাবার ও প্রাত্যহিক জীবনের আমল"),
-        DuaCategory(id = "healing", nameBn = "রোগ ও শেফা", nameEn = "Health & Healing", nameAr = "الشفاء والعافية", descBn = "শারীরিক অসুস্থতা, ব্যথা ও আরোগ্যের জন্য মাসনূন দোয়া"),
-        DuaCategory(id = "protection", nameBn = "বিপদ ও ঋণমুক্তি", nameEn = "Anxiety & Protection", nameAr = "تفريج الكرب", descBn = "দুশ্চিন্তা, ঋণ, বালা-মুসিবত ও অনিষ্ট থেকে সুরক্ষার দোয়া"),
-        DuaCategory(id = "forgiveness", nameBn = "তওবা ও ক্ষমা", nameEn = "Forgiveness", nameAr = "التوبة والاستغفار", descBn = "গুনাহ মাফ ও আল্লাহর সন্তুষ্টি লাভের খাঁটি ইস্তিগফার"),
-        DuaCategory(id = "parents", nameBn = "মা-বাবা ও পরিবার", nameEn = "Parents & Family", nameAr = "بر الوالدين والذرية", descBn = "পিতা-মাতার মাগফিরাত ও নেক সন্তানের কুরআনি দোয়া"),
-        DuaCategory(id = "travel", nameBn = "সফর ও ভ্রমণ", nameEn = "Travel", nameAr = "دعاء السفر", descBn = "যানবাহনে চড়া, নিরাপদ সফর ও ফিরে আসার দোয়া"),
-        DuaCategory(id = "jannah", nameBn = "জান্নাত ও মুক্তি", nameEn = "Jannah & Protection", nameAr = "طلب الجنة والنجاة", descBn = "জাহান্নাম থেকে মুক্তি ও জান্নাতুল ফিরদাউস প্রাপ্তির দোয়া"),
-        DuaCategory(id = "rabbana", nameBn = "রব্বানা দোয়া", nameEn = "Rabbana Duas", nameAr = "أدعية ربنا", descBn = "পবিত্র কুরআনুল কারীমে বর্ণিত ২২টি সর্বশ্রেষ্ঠ রব্বানা দোয়া"),
-        DuaCategory(id = "ramadan_fasting", nameBn = "রোজা ও রমজান", nameEn = "Ramadan & Fasting", nameAr = "الصيام ورمضان", descBn = "সেহরি, ইফতার, রোজা রাখা, লাইলাতুল কদর ও ঈদের মাসনূন দোয়া"),
-        DuaCategory(id = "food_drink", nameBn = "খাবার ও পানাহার", nameEn = "Food & Dining", nameAr = "الطعام والشراب", descBn = "খাবারের শুরু, ভুলে গেলে, খাবার সমাপ্তি ও মেহমানের দোয়া"),
-        DuaCategory(id = "knowledge_exam", nameBn = "জ্ঞান ও পড়াশোনা", nameEn = "Knowledge & Study", nameAr = "طلب العلم والفهم", descBn = "স্মৃতিশক্তি ও ইলম বৃদ্ধি, পরীক্ষা ও জটিলতা নিরসনের দোয়া"),
-        DuaCategory(id = "nature_weather", nameBn = "বৃষ্টি ও আবহাওয়া", nameEn = "Rain & Weather", nameAr = "المطر والرياح", descBn = "বৃষ্টি প্রার্থনা, মেঘের ডাক, ঝড়-তুফান ও নতুন চাঁদ দেখার দোয়া"),
-        DuaCategory(id = "hajj_umrah", nameBn = "হজ ও উমরাহ", nameEn = "Hajj & Umrah", nameAr = "الحج والعمرة", descBn = "তালবিয়া, তাওয়াফ, সায়ী ও আরাফাহ ময়দানের ফজিলতপূর্ণ দোয়া"),
-        DuaCategory(id = "janaza_grave", nameBn = "জানাযা ও কবর", nameEn = "Janaza & Graveyard", nameAr = "الجنائز والقبور", descBn = "মৃত ব্যক্তির মাগফিরাত, জানাযার সালাত ও কবর জিয়ারতের দোয়া"),
-    )
+
+    private var categoriesCache: List<DuaCategory>? = null
+    private var duasCache: List<Dua>? = null
+
+    fun getCategories(context: Context): List<DuaCategory> {
+        categoriesCache?.let { return it }
+        return try {
+            val json = context.assets.open("duas_bundled.json").bufferedReader().readText()
+            val root = JSONObject(json)
+            val cats = root.getJSONArray("categories")
+            val result = mutableListOf<DuaCategory>()
+            for (i in 0 until cats.length()) {
+                val c = cats.getJSONObject(i)
+                result.add(
+                    DuaCategory(
+                        id = c.getString("id"),
+                        nameBn = c.getString("nameBn"),
+                        nameEn = c.getString("nameEn"),
+                        nameAr = c.optString("nameAr", ""),
+                        icon = c.optString("icon", ""),
+                        descBn = c.optString("descBn", ""),
+                        descEn = c.optString("descEn", "")
+                    )
+                )
+            }
+            categoriesCache = result
+            result
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun getDuasForCategory(context: Context, categoryId: String): List<Dua> {
+        return getAllDuas(context).filter { it.category == categoryId }
+    }
+
+    fun getAllDuas(context: Context): List<Dua> {
+        duasCache?.let { return it }
+        return try {
+            val json = context.assets.open("duas_bundled.json").bufferedReader().readText()
+            val root = JSONObject(json)
+            val list = root.getJSONArray("duas")
+            val result = mutableListOf<Dua>()
+            for (i in 0 until list.length()) {
+                val d = list.getJSONObject(i)
+                result.add(
+                    Dua(
+                        id = d.getString("id"),
+                        category = d.getString("category"),
+                        titleBn = d.optString("titleBn", ""),
+                        titleEn = d.optString("titleEn", ""),
+                        arabic = d.optString("arabic", ""),
+                        transliteration = d.optString("transliteration", ""),
+                        translation = d.optString("translation", ""),
+                        reference = d.optString("reference", "")
+                    )
+                )
+            }
+            duasCache = result
+            result
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
 }

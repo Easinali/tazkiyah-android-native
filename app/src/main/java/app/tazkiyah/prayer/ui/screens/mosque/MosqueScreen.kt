@@ -1,184 +1,316 @@
 package app.tazkiyah.prayer.ui.screens.mosque
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mosque
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.model.Mosque
 import app.tazkiyah.prayer.data.repository.MosquesRepository
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
 @Composable
-fun MosqueScreen(
-    onMosqueClick: (Mosque) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = LocalAppColors.current
+fun MosqueScreen() {
+    val appColors = LocalAppColors.current
+    var selectedMosque by remember { mutableStateOf<Mosque?>(null) }
+    val mosques = remember { MosquesRepository.getMosques() }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.bg)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            Text(
-                text = "কাছের মসজিদ ও জামা'আত",
-                color = colors.text,
-                fontFamily = HindSiliguri,
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
-            )
-            Text(
-                text = "প্রতিদিনের জামা'আতের সঠিক সময়সূচী ও সুযোগ-সুবিধা",
-                color = colors.textSecondary,
-                fontFamily = HindSiliguri,
-                fontSize = 12.sp
-            )
-        }
-
+    if (selectedMosque != null) {
+        MosqueDetailScreen(
+            mosque = selectedMosque!!,
+            onBack = { selectedMosque = null }
+        )
+    } else {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(appColors.bg),
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(MosquesRepository.mosques.size) { index ->
-                val mosque = MosquesRepository.mosques[index]
-                MosqueItemCard(
-                    mosque = mosque,
-                    onClick = { onMosqueClick(mosque) }
+            item {
+                Text(
+                    "কাছের মসজিদ ও জামা'আত",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = appColors.text,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                 )
+                Text(
+                    "ঢাকার প্রধান মসজিদ এবং জামা'আতের সময়সূচী",
+                    fontSize = 13.sp,
+                    color = appColors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 4.dp, bottom = 8.dp)
+                )
+            }
+            items(mosques) { mosque ->
+                MosqueCard(mosque = mosque, onClick = { selectedMosque = mosque })
             }
         }
     }
 }
 
 @Composable
-fun MosqueItemCard(
-    mosque: Mosque,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = LocalAppColors.current
-
-    Column(
-        modifier = modifier
+fun MosqueCard(mosque: Mosque, onClick: () -> Unit) {
+    val appColors = LocalAppColors.current
+    Card(
+        modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.border, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
-            .padding(16.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = appColors.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f)
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(
+                        appColors.primary.copy(alpha = 0.1f),
+                        RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.primaryLight),
-                    contentAlignment = Alignment.Center
+                Icon(
+                    Icons.Filled.Mosque,
+                    contentDescription = null,
+                    tint = appColors.primary,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    mosque.nameBn,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = appColors.text,
+                    lineHeight = 20.sp
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 2.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Mosque,
-                        contentDescription = "Mosque",
-                        tint = colors.primary,
-                        modifier = Modifier.size(22.dp)
+                        Icons.Filled.LocationOn,
+                        contentDescription = null,
+                        tint = appColors.textSecondary,
+                        modifier = Modifier.size(12.dp)
                     )
-                }
-
-                Column {
+                    Spacer(modifier = Modifier.width(2.dp))
                     Text(
-                        text = mosque.nameBn,
-                        color = colors.text,
-                        fontFamily = HindSiliguri,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        "${mosque.areaBn} • ${mosque.distance}",
+                        fontSize = 12.sp,
+                        color = appColors.textSecondary
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.LocationOn,
-                            contentDescription = "Location",
-                            tint = colors.textSecondary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = "${mosque.areaBn} • ${mosque.distanceBn}",
-                            color = colors.textSecondary,
-                            fontFamily = HindSiliguri,
-                            fontSize = 11.sp
-                        )
-                    }
                 }
+                Text(
+                    "জুমা'আ: ${mosque.jamaatTimes.jummah} | যোহর: ${mosque.jamaatTimes.dhuhr}",
+                    fontSize = 11.sp,
+                    color = appColors.primary,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = appColors.primary,
+                modifier = Modifier.size(18.dp)
+            )
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(12.dp))
+@Composable
+fun MosqueDetailScreen(mosque: Mosque, onBack: () -> Unit) {
+    val appColors = LocalAppColors.current
+    val context = LocalContext.current
 
-        // Jamaat Times Grid
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(appColors.bg)
+    ) {
+        // Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(colors.surface2)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceAround
+                .background(appColors.surface)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            val times = listOf(
-                "ফজর" to (mosque.jamaatTimes["fajr"] ?: "-"),
-                "যোহর" to (mosque.jamaatTimes["dhuhr"] ?: "-"),
-                "আসর" to (mosque.jamaatTimes["asr"] ?: "-"),
-                "মাগরিব" to (mosque.jamaatTimes["maghrib"] ?: "-"),
-                "ইশা" to (mosque.jamaatTimes["isha"] ?: "-")
-            )
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    mosque.nameBn,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = appColors.text,
+                    lineHeight = 22.sp
+                )
+                Text(
+                    mosque.areaBn,
+                    fontSize = 12.sp,
+                    color = appColors.textSecondary
+                )
+            }
+        }
 
-            times.forEach { (name, time) ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = name,
-                        color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
-                        fontSize = 10.sp
-                    )
-                    Text(
-                        text = time,
-                        color = colors.primary,
-                        fontFamily = HindSiliguri,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Info card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = appColors.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        InfoRow("মসজিদের ধরন", mosque.type, appColors.text, appColors.textSecondary)
+                        InfoRow("ধারণক্ষমতা", mosque.capacity, appColors.text, appColors.textSecondary)
+                        InfoRow("এলাকা", mosque.areaBn, appColors.text, appColors.textSecondary)
+                        InfoRow("দূরত্ব", mosque.distance, appColors.text, appColors.textSecondary)
+                    }
+                }
+            }
+
+            // Jamaat times
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = appColors.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "জামা'আতের সময়",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = appColors.text,
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        )
+                        JamaatRow("ফজর", mosque.jamaatTimes.fajr, appColors.primary, appColors.textSecondary)
+                        HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 6.dp))
+                        JamaatRow("যোহর", mosque.jamaatTimes.dhuhr, appColors.primary, appColors.textSecondary)
+                        HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 6.dp))
+                        JamaatRow("আসর", mosque.jamaatTimes.asr, appColors.primary, appColors.textSecondary)
+                        HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 6.dp))
+                        JamaatRow("মাগরিব", mosque.jamaatTimes.maghrib, appColors.primary, appColors.textSecondary)
+                        HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 6.dp))
+                        JamaatRow("এশা", mosque.jamaatTimes.isha, appColors.primary, appColors.textSecondary)
+                        HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 6.dp))
+                        JamaatRow("জুমা'আ", mosque.jamaatTimes.jummah, appColors.primary, appColors.textSecondary)
+                    }
+                }
+            }
+
+            // Facilities
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = appColors.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "সুবিধাসমূহ",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = appColors.text,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                        FacilityRow("মহিলা নামাজের স্থান", mosque.hasWomenSpace, appColors)
+                        FacilityRow("অজু করার ব্যবস্থা", mosque.hasWudu, appColors)
+                        FacilityRow("পার্কিং সুবিধা", mosque.hasParking, appColors)
+                        FacilityRow("হুইলচেয়ার প্রবেশযোগ্য", mosque.hasWheelchair, appColors)
+                    }
+                }
+            }
+
+            // Directions button
+            item {
+                Button(
+                    onClick = {
+                        val uri = Uri.parse("geo:${mosque.lat},${mosque.lng}?q=${mosque.lat},${mosque.lng}(${mosque.nameEn})")
+                        val intent = Intent(Intent.ACTION_VIEW, uri)
+                        try {
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            val webUri = Uri.parse("https://maps.google.com/?q=${mosque.lat},${mosque.lng}")
+                            context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = appColors.primary)
+                ) {
+                    Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("মানচিত্রে দিকনির্দেশনা", fontWeight = FontWeight.SemiBold)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String, textColor: androidx.compose.ui.graphics.Color, secondaryColor: androidx.compose.ui.graphics.Color) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(label, fontSize = 13.sp, color = secondaryColor, modifier = Modifier.width(120.dp))
+        Text(value, fontSize = 13.sp, color = textColor, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun JamaatRow(waqt: String, time: String, primaryColor: androidx.compose.ui.graphics.Color, secondaryColor: androidx.compose.ui.graphics.Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(waqt, fontSize = 14.sp, color = secondaryColor)
+        Text(time, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = primaryColor)
+    }
+}
+
+@Composable
+private fun FacilityRow(label: String, available: Boolean, appColors: app.tazkiyah.prayer.ui.theme.CustomColors) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, fontSize = 13.sp, color = appColors.text)
+        Text(
+            if (available) "✓ আছে" else "✗ নেই",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (available) appColors.primary else appColors.textSecondary
+        )
     }
 }

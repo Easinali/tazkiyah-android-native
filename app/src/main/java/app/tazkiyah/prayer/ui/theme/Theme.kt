@@ -93,8 +93,8 @@ fun TazkiyahTheme(
             window.statusBarColor = customColors.bg.toArgb()
             window.navigationBarColor = customColors.surface.toArgb()
             val insetsController = WindowCompat.getInsetsController(window, view)
-            insetsController.isAppearanceLightStatusBars = themeMode != AppThemeMode.DARK
-            insetsController.isAppearanceLightNavigationBars = themeMode != AppThemeMode.DARK
+            insetsController.isAppearanceLightStatusBars = themeMode == AppThemeMode.LIGHT
+            insetsController.isAppearanceLightNavigationBars = themeMode == AppThemeMode.LIGHT
         }
     }
 

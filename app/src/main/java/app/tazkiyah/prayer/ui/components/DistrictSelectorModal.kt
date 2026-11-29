@@ -1,0 +1,143 @@
+package app.tazkiyah.prayer.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.model.District
+import app.tazkiyah.prayer.data.repository.DistrictsRepository
+import app.tazkiyah.prayer.ui.theme.LocalAppColors
+
+@Composable
+fun DistrictSelectorModal(
+    currentDistrict: District?,
+    onSelect: (District) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val appColors = LocalAppColors.current
+    var search by remember { mutableStateOf("") }
+    val allDistricts = remember { DistrictsRepository.getDistricts() }
+
+    val filtered = remember(search) {
+        if (search.isBlank()) allDistricts
+        else allDistricts.filter {
+            it.nameBn.contains(search) ||
+            it.nameEn.contains(search, ignoreCase = true) ||
+            (it.division?.contains(search, ignoreCase = true) == true)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(appColors.bg)
+    ) {
+        // Top bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(appColors.surface)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
+            }
+            Text(
+                "লোকেশন / শহর নির্বাচন",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = appColors.text
+            )
+        }
+
+        // Search bar
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            placeholder = { Text("জেলা বা শহর খুঁজুন...", fontSize = 14.sp) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = appColors.textSecondary) },
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = appColors.primary,
+                unfocusedBorderColor = appColors.border,
+                focusedContainerColor = appColors.surface,
+                unfocusedContainerColor = appColors.surface
+            ),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+        )
+
+        // District list
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            items(filtered) { district ->
+                val isSelected = district.id == currentDistrict?.id
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (isSelected) appColors.primary.copy(0.1f) else appColors.surface,
+                            RoundedCornerShape(12.dp)
+                        )
+                        .clickable { onSelect(district); onDismiss() }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Filled.LocationOn,
+                        contentDescription = null,
+                        tint = if (isSelected) appColors.primary else appColors.textSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            district.nameBn,
+                            fontSize = 15.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) appColors.primary else appColors.text
+                        )
+                        district.division?.let { div ->
+                            Text(
+                                "$div Division",
+                                fontSize = 11.sp,
+                                color = appColors.textSecondary
+                            )
+                        }
+                    }
+                    if (isSelected) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = "Selected",
+                            tint = appColors.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

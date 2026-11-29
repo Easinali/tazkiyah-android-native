@@ -1,0 +1,225 @@
+package app.tazkiyah.prayer.ui.components
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.ui.theme.LocalAppColors
+
+@Composable
+fun SidebarDrawer(isOpen: Boolean, onClose: () -> Unit) {
+    val appColors = LocalAppColors.current
+    val context = LocalContext.current
+
+    AnimatedVisibility(
+        visible = isOpen,
+        enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
+        exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Scrim
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.4f))
+                    .clickable { onClose() }
+            )
+
+            // Drawer content
+            Column(
+                modifier = Modifier
+                    .width(300.dp)
+                    .fillMaxHeight()
+                    .background(appColors.bg)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                // Header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(appColors.primary)
+                        .padding(16.dp)
+                ) {
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onClose) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Close", tint = Color.White)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(60.dp)
+                                .background(Color.White.copy(0.2f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("🕌", fontSize = 30.sp)
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "তাযকিয়াহ",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            "Tazkiyah • পাক-পবিত্র জীবন",
+                            fontSize = 12.sp,
+                            color = Color.White.copy(0.8f)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Menu items
+                DrawerSection("অ্যাপ সম্পর্কে", appColors)
+                DrawerItem(
+                    icon = Icons.Filled.Info,
+                    label = "অ্যাপ সম্পর্কে",
+                    onClick = {}
+                )
+                DrawerItem(
+                    icon = Icons.Filled.Star,
+                    label = "রেটিং দিন",
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW,
+                            Uri.parse("market://details?id=app.tazkiyah.prayer"))
+                        try { context.startActivity(intent) } catch (e: Exception) {
+                            context.startActivity(Intent(Intent.ACTION_VIEW,
+                                Uri.parse("https://play.google.com/store/apps/details?id=app.tazkiyah.prayer")))
+                        }
+                    }
+                )
+                DrawerItem(
+                    icon = Icons.Filled.Share,
+                    label = "বন্ধুদের সাথে শেয়ার করুন",
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "তাযকিয়াহ অ্যাপ ডাউনলোড করুন — নামাজের সময়, কুরআন, হাদিস, দু'আ ও আরো অনেক কিছু। https://play.google.com/store/apps/details?id=app.tazkiyah.prayer")
+                        }
+                        context.startActivity(Intent.createChooser(intent, "শেয়ার করুন"))
+                    }
+                )
+
+                HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
+                DrawerSection("যোগাযোগ", appColors)
+                DrawerItem(
+                    icon = Icons.Filled.Email,
+                    label = "ফিডব্যাক পাঠান",
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:tazkiyah.app@gmail.com")
+                            putExtra(Intent.EXTRA_SUBJECT, "Tazkiyah App Feedback")
+                        }
+                        try { context.startActivity(intent) } catch (e: Exception) {}
+                    }
+                )
+                DrawerItem(
+                    icon = Icons.Filled.Language,
+                    label = "ওয়েবসাইট",
+                    onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Easinali/tazkiyah-android-native")))
+                    }
+                )
+
+                HorizontalDivider(color = appColors.border, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
+                DrawerSection("তথ্য", appColors)
+
+                // Data sources
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = appColors.surface)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("ডেটার উৎস", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = appColors.text)
+                        DataSourceRow("কুরআন", "api.alquran.cloud (বাংলা: মুহিউদ্দিন খান)", appColors)
+                        DataSourceRow("হাদিস", "fawazahmed0/hadith-api (GitHub CDN)", appColors)
+                        DataSourceRow("নামাজের সময়", "সৌর হিসাব ইঞ্জিন (পোর্টেড)", appColors)
+                        DataSourceRow("দু'আ", "হিসনুল মুসলিম ও কুরআন-সুন্নাহ", appColors)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // App version
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = appColors.surface)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text("ভার্সন", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = appColors.text)
+                        Text("Tazkiyah v1.0.0 (Android)", fontSize = 12.sp, color = appColors.textSecondary)
+                        Text("Kotlin + Jetpack Compose", fontSize = 11.sp, color = appColors.textSecondary)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerSection(title: String, appColors: app.tazkiyah.prayer.ui.theme.CustomColors) {
+    Text(
+        title,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = appColors.textSecondary,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
+private fun DrawerItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val appColors = LocalAppColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = appColors.primary, modifier = Modifier.size(20.dp))
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(label, fontSize = 15.sp, color = appColors.text)
+    }
+}
+
+@Composable
+private fun DataSourceRow(label: String, value: String, appColors: app.tazkiyah.prayer.ui.theme.CustomColors) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text("• $label: ", fontSize = 11.sp, color = appColors.textSecondary, fontWeight = FontWeight.Medium)
+        Text(value, fontSize = 11.sp, color = appColors.textSecondary)
+    }
+}

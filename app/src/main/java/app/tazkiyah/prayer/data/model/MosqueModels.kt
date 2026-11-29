@@ -5,14 +5,24 @@ data class Mosque(
     val nameBn: String,
     val nameEn: String,
     val areaBn: String,
-    val distanceBn: String,
+    val areaEn: String,
+    val distance: String,
     val lat: Double,
     val lng: Double,
-    val capacityBn: String,
-    val typeBn: String,
+    val capacity: String,
+    val type: String,
     val hasWomenSpace: Boolean,
     val hasWudu: Boolean,
     val hasParking: Boolean,
     val hasWheelchair: Boolean,
-    val jamaatTimes: Map<String, String>
+    val jamaatTimes: JamaatTimes
+)
+
+data class JamaatTimes(
+    val fajr: String,
+    val dhuhr: String,
+    val asr: String,
+    val maghrib: String,
+    val isha: String,
+    val jummah: String
 )

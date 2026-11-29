@@ -5,16 +5,18 @@ data class DuaCategory(
     val nameBn: String,
     val nameEn: String,
     val nameAr: String,
-    val descBn: String
+    val icon: String,
+    val descBn: String,
+    val descEn: String
 )
 
-data class DuaItem(
+data class Dua(
     val id: String,
-    val categoryId: String,
+    val category: String,
     val titleBn: String,
+    val titleEn: String,
     val arabic: String,
-    val pronunciationBn: String,
-    val translationBn: String,
-    val referenceBn: String,
-    val benefitBn: String = ""
+    val transliteration: String,
+    val translation: String,
+    val reference: String
 )
