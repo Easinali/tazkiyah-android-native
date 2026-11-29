@@ -1,7 +1,5 @@
 package app.tazkiyah.prayer
 
-import app.tazkiyah.prayer.data.repository.HadithRepository
-import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -12,34 +10,55 @@ class HadithDataIntegrityTest {
 
     @Test
     fun testAllHadithBooksAndBundledDataIntegrity() {
-        // 1. Verify books list
-        val books = HadithRepository.getBooks()
-        assertEquals("There must be 6 Hadith books", 6, books.size)
+        val assetFile = listOf(
+            File("src/main/assets/hadiths_bundled.json"),
+            File("app/src/main/assets/hadiths_bundled.json")
+        ).firstOrNull { it.isFile }
+            ?: throw AssertionError("Bundled Hadith JSON asset was not found")
 
-        // 2. Read bundled hadiths JSON
-        val file1 = File("src/main/assets/hadiths_bundled.json")
-        val file2 = File("app/src/main/assets/hadiths_bundled.json")
-        val assetFile = if (file1.exists()) file1 else file2
-        assertTrue("Bundled Hadith JSON asset must exist", assetFile.exists())
+        val root = JSONObject(assetFile.readText(Charsets.UTF_8))
 
-        val jsonText = assetFile.readText(Charsets.UTF_8)
-        val jsonRoot = JSONObject(jsonText)
+        val books = root.optJSONArray("books")
+            ?: throw AssertionError("JSON must contain a 'books' array")
 
-        // 3. Verify all 6 books have chapter definitions
-        for (book in books) {
-            assertTrue("Bundled JSON must contain book key: ${book.id}", jsonRoot.has(book.id))
-            val bookObj = jsonRoot.getJSONObject(book.id)
-            val chapters = bookObj.getJSONArray("chapters")
-            assertTrue("Book ${book.nameBn} must have chapters", chapters.length() > 0)
+        val chaptersByBook = root.optJSONObject("chapters")
+            ?: throw AssertionError("JSON must contain a 'chapters' object")
 
-            val hadiths = bookObj.getJSONArray("hadiths")
-            assertTrue("Book ${book.nameBn} must have verified offline hadiths", hadiths.length() > 0)
+        val hadithsByBook = root.optJSONObject("verifiedHadiths")
+            ?: throw AssertionError("JSON must contain a 'verifiedHadiths' object")
 
-            // Verify first hadith has authentic content
+        assertEquals("There must be 6 Hadith books", 6, books.length())
+
+        for (i in 0 until books.length()) {
+            val book = books.getJSONObject(i)
+            val bookId = book.optString("id")
+            val bookName = book.optString("nameBn", bookId)
+
+            assertTrue("Book at index $i must have an ID", bookId.isNotBlank())
+
+            val chapters = chaptersByBook.optJSONArray(bookId)
+                ?: throw AssertionError("No chapters found for $bookName ($bookId)")
+
+            assertTrue("$bookName must have chapters", chapters.length() > 0)
+
+            val hadiths = hadithsByBook.optJSONArray(bookId)
+                ?: throw AssertionError("No bundled verified Hadiths found for $bookName ($bookId)")
+
+            assertTrue("$bookName must have bundled Hadiths", hadiths.length() > 0)
+
             val firstHadith = hadiths.getJSONObject(0)
-            assertTrue("Hadith must have hadithNumber", firstHadith.getInt("hadithNumber") > 0)
-            assertTrue("Hadith Arabic or Bengali must be present",
-                firstHadith.optString("hadithArabic").isNotBlank() || firstHadith.optString("hadithBengali").isNotBlank())
+
+            assertTrue(
+                "$bookName's Hadith must have a valid hadithNumber",
+                firstHadith.optInt("hadithNumber", 0) > 0
+            )
+
+            assertTrue(
+                "$bookName's Hadith must contain Arabic, Bengali, or English text",
+                firstHadith.optString("ar").isNotBlank() ||
+                    firstHadith.optString("bn").isNotBlank() ||
+                    firstHadith.optString("en").isNotBlank()
+            )
         }
     }
 }
