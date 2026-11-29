@@ -11,14 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.tazkiyah.prayer.data.model.Surah
-import app.tazkiyah.prayer.ui.components.AppTab
-import app.tazkiyah.prayer.ui.components.BottomNavigationBar
-import app.tazkiyah.prayer.ui.components.DistrictSelectorModal
-import app.tazkiyah.prayer.ui.components.SidebarDrawer
+import app.tazkiyah.prayer.ui.components.*
+import app.tazkiyah.prayer.ui.screens.calendar.MonthlyCalendarScreen
 import app.tazkiyah.prayer.ui.screens.dua.DuaScreen
 import app.tazkiyah.prayer.ui.screens.hadith.HadithScreen
 import app.tazkiyah.prayer.ui.screens.home.HomeScreen
@@ -31,8 +30,10 @@ import app.tazkiyah.prayer.ui.screens.tasbih.TasbihScreen
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.TazkiyahTheme
 
-// Modal/overlay destinations on top of main tab scaffold
-private enum class ModalDestination { NONE, QIBLA, TASBIH, DISTRICT, SURAH_DETAIL }
+// Modal/overlay destinations
+private enum class ModalDestination {
+    NONE, QIBLA, TASBIH, DISTRICT, SURAH_DETAIL, MONTHLY_CALENDAR, SETTINGS
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,78 +75,104 @@ class MainActivity : ComponentActivity() {
             TazkiyahTheme(themeMode = uiState.themeMode) {
                 val appColors = LocalAppColors.current
 
-                // Full-screen modal overlays
-                when {
-                    modal == ModalDestination.DISTRICT -> {
-                        DistrictSelectorModal(
-                            currentDistrict = uiState.district,
-                            onSelect = { district -> homeViewModel.selectDistrict(district) },
-                            onDismiss = { modal = ModalDestination.NONE }
-                        )
-                    }
-                    modal == ModalDestination.QIBLA -> {
-                        QiblaScreen(
-                            district = uiState.district,
-                            onBack = { modal = ModalDestination.NONE }
-                        )
-                    }
-                    modal == ModalDestination.TASBIH -> {
-                        TasbihScreen(
-                            onBack = { modal = ModalDestination.NONE }
-                        )
-                    }
-                    modal == ModalDestination.SURAH_DETAIL && selectedSurah != null -> {
-                        SurahDetailScreen(
-                            surah = selectedSurah!!,
-                            onBack = {
-                                selectedSurah = null
-                                modal = ModalDestination.NONE
-                            }
-                        )
-                    }
-                    else -> {
-                        // Main tab scaffold
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            Scaffold(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .safeDrawingPadding(),
-                                containerColor = appColors.bg,
-                                bottomBar = {
-                                    BottomNavigationBar(
-                                        currentTab = currentTab,
-                                        onTabSelected = { tab -> currentTab = tab }
-                                    )
+                // Root surface handles safe drawing insets once and for all:
+                // Prevents status bar overlap and eliminates double padding.
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .safeDrawingPadding(),
+                    color = appColors.bg
+                ) {
+                    when {
+                        modal == ModalDestination.DISTRICT -> {
+                            DistrictSelectorModal(
+                                currentDistrict = uiState.district,
+                                onSelect = { district -> homeViewModel.selectDistrict(district) },
+                                onDismiss = { modal = ModalDestination.NONE }
+                            )
+                        }
+                        modal == ModalDestination.QIBLA -> {
+                            QiblaScreen(
+                                district = uiState.district,
+                                onBack = { modal = ModalDestination.NONE }
+                            )
+                        }
+                        modal == ModalDestination.TASBIH -> {
+                            TasbihScreen(
+                                onBack = { modal = ModalDestination.NONE }
+                            )
+                        }
+                        modal == ModalDestination.SURAH_DETAIL && selectedSurah != null -> {
+                            SurahDetailScreen(
+                                surah = selectedSurah!!,
+                                onBack = {
+                                    selectedSurah = null
+                                    modal = ModalDestination.NONE
                                 }
-                            ) { innerPadding ->
-                                Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                                    when (currentTab) {
-                                        AppTab.HOME -> HomeScreen(
-                                            viewModel = homeViewModel,
-                                            onDistrictClick = { modal = ModalDestination.DISTRICT },
-                                            onQiblaClick = { modal = ModalDestination.QIBLA },
-                                            onMosqueClick = { currentTab = AppTab.MOSQUE },
-                                            onTasbihClick = { modal = ModalDestination.TASBIH },
-                                            onMenuClick = { showSidebar = true }
+                            )
+                        }
+                        modal == ModalDestination.MONTHLY_CALENDAR -> {
+                            MonthlyCalendarScreen(
+                                district = uiState.district,
+                                onBack = { modal = ModalDestination.NONE }
+                            )
+                        }
+                        modal == ModalDestination.SETTINGS -> {
+                            SettingsModal(
+                                currentTheme = uiState.themeMode,
+                                onThemeChange = { newTheme ->
+                                    if (uiState.themeMode != newTheme) {
+                                        homeViewModel.cycleTheme()
+                                    }
+                                },
+                                onDismiss = { modal = ModalDestination.NONE }
+                            )
+                        }
+                        else -> {
+                            // Main tab scaffold
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                Scaffold(
+                                    modifier = Modifier.fillMaxSize(),
+                                    containerColor = appColors.bg,
+                                    bottomBar = {
+                                        BottomNavigationBar(
+                                            currentTab = currentTab,
+                                            onTabSelected = { tab -> currentTab = tab }
                                         )
-                                        AppTab.QURAN -> QuranScreen(
-                                            onSurahClick = { surah ->
-                                                selectedSurah = surah
-                                                modal = ModalDestination.SURAH_DETAIL
-                                            }
-                                        )
-                                        AppTab.HADITH -> HadithScreen()
-                                        AppTab.DUA -> DuaScreen()
-                                        AppTab.MOSQUE -> MosqueScreen()
+                                    }
+                                ) { innerPadding ->
+                                    Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                                        when (currentTab) {
+                                            AppTab.HOME -> HomeScreen(
+                                                viewModel = homeViewModel,
+                                                onDistrictClick = { modal = ModalDestination.DISTRICT },
+                                                onCalendarClick = { modal = ModalDestination.MONTHLY_CALENDAR },
+                                                onQiblaClick = { modal = ModalDestination.QIBLA },
+                                                onMosqueClick = { currentTab = AppTab.MOSQUE },
+                                                onTasbihClick = { modal = ModalDestination.TASBIH },
+                                                onMenuClick = { showSidebar = true }
+                                            )
+                                            AppTab.QURAN -> QuranScreen(
+                                                onSurahClick = { surah ->
+                                                    selectedSurah = surah
+                                                    modal = ModalDestination.SURAH_DETAIL
+                                                }
+                                            )
+                                            AppTab.HADITH -> HadithScreen()
+                                            AppTab.DUA -> DuaScreen()
+                                            AppTab.MOSQUE -> MosqueScreen()
+                                        }
                                     }
                                 }
-                            }
 
-                            // Sidebar overlay
-                            SidebarDrawer(
-                                isOpen = showSidebar,
-                                onClose = { showSidebar = false }
-                            )
+                                // Sidebar Drawer Overlay
+                                SidebarDrawer(
+                                    isOpen = showSidebar,
+                                    onClose = { showSidebar = false },
+                                    onOpenSettings = { modal = ModalDestination.SETTINGS },
+                                    onOpenCalendar = { modal = ModalDestination.MONTHLY_CALENDAR }
+                                )
+                            }
                         }
                     }
                 }

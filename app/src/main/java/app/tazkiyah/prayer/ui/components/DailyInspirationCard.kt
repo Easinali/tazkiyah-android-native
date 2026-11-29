@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.model.DailyInspiration
+import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
@@ -91,8 +92,10 @@ fun DailyInspirationCard(
             Text(
                 text = inspiration.ayah.ar,
                 color = colors.text,
-                fontSize = 18.sp,
+                fontSize = 19.sp,
+                fontFamily = Amiri,
                 textAlign = TextAlign.End,
+                style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl),
                 lineHeight = 32.sp,
                 modifier = Modifier.fillMaxWidth()
             )

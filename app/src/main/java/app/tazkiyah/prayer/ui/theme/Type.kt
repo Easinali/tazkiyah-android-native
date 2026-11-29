@@ -15,6 +15,11 @@ val HindSiliguri = FontFamily(
     Font(R.font.hind_siliguri_bold, FontWeight.Bold)
 )
 
+val Amiri = FontFamily(
+    Font(R.font.amiri_regular, FontWeight.Normal),
+    Font(R.font.amiri_bold, FontWeight.Bold)
+)
+
 val TazkiyahTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = HindSiliguri,

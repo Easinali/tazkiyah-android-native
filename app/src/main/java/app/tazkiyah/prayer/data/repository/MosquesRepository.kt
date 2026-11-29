@@ -1,10 +1,20 @@
 package app.tazkiyah.prayer.data.repository
 
+import android.content.Context
+import android.content.SharedPreferences
+import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
 import app.tazkiyah.prayer.data.model.JamaatTimes
 import app.tazkiyah.prayer.data.model.Mosque
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.*
 
 object MosquesRepository {
-    fun getMosques(): List<Mosque> = listOf(
+
+    private const val PREFS_NAME = "tazkiyah_mosques"
+    private const val KEY_USER_MOSQUES = "user_added_mosques"
+
+    private val defaultMosques = listOf(
         Mosque(1, "বায়তুল মোকাররম জাতীয় মসজিদ", "Baitul Mukarram National Mosque",
             "পল্টন, ঢাকা", "Paltan, Dhaka", "৪৫০ মিটার",
             23.7297, 90.4125, "৪০,০০০ মুসল্লি", "জাতীয় মসজিদ",
@@ -31,4 +41,117 @@ object MosquesRepository {
             hasWomenSpace = true, hasWudu = true, hasParking = true, hasWheelchair = true,
             JamaatTimes("৫:৩৫", "১:৩০", "৪:২০", "৫:২০", "৭:৪৫", "১:৪৫"))
     )
+
+    fun getMosques(context: Context? = null): List<Mosque> {
+        val list = defaultMosques.toMutableList()
+        if (context != null) {
+            val userMosques = loadUserMosques(context)
+            // Replace or append
+            for (um in userMosques) {
+                val idx = list.indexOfFirst { it.id == um.id }
+                if (idx != -1) {
+                    list[idx] = um
+                } else {
+                    list.add(0, um)
+                }
+            }
+        }
+        return list
+    }
+
+    fun saveMosque(context: Context, mosque: Mosque) {
+        val current = loadUserMosques(context).toMutableList()
+        val idx = current.indexOfFirst { it.id == mosque.id }
+        if (idx != -1) {
+            current[idx] = mosque
+        } else {
+            current.add(0, mosque)
+        }
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val array = JSONArray()
+        for (m in current) {
+            val obj = JSONObject().apply {
+                put("id", m.id)
+                put("nameBn", m.nameBn)
+                put("nameEn", m.nameEn)
+                put("areaBn", m.areaBn)
+                put("areaEn", m.areaEn)
+                put("distance", m.distance)
+                put("lat", m.lat)
+                put("lng", m.lng)
+                put("capacity", m.capacity)
+                put("type", m.type)
+                put("hasWomenSpace", m.hasWomenSpace)
+                put("hasWudu", m.hasWudu)
+                put("hasParking", m.hasParking)
+                put("hasWheelchair", m.hasWheelchair)
+                put("fajr", m.jamaatTimes.fajr)
+                put("dhuhr", m.jamaatTimes.dhuhr)
+                put("asr", m.jamaatTimes.asr)
+                put("maghrib", m.jamaatTimes.maghrib)
+                put("isha", m.jamaatTimes.isha)
+                put("jummah", m.jamaatTimes.jummah)
+            }
+            array.put(obj)
+        }
+        prefs.edit().putString(KEY_USER_MOSQUES, array.toString()).apply()
+    }
+
+    private fun loadUserMosques(context: Context): List<Mosque> {
+        return try {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val jsonStr = prefs.getString(KEY_USER_MOSQUES, null) ?: return emptyList()
+            val array = JSONArray(jsonStr)
+            val list = mutableListOf<Mosque>()
+            for (i in 0 until array.length()) {
+                val o = array.getJSONObject(i)
+                list.add(
+                    Mosque(
+                        id = o.getInt("id"),
+                        nameBn = o.getString("nameBn"),
+                        nameEn = o.optString("nameEn", ""),
+                        areaBn = o.getString("areaBn"),
+                        areaEn = o.optString("areaEn", ""),
+                        distance = o.optString("distance", "কাছেই"),
+                        lat = o.optDouble("lat", 23.7297),
+                        lng = o.optDouble("lng", 90.4125),
+                        capacity = o.optString("capacity", "১,০০০ মুসল্লি"),
+                        type = o.optString("type", "জামে মসজিদ"),
+                        hasWomenSpace = o.optBoolean("hasWomenSpace", false),
+                        hasWudu = o.optBoolean("hasWudu", true),
+                        hasParking = o.optBoolean("hasParking", false),
+                        hasWheelchair = o.optBoolean("hasWheelchair", false),
+                        jamaatTimes = JamaatTimes(
+                            fajr = o.optString("fajr", "৫:৩০"),
+                            dhuhr = o.optString("dhuhr", "১:১৫"),
+                            asr = o.optString("asr", "৪:১৫"),
+                            maghrib = o.optString("maghrib", "৫:২০"),
+                            isha = o.optString("isha", "৭:৩০"),
+                            jummah = o.optString("jummah", "১:৩০")
+                        )
+                    )
+                )
+            }
+            list
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    // Great-Circle Haversine distance calculation in kilometers
+    fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): String {
+        val r = 6371.0 // Earth radius in km
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = sin(dLat / 2).pow(2.0) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2.0)
+        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+        val d = r * c
+        return if (d < 1.0) {
+            val meters = (d * 1000).roundToInt()
+            "${SolarCalculationEngine.toBnNumber(meters)} মিটার"
+        } else {
+            val formatted = String.format(java.util.Locale.US, "%.1f", d)
+            "${SolarCalculationEngine.toBnNumber(formatted.toIntOrNull() ?: d.roundToInt())} কি.মি."
+        }
+    }
 }

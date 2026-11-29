@@ -27,22 +27,26 @@ data class HadithChapter(
     val id: Int,
     val bookId: String,
     val chapterNo: Int,
+    val sectionNo: Int = chapterNo,
     val nameBn: String,
     val nameEn: String,
     val nameAr: String,
-    val hadithCount: Int = 0
+    val hadithRange: String = "",
+    val hadithCount: Int = 0,
+    val descBn: String = ""
 )
 
 data class HadithItem(
     val hadithNumber: Int,
+    val chapterNo: Int = 0,
     val bookNameBn: String,
     val bookNameEn: String,
-    val narratorBn: String,
-    val narratorEn: String,
-    val ar: String,
-    val bn: String,
-    val en: String,
-    val grade: String,
-    val referenceBn: String,
-    val referenceEn: String
+    val narratorBn: String = "",
+    val narratorEn: String = "",
+    val ar: String = "",
+    val bn: String = "",
+    val en: String = "",
+    val grade: String = "সহীহ",
+    val referenceBn: String = "",
+    val referenceEn: String = ""
 )

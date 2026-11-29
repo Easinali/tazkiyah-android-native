@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.ui.components.*
+import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
@@ -38,6 +39,7 @@ fun HomeScreen(
     onMosqueClick: () -> Unit,
     onTasbihClick: () -> Unit,
     onMenuClick: () -> Unit = {},
+    onCalendarClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -74,7 +76,8 @@ fun HomeScreen(
                     Text(
                         text = "ت",
                         color = Color.White,
-                        fontSize = 22.sp,
+                        fontFamily = Amiri,
+                        fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -95,32 +98,52 @@ fun HomeScreen(
                 }
             }
 
-            // Quick Theme Cycler Button
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(colors.surface)
-                    .border(1.dp, colors.border, CircleShape)
-                    .clickable { viewModel.cycleTheme() },
-                contentAlignment = Alignment.Center
-            ) {
-                val icon = when (state.themeMode) {
-                    AppThemeMode.LIGHT -> Icons.Filled.LightMode
-                    AppThemeMode.DARK -> Icons.Filled.DarkMode
-                    AppThemeMode.NIGHT_RED -> Icons.Filled.LocalFireDepartment
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Calendar button
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colors.surface)
+                        .border(1.dp, colors.border, CircleShape)
+                        .clickable { onCalendarClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CalendarMonth,
+                        contentDescription = "Monthly Calendar",
+                        tint = colors.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
-                val iconColor = when (state.themeMode) {
-                    AppThemeMode.LIGHT -> Color(0xFFD97706)
-                    AppThemeMode.DARK -> Color(0xFFF59E0B)
-                    AppThemeMode.NIGHT_RED -> Color(0xFFDC2626)
+
+                // Quick Theme Cycler Button
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colors.surface)
+                        .border(1.dp, colors.border, CircleShape)
+                        .clickable { viewModel.cycleTheme() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val icon = when (state.themeMode) {
+                        AppThemeMode.LIGHT -> Icons.Filled.LightMode
+                        AppThemeMode.DARK -> Icons.Filled.DarkMode
+                        AppThemeMode.NIGHT_RED -> Icons.Filled.LocalFireDepartment
+                    }
+                    val iconColor = when (state.themeMode) {
+                        AppThemeMode.LIGHT -> Color(0xFFD97706)
+                        AppThemeMode.DARK -> Color(0xFFF59E0B)
+                        AppThemeMode.NIGHT_RED -> Color(0xFFDC2626)
+                    }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = "Theme",
+                        tint = iconColor,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
-                Icon(
-                    imageVector = icon,
-                    contentDescription = "Theme",
-                    tint = iconColor,
-                    modifier = Modifier.size(18.dp)
-                )
             }
         }
 

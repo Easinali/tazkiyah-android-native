@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.ui.theme.Amiri
+import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
 data class DhikrOption(val id: String, val ar: String, val bn: String, val en: String, val target: Int)
@@ -138,16 +140,18 @@ fun TasbihScreen(onBack: () -> Unit) {
                 ) {
                     Text(
                         selectedDhikr.ar,
-                        fontSize = 32.sp,
+                        fontSize = 34.sp,
+                        fontFamily = Amiri,
                         fontWeight = FontWeight.Bold,
                         color = appColors.primary,
                         style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
                         textAlign = TextAlign.Center,
-                        lineHeight = 48.sp
+                        lineHeight = 50.sp
                     )
                     Text(
                         selectedDhikr.bn,
                         fontSize = 18.sp,
+                        fontFamily = HindSiliguri,
                         fontWeight = FontWeight.SemiBold,
                         color = appColors.text
                     )

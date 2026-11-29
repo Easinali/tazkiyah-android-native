@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.data.repository.QuranRepository
+import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
@@ -248,8 +249,9 @@ fun SurahListItem(
         // Arabic Calligraphic Name
         Text(
             text = surah.nameAr,
+            fontFamily = Amiri,
             color = colors.primary,
-            fontSize = 18.sp,
+            fontSize = 20.sp,
             fontWeight = FontWeight.Bold
         )
     }

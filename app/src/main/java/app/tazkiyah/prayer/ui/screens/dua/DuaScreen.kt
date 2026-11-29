@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.model.Dua
 import app.tazkiyah.prayer.data.model.DuaCategory
 import app.tazkiyah.prayer.data.repository.DuasRepository
+import app.tazkiyah.prayer.ui.theme.Amiri
+import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
 @Composable
@@ -210,6 +212,7 @@ fun DuaCategoryScreen(
                             Text(
                                 dua.arabic,
                                 fontSize = 20.sp,
+                                fontFamily = Amiri,
                                 color = appColors.primary,
                                 textAlign = TextAlign.End,
                                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
@@ -288,6 +291,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                         Text(
                             dua.arabic,
                             fontSize = 26.sp,
+                            fontFamily = Amiri,
                             color = appColors.primary,
                             textAlign = TextAlign.End,
                             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
