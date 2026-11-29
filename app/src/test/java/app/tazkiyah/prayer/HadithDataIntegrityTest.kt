@@ -13,7 +13,7 @@ class HadithDataIntegrityTest {
     @Test
     fun testAllHadithBooksAndBundledDataIntegrity() {
         // 1. Verify books list
-        val books = HadithRepository.books
+        val books = HadithRepository.getBooks()
         assertEquals("There must be 6 Hadith books", 6, books.size)
 
         // 2. Read bundled hadiths JSON
