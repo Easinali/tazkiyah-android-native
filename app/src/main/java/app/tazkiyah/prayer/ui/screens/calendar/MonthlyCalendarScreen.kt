@@ -90,12 +90,12 @@ fun MonthlyCalendarScreen(
                 DayPrayerRow(
                     day = day,
                     weekday = dayName,
-                    fajr = schedule.prayers.getOrNull(0)?.timeFormatted ?: "",
-                    sunrise = schedule.sunriseFormatted,
-                    dhuhr = schedule.prayers.getOrNull(1)?.timeFormatted ?: "",
-                    asr = schedule.prayers.getOrNull(2)?.timeFormatted ?: "",
-                    maghrib = schedule.prayers.getOrNull(3)?.timeFormatted ?: "",
-                    isha = schedule.prayers.getOrNull(4)?.timeFormatted ?: "",
+                    fajr = schedule.prayers.getOrNull(0)?.time12Bn ?: "",
+                    sunrise = schedule.sunrise.time12Bn,
+                    dhuhr = schedule.prayers.getOrNull(1)?.time12Bn ?: "",
+                    asr = schedule.prayers.getOrNull(2)?.time12Bn ?: "",
+                    maghrib = schedule.prayers.getOrNull(3)?.time12Bn ?: "",
+                    isha = schedule.prayers.getOrNull(4)?.time12Bn ?: "",
                     isToday = isToday
                 )
             )
