@@ -77,7 +77,7 @@ fun DuaScreen() {
                     "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক দু'আ ও যিকির",
                     fontSize = 13.sp,
                     color = appColors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 4.dp, bottom = 8.dp)
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
                 )
             }
             if (categories.isEmpty()) {

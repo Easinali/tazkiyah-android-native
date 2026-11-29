@@ -56,7 +56,7 @@ fun MosqueScreen() {
                     "ঢাকার প্রধান মসজিদ এবং জামা'আতের সময়সূচী",
                     fontSize = 13.sp,
                     color = appColors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 4.dp, bottom = 8.dp)
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
                 )
             }
             items(mosques) { mosque ->

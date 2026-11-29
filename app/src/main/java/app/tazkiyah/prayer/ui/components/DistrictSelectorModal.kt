@@ -32,14 +32,14 @@ fun DistrictSelectorModal(
 ) {
     val appColors = LocalAppColors.current
     var search by remember { mutableStateOf("") }
-    val allDistricts = remember { DistrictsRepository.getDistricts() }
+    val allDistricts = remember { DistrictsRepository.districts }
 
     val filtered = remember(search) {
         if (search.isBlank()) allDistricts
         else allDistricts.filter {
             it.nameBn.contains(search) ||
             it.nameEn.contains(search, ignoreCase = true) ||
-            (it.division?.contains(search, ignoreCase = true) == true)
+            it.division.contains(search, ignoreCase = true)
         }
     }
 
@@ -120,9 +120,9 @@ fun DistrictSelectorModal(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             color = if (isSelected) appColors.primary else appColors.text
                         )
-                        district.division?.let { div ->
+                        if (district.division.isNotBlank()) {
                             Text(
-                                "$div Division",
+                                "${district.division} Division",
                                 fontSize = 11.sp,
                                 color = appColors.textSecondary
                             )
