@@ -1,6 +1,5 @@
 package app.tazkiyah.prayer.ui.screens.home
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
