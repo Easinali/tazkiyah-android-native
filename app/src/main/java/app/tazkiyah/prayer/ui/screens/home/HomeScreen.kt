@@ -1,7 +1,7 @@
 package app.tazkiyah.prayer.ui.screens.home
 
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,20 +73,13 @@ fun HomeScreen(
                     .clickable { onMenuClick() }
                     .padding(4.dp)
             ) {
-                Box(
+                Image(
+                    painter = painterResource(R.drawable.logo),
+                    contentDescription = null,
                     modifier = Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(colors.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
+                )
                 Column {
                     Text(
                         text = L10n.tr(language, "তাযকিয়াহ", "Tazkiyah"),
@@ -105,36 +98,6 @@ fun HomeScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Calendar button
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(colors.surface)
-                        .border(1.dp, colors.border, CircleShape)
-                        .clickable { onCalendarClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.CalendarToday,
-                            contentDescription = "Monthly Calendar",
-                            tint = colors.primary,
-                            modifier = Modifier.size(11.dp)
-                        )
-                        Text(
-                            text = state.now.get(Calendar.DAY_OF_MONTH).toString(),
-                            color = colors.primary,
-                            fontFamily = HindSiliguri,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-
                 // Quick Theme Cycler Button
                 Box(
                     modifier = Modifier
@@ -163,7 +126,8 @@ fun HomeScreen(
                     )
                 }
 
-                // Language toggle (Bengali / English)
+                // Language toggle (Bengali / English) — shows the language
+                // you will switch TO when tapped.
                 val nextLang = if (language == Lang.BN) Lang.EN else Lang.BN
                 Box(
                     modifier = Modifier
@@ -182,7 +146,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (language == Lang.BN) "বাংলা" else "EN",
+                        text = if (nextLang == Lang.EN) "EN" else "বাংলা",
                         color = colors.primary,
                         fontFamily = HindSiliguri,
                         fontWeight = FontWeight.Bold,
@@ -203,7 +167,9 @@ fun HomeScreen(
                 TopMiniCard(
                     dateInfo = state.dateInfo,
                     district = state.district,
-                    onDistrictClick = onDistrictClick
+                    dayOfMonth = state.now.get(Calendar.DAY_OF_MONTH),
+                    onDistrictClick = onDistrictClick,
+                    onCalendarClick = onCalendarClick
                 )
             }
 

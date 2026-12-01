@@ -29,7 +29,9 @@ import app.tazkiyah.prayer.ui.theme.LocalAppColors
 fun TopMiniCard(
     dateInfo: IslamicDateInfo,
     district: District,
+    dayOfMonth: Int,
     onDistrictClick: () -> Unit,
+    onCalendarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
@@ -55,15 +57,28 @@ fun TopMiniCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(colors.primaryLight),
+                    .background(colors.primaryLight)
+                    .clickable { onCalendarClick() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Filled.CalendarToday,
-                    contentDescription = "Date",
-                    tint = colors.primary,
-                    modifier = Modifier.size(18.dp)
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CalendarToday,
+                        contentDescription = "Calendar",
+                        tint = colors.primary,
+                        modifier = Modifier.size(11.dp)
+                    )
+                    Text(
+                        text = dayOfMonth.toString(),
+                        color = colors.primary,
+                        fontFamily = HindSiliguri,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                }
             }
 
             Column {
