@@ -54,6 +54,9 @@ class MainActivity : ComponentActivity() {
             val uiState by homeViewModel.uiState.collectAsState()
 
             var currentTab by remember { mutableStateOf(AppTab.HOME) }
+            // Stack of previously visited tabs so the back button returns to the
+            // screen the user came from instead of always jumping to Home.
+            val tabBackStack = remember { mutableStateListOf<AppTab>() }
             var modal by remember { mutableStateOf(ModalDestination.NONE) }
             var selectedSurah by remember { mutableStateOf<Surah?>(null) }
             var showSidebar by remember { mutableStateOf(false) }
@@ -69,7 +72,10 @@ class MainActivity : ComponentActivity() {
                         modal = ModalDestination.NONE
                     }
                     modal != ModalDestination.NONE -> modal = ModalDestination.NONE
-                    currentTab != AppTab.HOME -> currentTab = AppTab.HOME
+                    tabBackStack.isNotEmpty() -> {
+                        // Return to the previously visited tab instead of jumping to Home.
+                        currentTab = tabBackStack.removeAt(tabBackStack.lastIndex)
+                    }
                     else -> {
                         val now = System.currentTimeMillis()
                         if (now - lastBackPressTime < 2000) {
@@ -133,6 +139,11 @@ class MainActivity : ComponentActivity() {
                                 onThemeChange = { newTheme ->
                                     homeViewModel.setTheme(newTheme)
                                 },
+                                currentLanguage = uiState.language,
+                                onLanguageChange = { lang ->
+                                    homeViewModel.setLanguage(lang)
+                                    (context as? android.app.Activity)?.recreate()
+                                },
                                 onDismiss = { modal = ModalDestination.NONE }
                             )
                         }
@@ -146,7 +157,13 @@ class MainActivity : ComponentActivity() {
                                         BottomNavigationBar(
                                             currentTab = currentTab,
                                             language = uiState.language,
-                                            onTabSelected = { tab -> currentTab = tab }
+                                            onTabSelected = { tab ->
+                                                // Push the current tab onto the back stack so back returns here.
+                                                if (tab != currentTab) {
+                                                    tabBackStack.add(currentTab)
+                                                }
+                                                currentTab = tab
+                                            }
                                         )
                                     }
                                 ) { innerPadding ->
