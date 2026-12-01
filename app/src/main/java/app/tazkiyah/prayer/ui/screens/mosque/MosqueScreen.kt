@@ -124,7 +124,7 @@ fun MosqueScreen() {
                     )
 
                     // Find Mosque near me — opens Google Maps search
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
@@ -139,7 +139,7 @@ fun MosqueScreen() {
                                 }
                             }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
-                        contentAlignment = Alignment.Center
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Search,
