@@ -1,6 +1,7 @@
 package app.tazkiyah.prayer.ui.screens.home
 
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,8 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.ui.components.*
 import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
@@ -35,6 +35,8 @@ import app.tazkiyah.prayer.ui.theme.LocalAppColors
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    language: Lang,
+    onLanguageChange: (Lang) -> Unit,
     onDistrictClick: () -> Unit,
     onQiblaClick: () -> Unit,
     onMosqueClick: () -> Unit,
@@ -111,7 +113,7 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.CalendarMonth,
+                        imageVector = Icons.Filled.CalendarToday,
                         contentDescription = "Monthly Calendar",
                         tint = colors.primary,
                         modifier = Modifier.size(18.dp)
@@ -145,6 +147,33 @@ fun HomeScreen(
                         modifier = Modifier.size(18.dp)
                     )
                 }
+
+                // Language toggle (Bengali / English)
+                val nextLang = if (language == Lang.BN) Lang.EN else Lang.BN
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(colors.surface)
+                        .border(1.dp, colors.border, RoundedCornerShape(18.dp))
+                        .clickable { onLanguageChange(nextLang) }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Language,
+                        contentDescription = "Language",
+                        tint = colors.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = if (language == Lang.BN) "বাংলা" else "EN",
+                        color = colors.primary,
+                        fontFamily = HindSiliguri,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                }
             }
         }
 
@@ -175,72 +204,6 @@ fun HomeScreen(
                     onMosqueClick = onMosqueClick,
                     onTasbihClick = onTasbihClick
                 )
-            }
-
-            // D. Date Navigation Pager
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(colors.surface)
-                        .border(1.dp, colors.border, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { viewModel.navigateDate(-1) }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronLeft,
-                            contentDescription = "Prev Day",
-                            tint = colors.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "আগের দিন",
-                            color = colors.primary,
-                            fontFamily = HindSiliguri,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Text(
-                        text = state.dateInfo.englishDateBn,
-                        color = colors.text,
-                        fontFamily = HindSiliguri,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { viewModel.navigateDate(1) }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "পরের দিন",
-                            color = colors.primary,
-                            fontFamily = HindSiliguri,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = "Next Day",
-                            tint = colors.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
             }
 
             // E. Section Title: 5 Daily Prayers

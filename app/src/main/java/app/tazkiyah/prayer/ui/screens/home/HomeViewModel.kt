@@ -1,8 +1,11 @@
 package app.tazkiyah.prayer.ui.screens.home
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LanguageManager
 import app.tazkiyah.prayer.data.model.*
 import app.tazkiyah.prayer.data.repository.DistrictsRepository
 import app.tazkiyah.prayer.data.repository.InspirationsRepository
@@ -32,12 +35,15 @@ data class HomeUiState(
     ),
     val dateInfo: IslamicDateInfo = SolarCalculationEngine.getIslamicAndBanglaDate(Calendar.getInstance()),
     val inspiration: DailyInspiration = InspirationsRepository.getTodayInspiration(Calendar.getInstance()),
-    val themeMode: AppThemeMode = AppThemeMode.LIGHT
+    val themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    val language: Lang = Lang.BN
 )
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _uiState = MutableStateFlow(HomeUiState())
+    private val _uiState = MutableStateFlow(
+        HomeUiState(language = LanguageManager.getLang(getApplication()))
+    )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
@@ -94,6 +100,23 @@ class HomeViewModel : ViewModel() {
                 AppThemeMode.NIGHT_RED -> AppThemeMode.LIGHT
             }
             state.copy(themeMode = nextMode)
+        }
+    }
+
+    // Apply an exact theme chosen from the Settings modal (unlike cycleTheme,
+    // which only steps through the three modes).
+    fun setTheme(themeMode: AppThemeMode) {
+        _uiState.update { state ->
+            if (state.themeMode != themeMode) state.copy(themeMode = themeMode) else state
+        }
+    }
+
+    // Switch the app language (Bengali / English), persist it and update state.
+    // The Activity is recreated by the caller so the new locale applies app-wide.
+    fun setLanguage(lang: Lang) {
+        LanguageManager.setLang(getApplication(), lang)
+        _uiState.update { state ->
+            if (state.language != lang) state.copy(language = lang) else state
         }
     }
 }

@@ -21,6 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
@@ -29,6 +31,8 @@ import app.tazkiyah.prayer.ui.theme.LocalAppColors
 fun SettingsModal(
     currentTheme: AppThemeMode,
     onThemeChange: (AppThemeMode) -> Unit,
+    currentLanguage: Lang,
+    onLanguageChange: (Lang) -> Unit,
     onDismiss: () -> Unit
 ) {
     val appColors = LocalAppColors.current
@@ -38,6 +42,7 @@ fun SettingsModal(
     var selectedMadhhab by remember { mutableStateOf("হানাফী (Hanafi)") }
     var quranFontSize by remember { mutableFloatStateOf(24f) }
     var hijriOffset by remember { mutableIntStateOf(0) }
+    var selectedLang by remember { mutableStateOf(currentLanguage) }
 
     Column(
         modifier = Modifier
@@ -119,7 +124,44 @@ fun SettingsModal(
                 }
             }
 
-            // 2. Fiqh & Madhhab
+            // 2. Language Selection Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = appColors.surface)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Language, contentDescription = null, tint = appColors.primary, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("অ্যাপ ভাষা", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
+                    }
+
+                    ThemeOptionRow(
+                        title = "বাংলা",
+                        isSelected = selectedLang == Lang.BN,
+                        icon = Icons.Filled.MenuBook,
+                        onClick = {
+                            selectedLang = Lang.BN
+                            onLanguageChange(Lang.BN)
+                        },
+                        appColors = appColors
+                    )
+
+                    ThemeOptionRow(
+                        title = "English",
+                        isSelected = selectedLang == Lang.EN,
+                        icon = Icons.Filled.Language,
+                        onClick = {
+                            selectedLang = Lang.EN
+                            onLanguageChange(Lang.EN)
+                        },
+                        appColors = appColors
+                    )
+                }
+            }
+
+            // 3. Fiqh & Madhhab
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),

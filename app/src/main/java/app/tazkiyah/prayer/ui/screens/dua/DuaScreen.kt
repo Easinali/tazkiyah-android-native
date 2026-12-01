@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -155,6 +156,7 @@ fun DuaCategoryScreen(
     onSelectDua: (Dua) -> Unit
 ) {
     val appColors = LocalAppColors.current
+    BackHandler { onBack() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -203,11 +205,15 @@ fun DuaCategoryScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = appColors.text
                         )
-                        Text(
-                            dua.titleEn,
-                            fontSize = 12.sp,
-                            color = appColors.textSecondary
-                        )
+                        if (dua.translation.isNotBlank()) {
+                            Text(
+                                dua.translation,
+                                fontSize = 12.sp,
+                                color = appColors.textSecondary,
+                                fontFamily = HindSiliguri,
+                                lineHeight = 18.sp
+                            )
+                        }
                         if (dua.arabic.isNotBlank()) {
                             Text(
                                 dua.arabic,
@@ -233,6 +239,7 @@ fun DuaCategoryScreen(
 fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
     val appColors = LocalAppColors.current
     val context = LocalContext.current
+    BackHandler { onBack() }
 
     Column(
         modifier = Modifier
