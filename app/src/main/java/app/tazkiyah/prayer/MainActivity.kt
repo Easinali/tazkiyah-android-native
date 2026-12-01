@@ -1,5 +1,6 @@
 package app.tazkiyah.prayer
 
+import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -15,6 +16,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LanguageManager
 import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.ui.components.*
 import app.tazkiyah.prayer.ui.screens.calendar.MonthlyCalendarScreen
@@ -36,6 +39,13 @@ private enum class ModalDestination {
 }
 
 class MainActivity : ComponentActivity() {
+
+    // Apply the persisted app language (Bengali / English) to the whole app
+    // context before the UI is created.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -121,9 +131,7 @@ class MainActivity : ComponentActivity() {
                             SettingsModal(
                                 currentTheme = uiState.themeMode,
                                 onThemeChange = { newTheme ->
-                                    if (uiState.themeMode != newTheme) {
-                                        homeViewModel.cycleTheme()
-                                    }
+                                    homeViewModel.setTheme(newTheme)
                                 },
                                 onDismiss = { modal = ModalDestination.NONE }
                             )
@@ -137,6 +145,7 @@ class MainActivity : ComponentActivity() {
                                     bottomBar = {
                                         BottomNavigationBar(
                                             currentTab = currentTab,
+                                            language = uiState.language,
                                             onTabSelected = { tab -> currentTab = tab }
                                         )
                                     }
@@ -145,12 +154,17 @@ class MainActivity : ComponentActivity() {
                                         when (currentTab) {
                                             AppTab.HOME -> HomeScreen(
                                                 viewModel = homeViewModel,
+                                                language = uiState.language,
                                                 onDistrictClick = { modal = ModalDestination.DISTRICT },
                                                 onCalendarClick = { modal = ModalDestination.MONTHLY_CALENDAR },
                                                 onQiblaClick = { modal = ModalDestination.QIBLA },
                                                 onMosqueClick = { currentTab = AppTab.MOSQUE },
                                                 onTasbihClick = { modal = ModalDestination.TASBIH },
-                                                onMenuClick = { showSidebar = true }
+                                                onMenuClick = { showSidebar = true },
+                                                onLanguageChange = { lang ->
+                                                    homeViewModel.setLanguage(lang)
+                                                    (context as? android.app.Activity)?.recreate()
+                                                }
                                             )
                                             AppTab.QURAN -> QuranScreen(
                                                 onSurahClick = { surah ->

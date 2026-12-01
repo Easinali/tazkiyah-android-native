@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -215,7 +216,6 @@ fun HadithBookCard(book: HadithBook, onClick: () -> Unit) {
                 Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BookChip("${book.totalHadithsBn} হাদিস", appColors)
                     BookChip("${book.totalChaptersBn} অধ্যায়", appColors)
-                    BookChip(book.gradeEn, appColors)
                 }
             }
             Icon(
@@ -238,8 +238,9 @@ fun HadithBookScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
+    BackHandler { onBack() }
+
     val chapters = remember(book.id) { HadithRepository.getChaptersForBook(context, book.id) }
-    val localHadiths = remember(book.id) { HadithRepository.getVerifiedHadiths(context, book.id) }
 
     var searchHadithNumber by remember { mutableStateOf("") }
     var searchedResult by remember { mutableStateOf<HadithItem?>(null) }
@@ -366,23 +367,6 @@ fun HadithBookScreen(
                 }
             }
 
-            // Local Verified Hadiths (Offline Guaranteed)
-            if (localHadiths.isNotEmpty()) {
-                item {
-                    Text(
-                        "নির্বাচিত হাদিস (১০০% অফলাইনে সংরক্ষিত)",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = HindSiliguri,
-                        color = appColors.primary,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-                items(localHadiths) { hadith ->
-                    HadithCard(item = hadith, appColors = appColors, context = context)
-                }
-            }
-
             // Chapter Navigation List
             item {
                 Text(
@@ -453,6 +437,8 @@ fun ChapterHadithsScreen(
     val appColors = LocalAppColors.current
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+
+    BackHandler { onBack() }
 
     var hadiths by remember { mutableStateOf<List<HadithItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }

@@ -21,20 +21,23 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
-enum class AppTab(val id: String, val label: String) {
-    HOME("home", "সালাত"),
-    QURAN("quran", "কুরআন"),
-    HADITH("hadith", "হাদিস"),
-    DUA("dua", "দুয়া"),
-    MOSQUE("mosque", "মসজিদ")
+enum class AppTab(val id: String, val labelBn: String, val labelEn: String) {
+    HOME("home", "সালাত", "Prayer"),
+    QURAN("quran", "কুরআন", "Quran"),
+    HADITH("hadith", "হাদিস", "Hadith"),
+    DUA("dua", "দুয়া", "Dua"),
+    MOSQUE("mosque", "মসজিদ", "Mosque")
 }
 
 @Composable
 fun BottomNavigationBar(
     currentTab: AppTab,
+    language: Lang,
     onTabSelected: (AppTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -55,6 +58,7 @@ fun BottomNavigationBar(
         ) {
             AppTab.entries.forEach { tab ->
                 val isSelected = tab == currentTab
+                val label = L10n.tr(language, tab.labelBn, tab.labelEn)
                 val icon = when (tab) {
                     AppTab.HOME -> if (isSelected) Icons.Filled.AccessTimeFilled else Icons.Outlined.AccessTime
                     AppTab.QURAN -> if (isSelected) Icons.AutoMirrored.Filled.MenuBook else Icons.AutoMirrored.Outlined.MenuBook
@@ -73,13 +77,13 @@ fun BottomNavigationBar(
                 ) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = tab.label,
+                        contentDescription = label,
                         tint = if (isSelected) colors.primary else colors.textSecondary,
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = tab.label,
+                        text = label,
                         color = if (isSelected) colors.primary else colors.textSecondary,
                         fontFamily = HindSiliguri,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
