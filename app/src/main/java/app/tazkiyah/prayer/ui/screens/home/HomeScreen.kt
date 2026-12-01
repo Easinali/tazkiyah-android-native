@@ -1,6 +1,6 @@
 package app.tazkiyah.prayer.ui.screens.home
 
-import androidx.compose.material.icons.filled.CalendarDay
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -113,7 +113,7 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.CalendarDay,
+                        imageVector = Icons.Filled.CalendarToday,
                         contentDescription = "Monthly Calendar",
                         tint = colors.primary,
                         modifier = Modifier.size(18.dp)
