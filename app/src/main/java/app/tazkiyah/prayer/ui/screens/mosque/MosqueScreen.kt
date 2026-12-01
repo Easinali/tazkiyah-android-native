@@ -139,7 +139,7 @@ fun MosqueScreen() {
                                 }
                             }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
-                        contentAlignment = Alignment.CenterVertically
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Search,

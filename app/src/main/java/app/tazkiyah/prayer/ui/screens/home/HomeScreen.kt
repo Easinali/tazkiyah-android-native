@@ -157,7 +157,7 @@ fun HomeScreen(
                         .border(1.dp, colors.border, RoundedCornerShape(18.dp))
                         .clickable { onLanguageChange(nextLang) }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.CenterVertically
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Language,
