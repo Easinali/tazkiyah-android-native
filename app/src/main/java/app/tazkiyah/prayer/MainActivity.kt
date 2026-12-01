@@ -1,5 +1,6 @@
 package app.tazkiyah.prayer
 
+import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -15,6 +16,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LanguageManager
+import app.tazkiyah.prayer.data.local.LocalLang
 import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.ui.components.*
 import app.tazkiyah.prayer.ui.screens.calendar.MonthlyCalendarScreen
@@ -36,6 +40,13 @@ private enum class ModalDestination {
 }
 
 class MainActivity : ComponentActivity() {
+
+    // Apply the persisted app language (Bengali / English) to the whole app
+    // context before the UI is created.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -44,6 +55,9 @@ class MainActivity : ComponentActivity() {
             val uiState by homeViewModel.uiState.collectAsState()
 
             var currentTab by remember { mutableStateOf(AppTab.HOME) }
+            // Stack of previously visited tabs so the back button returns to the
+            // screen the user came from instead of always jumping to Home.
+            val tabBackStack = remember { mutableStateListOf<AppTab>() }
             var modal by remember { mutableStateOf(ModalDestination.NONE) }
             var selectedSurah by remember { mutableStateOf<Surah?>(null) }
             var showSidebar by remember { mutableStateOf(false) }
@@ -59,7 +73,10 @@ class MainActivity : ComponentActivity() {
                         modal = ModalDestination.NONE
                     }
                     modal != ModalDestination.NONE -> modal = ModalDestination.NONE
-                    currentTab != AppTab.HOME -> currentTab = AppTab.HOME
+                    tabBackStack.isNotEmpty() -> {
+                        // Return to the previously visited tab instead of jumping to Home.
+                        currentTab = tabBackStack.removeAt(tabBackStack.lastIndex)
+                    }
                     else -> {
                         val now = System.currentTimeMillis()
                         if (now - lastBackPressTime < 2000) {
@@ -72,7 +89,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            TazkiyahTheme(themeMode = uiState.themeMode) {
+            // Provide the active app language to every composable so the
+            // in-app chrome / data labels switch with the language toggle.
+            CompositionLocalProvider(LocalLang provides uiState.language) {
+                TazkiyahTheme(themeMode = uiState.themeMode) {
                 val appColors = LocalAppColors.current
 
                 // Root surface handles safe drawing insets once and for all:
@@ -121,9 +141,12 @@ class MainActivity : ComponentActivity() {
                             SettingsModal(
                                 currentTheme = uiState.themeMode,
                                 onThemeChange = { newTheme ->
-                                    if (uiState.themeMode != newTheme) {
-                                        homeViewModel.cycleTheme()
-                                    }
+                                    homeViewModel.setTheme(newTheme)
+                                },
+                                currentLanguage = uiState.language,
+                                onLanguageChange = { lang ->
+                                    homeViewModel.setLanguage(lang)
+                                    (context as? android.app.Activity)?.recreate()
                                 },
                                 onDismiss = { modal = ModalDestination.NONE }
                             )
@@ -137,7 +160,14 @@ class MainActivity : ComponentActivity() {
                                     bottomBar = {
                                         BottomNavigationBar(
                                             currentTab = currentTab,
-                                            onTabSelected = { tab -> currentTab = tab }
+                                            language = uiState.language,
+                                            onTabSelected = { tab ->
+                                                // Push the current tab onto the back stack so back returns here.
+                                                if (tab != currentTab) {
+                                                    tabBackStack.add(currentTab)
+                                                }
+                                                currentTab = tab
+                                            }
                                         )
                                     }
                                 ) { innerPadding ->
@@ -145,12 +175,17 @@ class MainActivity : ComponentActivity() {
                                         when (currentTab) {
                                             AppTab.HOME -> HomeScreen(
                                                 viewModel = homeViewModel,
+                                                language = uiState.language,
                                                 onDistrictClick = { modal = ModalDestination.DISTRICT },
                                                 onCalendarClick = { modal = ModalDestination.MONTHLY_CALENDAR },
                                                 onQiblaClick = { modal = ModalDestination.QIBLA },
                                                 onMosqueClick = { currentTab = AppTab.MOSQUE },
                                                 onTasbihClick = { modal = ModalDestination.TASBIH },
-                                                onMenuClick = { showSidebar = true }
+                                                onMenuClick = { showSidebar = true },
+                                                onLanguageChange = { lang ->
+                                                    homeViewModel.setLanguage(lang)
+                                                    (context as? android.app.Activity)?.recreate()
+                                                }
                                             )
                                             AppTab.QURAN -> QuranScreen(
                                                 onSurahClick = { surah ->
@@ -176,6 +211,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }

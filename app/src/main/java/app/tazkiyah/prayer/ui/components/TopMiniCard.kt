@@ -17,6 +17,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LocalLang
 import app.tazkiyah.prayer.data.model.District
 import app.tazkiyah.prayer.data.model.IslamicDateInfo
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
@@ -30,6 +33,7 @@ fun TopMiniCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalLang.current
 
     Row(
         modifier = modifier
@@ -64,14 +68,14 @@ fun TopMiniCard(
 
             Column {
                 Text(
-                    text = dateInfo.englishDateBn,
+                    text = if (lang == Lang.EN) dateInfo.englishDateEn else dateInfo.englishDateBn,
                     color = colors.text,
                     fontFamily = HindSiliguri,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "${dateInfo.bangla} • ${dateInfo.hijri}",
+                    text = if (lang == Lang.EN) "${dateInfo.banglaEn} • ${dateInfo.hijriEn}" else "${dateInfo.bangla} • ${dateInfo.hijri}",
                     color = colors.textSecondary,
                     fontFamily = HindSiliguri,
                     fontSize = 11.sp
@@ -96,7 +100,7 @@ fun TopMiniCard(
                 modifier = Modifier.size(14.dp)
             )
             Text(
-                text = district.nameBn,
+                text = if (lang == Lang.EN) district.nameEn else district.nameBn,
                 color = colors.text,
                 fontFamily = HindSiliguri,
                 fontWeight = FontWeight.SemiBold,

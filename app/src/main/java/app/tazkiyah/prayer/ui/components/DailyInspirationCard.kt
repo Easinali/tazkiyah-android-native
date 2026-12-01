@@ -22,6 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LocalLang
 import app.tazkiyah.prayer.data.model.DailyInspiration
 import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
@@ -33,6 +36,7 @@ fun DailyInspirationCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalLang.current
     val context = LocalContext.current
 
     Column(
@@ -54,7 +58,7 @@ fun DailyInspirationCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "আজকের কুরআনের আয়াত",
+                    text = L10n.tr(lang, "আজকের কুরআনের আয়াত", "Today's Quran Ayah"),
                     color = colors.primary,
                     fontFamily = HindSiliguri,
                     fontWeight = FontWeight.Bold,
@@ -65,9 +69,11 @@ fun DailyInspirationCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.clickable {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Ayah", "${inspiration.ayah.ar}\n\n${inspiration.ayah.bn}\n— ${inspiration.ayah.surah}")
+                        val ayahText = if (lang == Lang.EN) inspiration.ayah.en else inspiration.ayah.bn
+                        val surahName = if (lang == Lang.EN) inspiration.ayah.surahEn else inspiration.ayah.surah
+                        val clip = ClipData.newPlainText("Ayah", "${inspiration.ayah.ar}\n\n$ayahText\n— $surahName")
                         clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "আয়াত কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.tr(lang, "আয়াত কপি করা হয়েছে", "Ayah copied"), Toast.LENGTH_SHORT).show()
                     }
                 ) {
                     Icon(
@@ -77,7 +83,7 @@ fun DailyInspirationCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "কপি",
+                        text = L10n.tr(lang, "কপি", "Copy"),
                         color = colors.primary,
                         fontFamily = HindSiliguri,
                         fontSize = 11.sp,
@@ -104,7 +110,7 @@ fun DailyInspirationCard(
 
             // Bangla Translation
             Text(
-                text = "\"${inspiration.ayah.bn}\"",
+                text = "\"${if (lang == Lang.EN) inspiration.ayah.en else inspiration.ayah.bn}\"",
                 color = colors.textSecondary,
                 fontFamily = HindSiliguri,
                 fontSize = 13.sp,
@@ -114,7 +120,7 @@ fun DailyInspirationCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "— ${inspiration.ayah.surah}",
+                text = "— ${if (lang == Lang.EN) inspiration.ayah.surahEn else inspiration.ayah.surah}",
                 color = colors.primary,
                 fontFamily = HindSiliguri,
                 fontWeight = FontWeight.Bold,
@@ -139,7 +145,7 @@ fun DailyInspirationCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "আজকের সহিহ হাদিস",
+                    text = L10n.tr(lang, "আজকের সহিহ হাদিস", "Today's Sahih Hadith"),
                     color = colors.primary,
                     fontFamily = HindSiliguri,
                     fontWeight = FontWeight.Bold,
@@ -150,9 +156,11 @@ fun DailyInspirationCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.clickable {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Hadith", "${inspiration.hadith.bn}\n— ${inspiration.hadith.ref}")
+                        val hadithText = if (lang == Lang.EN) inspiration.hadith.en else inspiration.hadith.bn
+                        val hadithRef = if (lang == Lang.EN) inspiration.hadith.refEn else inspiration.hadith.ref
+                        val clip = ClipData.newPlainText("Hadith", "$hadithText\n— $hadithRef")
                         clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "হাদিস কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.tr(lang, "হাদিস কপি করা হয়েছে", "Hadith copied"), Toast.LENGTH_SHORT).show()
                     }
                 ) {
                     Icon(
@@ -162,7 +170,7 @@ fun DailyInspirationCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "কপি",
+                        text = L10n.tr(lang, "কপি", "Copy"),
                         color = colors.primary,
                         fontFamily = HindSiliguri,
                         fontSize = 11.sp,
@@ -174,7 +182,7 @@ fun DailyInspirationCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "\"${inspiration.hadith.bn}\"",
+                text = "\"${if (lang == Lang.EN) inspiration.hadith.en else inspiration.hadith.bn}\"",
                 color = colors.text,
                 fontFamily = HindSiliguri,
                 fontSize = 13.sp,
@@ -184,7 +192,7 @@ fun DailyInspirationCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "— ${inspiration.hadith.ref}",
+                text = "— ${if (lang == Lang.EN) inspiration.hadith.refEn else inspiration.hadith.ref}",
                 color = colors.primary,
                 fontFamily = HindSiliguri,
                 fontWeight = FontWeight.Bold,

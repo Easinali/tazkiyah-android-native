@@ -3,7 +3,9 @@ package app.tazkiyah.prayer.ui.screens.mosque
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
@@ -119,6 +122,56 @@ fun MosqueScreen() {
                         color = appColors.textSecondary,
                         modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
                     )
+
+                    // Find Mosque near me — opens Google Maps search
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(appColors.primary.copy(alpha = 0.10f))
+                            .border(1.dp, appColors.primary.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                            .clickable {
+                                val mapsUrl = "https://www.google.com/maps/search/?api=1&query=Mosque+near+me"
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mapsUrl)))
+                                } catch (e: Exception) {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mapsUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                }
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                            tint = appColors.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "মসজিদ খুঁজুন",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = HindSiliguri,
+                                color = appColors.text
+                            )
+                            Text(
+                                "গুগল ম্যাপে “Mosque near me” খুঁজুন",
+                                fontSize = 11.sp,
+                                fontFamily = HindSiliguri,
+                                color = appColors.textSecondary
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = appColors.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     // Facility Filter Chips
                     LazyRow(
@@ -266,6 +319,7 @@ fun MosqueDetailScreen(
 ) {
     val appColors = LocalAppColors.current
     val context = LocalContext.current
+    BackHandler { onBack() }
 
     Column(
         modifier = Modifier
@@ -415,6 +469,7 @@ fun AddMosqueModal(
     onSave: (Mosque) -> Unit
 ) {
     val appColors = LocalAppColors.current
+    BackHandler { onDismiss() }
 
     var nameBn by remember { mutableStateOf(mosqueToEdit?.nameBn ?: "") }
     var areaBn by remember { mutableStateOf(mosqueToEdit?.areaBn ?: "") }

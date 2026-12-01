@@ -19,6 +19,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LocalLang
 import app.tazkiyah.prayer.data.model.NextPrayerInfo
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
@@ -29,6 +32,7 @@ fun HeroCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalLang.current
     val current = nextPrayerInfo?.currentActivePrayer
     val next = nextPrayerInfo?.nextPrayer
 
@@ -76,7 +80,7 @@ fun HeroCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "চলমান ওয়াক্ত",
+                            text = L10n.tr(lang, "চলমান ওয়াক্ত", "Active Waqt"),
                             color = Color.White.copy(alpha = 0.8f),
                             fontFamily = HindSiliguri,
                             fontSize = 11.sp
@@ -84,7 +88,7 @@ fun HeroCard(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${current?.nameBn ?: "যোহর"} ${current?.time12Bn ?: ""}",
+                        text = "${L10n.tr(lang, current?.nameBn ?: "যোহর", current?.nameEn ?: "Dhuhr")} ${if (lang == Lang.EN) current?.time12En ?: "" else current?.time12Bn ?: ""}",
                         color = Color.White,
                         fontFamily = HindSiliguri,
                         fontWeight = FontWeight.Bold,
@@ -111,7 +115,7 @@ fun HeroCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "পরবর্তী ওয়াক্ত",
+                            text = L10n.tr(lang, "পরবর্তী ওয়াক্ত", "Next Waqt"),
                             color = Color(0xFFFDE68A),
                             fontFamily = HindSiliguri,
                             fontSize = 11.sp
@@ -119,7 +123,7 @@ fun HeroCard(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${next?.nameBn ?: "আসর"} ${next?.startBn ?: ""}",
+                        text = "${L10n.tr(lang, next?.nameBn ?: "আসর", next?.nameEn ?: "Asr")} ${if (lang == Lang.EN) next?.startEn ?: "" else next?.startBn ?: ""}",
                         color = Color.White,
                         fontFamily = HindSiliguri,
                         fontWeight = FontWeight.Bold,

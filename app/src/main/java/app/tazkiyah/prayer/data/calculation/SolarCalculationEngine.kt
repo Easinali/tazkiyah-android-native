@@ -152,7 +152,9 @@ object SolarCalculationEngine {
                 time12Bn = fajrTime.time12Bn,
                 time12En = fajrTime.time12En,
                 startBn = fajrTime.time12Bn,
+                startEn = fajrTime.time12En,
                 endBn = sunriseTime.time12Bn,
+                endEn = sunriseTime.time12En,
                 meaning = "ভোরের সালাত",
                 meaningEn = "Dawn Prayer"
             ),
@@ -164,7 +166,9 @@ object SolarCalculationEngine {
                 time12Bn = dhuhrTime.time12Bn,
                 time12En = dhuhrTime.time12En,
                 startBn = dhuhrTime.time12Bn,
+                startEn = dhuhrTime.time12En,
                 endBn = asrTime.time12Bn,
+                endEn = asrTime.time12En,
                 meaning = "দুপুরের সালাত",
                 meaningEn = "Noon Prayer"
             ),
@@ -176,7 +180,9 @@ object SolarCalculationEngine {
                 time12Bn = asrTime.time12Bn,
                 time12En = asrTime.time12En,
                 startBn = asrTime.time12Bn,
+                startEn = asrTime.time12En,
                 endBn = maghribTime.time12Bn,
+                endEn = maghribTime.time12En,
                 meaning = "বিকেলের সালাত",
                 meaningEn = "Afternoon Prayer"
             ),
@@ -188,7 +194,9 @@ object SolarCalculationEngine {
                 time12Bn = maghribTime.time12Bn,
                 time12En = maghribTime.time12En,
                 startBn = maghribTime.time12Bn,
+                startEn = maghribTime.time12En,
                 endBn = ishaTime.time12Bn,
+                endEn = ishaTime.time12En,
                 meaning = "সন্ধ্যার সালাত",
                 meaningEn = "Sunset Prayer"
             ),
@@ -200,7 +208,9 @@ object SolarCalculationEngine {
                 time12Bn = ishaTime.time12Bn,
                 time12En = ishaTime.time12En,
                 startBn = ishaTime.time12Bn,
+                startEn = ishaTime.time12En,
                 endBn = fajrTime.time12Bn,
+                endEn = fajrTime.time12En,
                 meaning = "রাতের সালাত",
                 meaningEn = "Night Prayer"
             )
@@ -217,7 +227,9 @@ object SolarCalculationEngine {
                 nameBn = "তাহাজ্জুদ সালাত",
                 nameEn = "Tahajjud Prayer",
                 startBn = minutesToTime(ishaMin + 120.0).time12Bn,
+                startEn = minutesToTime(ishaMin + 120.0).time12En,
                 endBn = minutesToTime(fajrMin - 15.0).time12Bn,
+                endEn = minutesToTime(fajrMin - 15.0).time12En,
                 benefitBn = "নফল সালাতের মধ্যে সর্বোত্তম ও দোয়া কবুলের শ্রেষ্ঠ সময়",
                 benefitEn = "Best of all voluntary prayers in the last 3rd of night"
             ),
@@ -226,7 +238,9 @@ object SolarCalculationEngine {
                 nameBn = "ইশরাক সালাত",
                 nameEn = "Ishraq Prayer",
                 startBn = ishraq.time12Bn,
+                startEn = ishraq.time12En,
                 endBn = minutesToTime(sunriseMin + 75.0).time12Bn,
+                endEn = minutesToTime(sunriseMin + 75.0).time12En,
                 benefitBn = "সূর্যোদয়ের ১৫-২০ মিনিট পর; পূর্ণ একটি হজ ও ওমরার সওয়াব",
                 benefitEn = "15-20 min after sunrise; reward of a complete Hajj & Umrah"
             ),
@@ -235,7 +249,9 @@ object SolarCalculationEngine {
                 nameBn = "চাশত / সালাতুদ দুহা",
                 nameEn = "Chasht / Salatul Duha",
                 startBn = chasht.time12Bn,
+                startEn = chasht.time12En,
                 endBn = minutesToTime(dhuhrMin - 30.0).time12Bn,
+                endEn = minutesToTime(dhuhrMin - 30.0).time12En,
                 benefitBn = "দিনের মধ্যভাগ; মানবদেহের ৩৬০টি গ্রন্থির সদকা আদায় হয়",
                 benefitEn = "Mid-morning; charity on behalf of all 360 joints of body"
             ),
@@ -244,7 +260,9 @@ object SolarCalculationEngine {
                 nameBn = "আওয়াবীন সালাত",
                 nameEn = "Awwabin Prayer",
                 startBn = minutesToTime(maghribMin + 15.0).time12Bn,
+                startEn = minutesToTime(maghribMin + 15.0).time12En,
                 endBn = ishaTime.time12Bn,
+                endEn = ishaTime.time12En,
                 benefitBn = "মাগরিবের পর অধিক তওবাকারী ও আল্লাহর অভিমুখীদের সালাত",
                 benefitEn = "Right after Maghrib; prayer of the deeply penitent"
             )
@@ -287,7 +305,8 @@ object SolarCalculationEngine {
                     remainingMinutes = mins,
                     remainingSeconds = secs,
                     progressFraction = progress,
-                    countdownStrBn = "${toBnNumber(padZero(hours))} : ${toBnNumber(padZero(mins))} : ${toBnNumber(padZero(secs))}"
+                    countdownStrBn = "${toBnNumber(padZero(hours))} : ${toBnNumber(padZero(mins))} : ${toBnNumber(padZero(secs))}",
+                    countdownStrEn = "${padZero(hours)} : ${padZero(mins)} : ${padZero(secs)}"
                 )
             }
         }
@@ -311,7 +330,8 @@ object SolarCalculationEngine {
             remainingMinutes = mins,
             remainingSeconds = secs,
             progressFraction = progress,
-            countdownStrBn = "${toBnNumber(padZero(hours))} : ${toBnNumber(padZero(mins))} : ${toBnNumber(padZero(secs))}"
+            countdownStrBn = "${toBnNumber(padZero(hours))} : ${toBnNumber(padZero(mins))} : ${toBnNumber(padZero(secs))}",
+            countdownStrEn = "${padZero(hours)} : ${padZero(mins)} : ${padZero(secs)}"
         )
     }
 

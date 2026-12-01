@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.LocalLang
 import app.tazkiyah.prayer.data.model.NextPrayerInfo
 import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import kotlin.math.cos
@@ -24,9 +27,10 @@ fun CircularCountdownDial(
     nextPrayerInfo: NextPrayerInfo?,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalLang.current
     val progress = nextPrayerInfo?.progressFraction ?: 0.5f
-    val waqtName = nextPrayerInfo?.nextPrayer?.nameBn ?: "আসর"
-    val countdown = nextPrayerInfo?.countdownStrBn ?: "০০ : ০০ : ০০"
+    val waqtName = L10n.tr(lang, nextPrayerInfo?.nextPrayer?.nameBn ?: "আসর", nextPrayerInfo?.nextPrayer?.nameEn ?: "Asr")
+    val countdown = if (lang == Lang.EN) nextPrayerInfo?.countdownStrEn ?: "00 : 00 : 00" else nextPrayerInfo?.countdownStrBn ?: "০০ : ০০ : ০০"
 
     Box(
         modifier = modifier.size(164.dp),
@@ -105,7 +109,7 @@ fun CircularCountdownDial(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "বাকি আছে",
+                text = L10n.tr(lang, "বাকি আছে", "Remaining"),
                 color = Color.White.copy(alpha = 0.8f),
                 fontFamily = HindSiliguri,
                 fontSize = 11.sp
