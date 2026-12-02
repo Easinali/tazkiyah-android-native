@@ -47,11 +47,14 @@ class FeatureAndLocalizationTest {
         assertEquals(1, baitulResults.size)
         assertTrue(baitulResults.first().nameEn.contains("Baitul Mukarram"))
 
-        val phoneticResults = mosques.filter { MosquesRepository.matchesSearch(it, "tara") }
-        assertTrue(phoneticResults.any { it.nameEn.contains("Tara Mosque") })
+        val phoneticResults = mosques.filter { MosquesRepository.matchesSearch(it, "takwa") }
+        assertTrue(phoneticResults.any { it.nameEn.contains("Taqwa") })
 
         val areaResults = mosques.filter { MosquesRepository.matchesSearch(it, "ধানমন্ডি") }
         assertTrue(areaResults.any { it.areaBn.contains("ধানমন্ডি") })
+
+        val outsideDhakaResults = mosques.filter { MosquesRepository.matchesSearch(it, "Sylhet Mosque") }
+        assertTrue(outsideDhakaResults.isEmpty())
 
         val emptyResults = mosques.filter { MosquesRepository.matchesSearch(it, "NonExistentMosqueXYZ") }
         assertTrue(emptyResults.isEmpty())

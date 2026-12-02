@@ -166,25 +166,23 @@ object MosquesRepository {
     fun matchesSearch(mosque: Mosque, rawQuery: String): Boolean {
         val q = rawQuery.trim().lowercase()
         if (q.isEmpty()) return true
-        if (mosque.nameBn.lowercase().contains(q) ||
-            mosque.nameEn.lowercase().contains(q) ||
-            mosque.areaBn.lowercase().contains(q) ||
-            mosque.areaEn.lowercase().contains(q) ||
-            mosque.type.lowercase().contains(q)
-        ) {
-            return true
-        }
-        for ((enKey, bnVal) in phoneticMap) {
-            if (q.contains(enKey) || enKey.contains(q)) {
-                if (mosque.nameBn.contains(bnVal) ||
-                    mosque.areaBn.contains(bnVal) ||
-                    mosque.type.contains(bnVal)
-                ) {
-                    return true
+        val searchable = listOf(
+            mosque.nameBn.lowercase(),
+            mosque.nameEn.lowercase(),
+            mosque.areaBn.lowercase(),
+            mosque.areaEn.lowercase(),
+            mosque.type.lowercase()
+        )
+        if (searchable.any { it.contains(q) }) return true
+
+        val tokens = q.split(Regex("\\s+")).filter { it.isNotBlank() }
+        return tokens.all { token ->
+            searchable.any { it.contains(token) } ||
+                phoneticMap.any { (enKey, bnVal) ->
+                    (token == enKey || (token.length >= 3 && enKey.startsWith(token))) &&
+                        searchable.any { it.contains(bnVal) }
                 }
-            }
         }
-        return false
     }
 
     fun calculateDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
