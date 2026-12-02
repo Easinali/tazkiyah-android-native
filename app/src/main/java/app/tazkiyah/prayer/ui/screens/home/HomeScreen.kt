@@ -150,14 +150,15 @@ fun HomeScreen(
 
                 // Language toggle (Bengali / English)
                 val nextLang = if (language == Lang.BN) Lang.EN else Lang.BN
-                Box(
+                Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(18.dp))
                         .background(colors.surface)
                         .border(1.dp, colors.border, RoundedCornerShape(18.dp))
                         .clickable { onLanguageChange(nextLang) }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Language,
