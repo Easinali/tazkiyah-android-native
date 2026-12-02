@@ -21,24 +21,29 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.Dua
 import app.tazkiyah.prayer.data.model.DuaCategory
 import app.tazkiyah.prayer.data.repository.DuasRepository
 import app.tazkiyah.prayer.ui.theme.Amiri
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun DuaScreen() {
     val context = LocalContext.current
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     var selectedCategory by remember { mutableStateOf<DuaCategory?>(null) }
     var selectedDua by remember { mutableStateOf<Dua?>(null) }
 
@@ -60,7 +65,6 @@ fun DuaScreen() {
             onSelectDua = { selectedDua = it }
         )
     } else {
-        // Category list
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -70,15 +74,17 @@ fun DuaScreen() {
         ) {
             item {
                 Text(
-                    "দৈনন্দিন দু'আ",
+                    L10n.tr(lang, "দৈনন্দিন দু'আ", "Daily Duas & Dhikr"),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = font,
                     color = appColors.text,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                 )
                 Text(
-                    "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক দু'আ ও যিকির",
+                    L10n.tr(lang, "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক দু'আ ও যিকির", "Authentic supplications from Hisnul Muslim, Quran & Sunnah"),
                     fontSize = 13.sp,
+                    fontFamily = font,
                     color = appColors.textSecondary,
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
                 )
@@ -104,6 +110,13 @@ fun DuaScreen() {
 @Composable
 fun DuaCategoryCard(category: DuaCategory, onClick: () -> Unit) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
+
+    val title = if (lang == Lang.EN) category.nameEn else category.nameBn
+    val subTitle = if (lang == Lang.EN) category.nameAr else category.nameEn
+    val desc = if (lang == Lang.EN) category.descEn else category.descBn
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -118,20 +131,23 @@ fun DuaCategoryCard(category: DuaCategory, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = category.nameBn,
+                    text = title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = font,
                     color = appColors.text
                 )
                 Text(
-                    text = category.nameEn,
+                    text = subTitle,
                     fontSize = 12.sp,
+                    fontFamily = if (lang == Lang.EN) Amiri else font,
                     color = appColors.primary
                 )
-                if (category.descBn.isNotBlank()) {
+                if (desc.isNotBlank()) {
                     Text(
-                        text = category.descBn,
+                        text = desc,
                         fontSize = 12.sp,
+                        fontFamily = font,
                         color = appColors.textSecondary,
                         modifier = Modifier.padding(top = 4.dp),
                         lineHeight = 17.sp
@@ -156,13 +172,15 @@ fun DuaCategoryScreen(
     onSelectDua: (Dua) -> Unit
 ) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     BackHandler { onBack() }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -175,14 +193,16 @@ fun DuaCategoryScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    category.nameBn,
+                    if (lang == Lang.EN) category.nameEn else category.nameBn,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = font,
                     color = appColors.text
                 )
                 Text(
-                    category.nameEn,
+                    if (lang == Lang.EN) category.nameAr else category.nameEn,
                     fontSize = 12.sp,
+                    fontFamily = if (lang == Lang.EN) Amiri else font,
                     color = appColors.textSecondary
                 )
             }
@@ -192,6 +212,8 @@ fun DuaCategoryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(duas) { dua ->
+                val title = if (lang == Lang.EN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
+                val translation = if (lang == Lang.EN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable { onSelectDua(dua) },
                     shape = RoundedCornerShape(14.dp),
@@ -200,17 +222,18 @@ fun DuaCategoryScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            dua.titleBn,
+                            title,
                             fontSize = 15.sp,
+                            fontFamily = font,
                             fontWeight = FontWeight.SemiBold,
                             color = appColors.text
                         )
-                        if (dua.translation.isNotBlank()) {
+                        if (translation.isNotBlank()) {
                             Text(
-                                dua.translation,
+                                translation,
                                 fontSize = 12.sp,
                                 color = appColors.textSecondary,
-                                fontFamily = HindSiliguri,
+                                fontFamily = font,
                                 lineHeight = 18.sp
                             )
                         }
@@ -221,7 +244,7 @@ fun DuaCategoryScreen(
                                 fontFamily = Amiri,
                                 color = appColors.primary,
                                 textAlign = TextAlign.End,
-                                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
+                                style = TextStyle(textDirection = TextDirection.Rtl),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 8.dp),
@@ -238,15 +261,22 @@ fun DuaCategoryScreen(
 @Composable
 fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val context = LocalContext.current
     BackHandler { onBack() }
+
+    val title = if (lang == Lang.EN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
+    val subTitle = if (lang == Lang.EN) dua.titleBn else dua.titleEn
+    val transliteration = if (lang == Lang.EN && dua.transliterationEn.isNotBlank()) dua.transliterationEn else dua.transliteration
+    val translation = if (lang == Lang.EN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
+    val reference = if (lang == Lang.EN && dua.referenceEn.isNotBlank()) dua.referenceEn else dua.reference
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -259,22 +289,22 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    dua.titleBn,
+                    title,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = font,
                     color = appColors.text,
                     lineHeight = 22.sp
                 )
-                Text(dua.titleEn, fontSize = 12.sp, color = appColors.textSecondary)
+                Text(subTitle, fontSize = 12.sp, fontFamily = uiFont(if (lang == Lang.EN) Lang.BN else Lang.EN), color = appColors.textSecondary)
             }
-            // Share button
             IconButton(onClick = {
-                val text = "${dua.titleBn}\n\n${dua.arabic}\n\nউচ্চারণ: ${dua.transliteration}\n\nঅর্থ: ${dua.translation}\n\nসূত্র: ${dua.reference}\n\nTazkiyah App"
+                val text = "$title\n\n${dua.arabic}\n\n${L10n.tr(lang, "উচ্চারণ", "Transliteration")}: $transliteration\n\n${L10n.tr(lang, "অর্থ", "Translation")}: $translation\n\n${L10n.tr(lang, "সূত্র", "Reference")}: $reference\n\nTazkiyah App"
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
-                context.startActivity(Intent.createChooser(intent, "শেয়ার করুন"))
+                context.startActivity(Intent.createChooser(intent, L10n.tr(lang, "শেয়ার করুন", "Share")))
             }) {
                 Icon(Icons.Filled.Share, "Share", tint = appColors.primary)
             }
@@ -285,7 +315,6 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Arabic text
             if (dua.arabic.isNotBlank()) {
                 item {
                     Card(
@@ -301,7 +330,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                             fontFamily = Amiri,
                             color = appColors.primary,
                             textAlign = TextAlign.End,
-                            style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
+                            style = TextStyle(textDirection = TextDirection.Rtl),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(16.dp),
@@ -312,8 +341,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                 }
             }
 
-            // Transliteration
-            if (dua.transliteration.isNotBlank()) {
+            if (transliteration.isNotBlank()) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -322,15 +350,17 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                "উচ্চারণ",
+                                L10n.tr(lang, "উচ্চারণ", "Transliteration"),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
+                                fontFamily = font,
                                 color = appColors.primary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                dua.transliteration,
+                                transliteration,
                                 fontSize = 15.sp,
+                                fontFamily = font,
                                 color = appColors.text,
                                 lineHeight = 22.sp
                             )
@@ -339,8 +369,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                 }
             }
 
-            // Translation
-            if (dua.translation.isNotBlank()) {
+            if (translation.isNotBlank()) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -349,15 +378,17 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                "অর্থ",
+                                L10n.tr(lang, "অর্থ", "Translation"),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
+                                fontFamily = font,
                                 color = appColors.primary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                dua.translation,
+                                translation,
                                 fontSize = 15.sp,
+                                fontFamily = font,
                                 color = appColors.text,
                                 lineHeight = 22.sp
                             )
@@ -366,8 +397,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                 }
             }
 
-            // Reference
-            if (dua.reference.isNotBlank()) {
+            if (reference.isNotBlank()) {
                 item {
                     Row(
                         modifier = Modifier
@@ -380,8 +410,9 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "📖 ${dua.reference}",
+                            "📖 $reference",
                             fontSize = 12.sp,
+                            fontFamily = font,
                             color = appColors.textSecondary,
                             modifier = Modifier.weight(1f)
                         )
@@ -389,14 +420,13 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                 }
             }
 
-            // Copy button
             item {
                 OutlinedButton(
                     onClick = {
-                        val text = "${dua.titleBn}\n\n${dua.arabic}\n\nউচ্চারণ: ${dua.transliteration}\n\nঅর্থ: ${dua.translation}\n\nসূত্র: ${dua.reference}"
+                        val text = "$title\n\n${dua.arabic}\n\n${L10n.tr(lang, "উচ্চারণ", "Transliteration")}: $transliteration\n\n${L10n.tr(lang, "অর্থ", "Translation")}: $translation\n\n${L10n.tr(lang, "সূত্র", "Reference")}: $reference"
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("dua", text))
-                        Toast.makeText(context, "কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.tr(lang, "কপি করা হয়েছে", "Copied"), Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -404,7 +434,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                 ) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("কপি করুন")
+                    Text(L10n.tr(lang, "কপি করুন", "Copy"), fontFamily = font)
                 }
             }
         }

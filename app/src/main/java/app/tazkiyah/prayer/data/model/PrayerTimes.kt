@@ -9,6 +9,8 @@ data class Prayer(
     val time12En: String,
     val startBn: String,
     val endBn: String,
+    val startEn: String = startBn,
+    val endEn: String = endBn,
     val meaning: String,
     val meaningEn: String
 )
@@ -27,6 +29,8 @@ data class NaflPrayer(
     val nameEn: String,
     val startBn: String,
     val endBn: String,
+    val startEn: String = startBn,
+    val endEn: String = endBn,
     val benefitBn: String,
     val benefitEn: String
 )
@@ -38,7 +42,8 @@ data class NextPrayerInfo(
     val remainingMinutes: Int,
     val remainingSeconds: Int,
     val progressFraction: Float,
-    val countdownStrBn: String
+    val countdownStrBn: String,
+    val countdownStrEn: String = countdownStrBn
 )
 
 data class IslamicDateInfo(

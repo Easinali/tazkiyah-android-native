@@ -14,8 +14,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.NextPrayerInfo
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -24,9 +27,19 @@ fun CircularCountdownDial(
     nextPrayerInfo: NextPrayerInfo?,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val progress = nextPrayerInfo?.progressFraction ?: 0.5f
-    val waqtName = nextPrayerInfo?.nextPrayer?.nameBn ?: "আসর"
-    val countdown = nextPrayerInfo?.countdownStrBn ?: "০০ : ০০ : ০০"
+    val waqtName = if (lang == Lang.EN) {
+        nextPrayerInfo?.nextPrayer?.nameEn ?: "Asr"
+    } else {
+        nextPrayerInfo?.nextPrayer?.nameBn ?: "আসর"
+    }
+    val countdown = if (lang == Lang.EN) {
+        nextPrayerInfo?.countdownStrEn ?: "00 : 00 : 00"
+    } else {
+        nextPrayerInfo?.countdownStrBn ?: "০০ : ০০ : ০০"
+    }
 
     Box(
         modifier = modifier.size(164.dp),
@@ -38,7 +51,6 @@ fun CircularCountdownDial(
             val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
             val arcSize = Size(diameter, diameter)
 
-            // 1. Background circular track
             drawArc(
                 color = Color.White.copy(alpha = 0.2f),
                 startAngle = 0f,
@@ -49,7 +61,6 @@ fun CircularCountdownDial(
                 style = Stroke(width = strokeWidth)
             )
 
-            // 2. Dynamic progress arc (starts from top 12 o'clock / -90 deg, clockwise)
             val sweepAngle = (progress * 360f).coerceIn(4f, 360f)
             drawArc(
                 color = Color.White,
@@ -61,20 +72,17 @@ fun CircularCountdownDial(
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            // 3. Thumb handle at tip of progress arc
             val angleRad = Math.toRadians((sweepAngle - 90.0))
             val radius = diameter / 2
             val center = Offset(size.width / 2, size.height / 2)
             val thumbX = center.x + radius * cos(angleRad).toFloat()
             val thumbY = center.y + radius * sin(angleRad).toFloat()
 
-            // Outer white thumb
             drawCircle(
                 color = Color.White,
                 radius = 6.dp.toPx(),
                 center = Offset(thumbX, thumbY)
             )
-            // Inner green dot
             drawCircle(
                 color = Color(0xFF17654F),
                 radius = 3.dp.toPx(),
@@ -82,7 +90,6 @@ fun CircularCountdownDial(
             )
         }
 
-        // Overlaid center text
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -90,7 +97,7 @@ fun CircularCountdownDial(
             Text(
                 text = waqtName,
                 color = Color.White,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
@@ -98,16 +105,16 @@ fun CircularCountdownDial(
             Text(
                 text = countdown,
                 color = Color.White,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp,
                 letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "বাকি আছে",
+                text = L10n.tr(lang, "বাকি আছে", "Remaining"),
                 color = Color.White.copy(alpha = 0.8f),
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontSize = 11.sp
             )
         }

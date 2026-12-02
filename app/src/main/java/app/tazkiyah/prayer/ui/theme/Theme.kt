@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import app.tazkiyah.prayer.data.local.Lang
 
 enum class AppThemeMode {
     LIGHT, DARK, NIGHT_RED
@@ -42,9 +43,12 @@ val LocalAppColors = androidx.compose.runtime.staticCompositionLocalOf {
     )
 }
 
+val LocalAppLanguage = androidx.compose.runtime.staticCompositionLocalOf { Lang.BN }
+
 @Composable
 fun TazkiyahTheme(
     themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    language: Lang = Lang.BN,
     content: @Composable () -> Unit
 ) {
     val customColors = when (themeMode) {
@@ -99,7 +103,8 @@ fun TazkiyahTheme(
     }
 
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalAppColors provides customColors
+        LocalAppColors provides customColors,
+        LocalAppLanguage provides language
     ) {
         MaterialTheme(
             typography = TazkiyahTypography,

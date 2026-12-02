@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.R
+import app.tazkiyah.prayer.data.local.Lang
 
 val HindSiliguri = FontFamily(
     Font(R.font.hind_siliguri_regular, FontWeight.Normal),
@@ -19,6 +20,8 @@ val Amiri = FontFamily(
     Font(R.font.amiri_regular, FontWeight.Normal),
     Font(R.font.amiri_bold, FontWeight.Bold)
 )
+
+fun uiFont(lang: Lang): FontFamily = if (lang == Lang.EN) FontFamily.SansSerif else HindSiliguri
 
 val TazkiyahTypography = Typography(
     headlineLarge = TextStyle(

@@ -1,0 +1,567 @@
+{
+  "ps_1": {
+    "transliteration": "Astaghfirullah (3 times). Allahumma Antas-Salam wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram.",
+    "translation": "I seek the forgiveness of Allah (3 times). O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of majesty and honor.",
+    "reference": "Sahih Muslim: 591"
+  },
+  "ps_2": {
+    "transliteration": "La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu wa Huwa 'ala kulli shay'in Qadir. Allahumma la mani'a lima a'tayta, wa la mu'tiya lima mana'ta, wa la yanfa'u dhal-jaddi minkal-jadd.",
+    "translation": "None has the right to be worshipped except Allah alone, without partner. His is the sovereignty and praise, and He has power over all things. O Allah, none can withhold what You grant, and none can grant what You withhold.",
+    "reference": "Sahih al-Bukhari: 844"
+  },
+  "ps_3": {
+    "transliteration": "Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta'khudhuhu sinatun wa la nawm...",
+    "translation": "The Messenger of Allah (pbuh) said: 'Whoever recites Ayat al-Kursi after every obligatory prayer, nothing will prevent him from entering Paradise except death.'",
+    "reference": "Sunan an-Nasa'i: 9848"
+  },
+  "ps_4": {
+    "transliteration": "SubhanAllah (33 times), Alhamdulillah (33 times), Allahu Akbar (34 times).",
+    "translation": "The Prophet (pbuh) said: 'Whoever glorifies Allah 33 times, praises Allah 33 times, and magnifies Allah 34 times after each prayer, all sins will be forgiven even if like the foam of the sea.'",
+    "reference": "Sahih Muslim: 597"
+  },
+  "ps_5": {
+    "transliteration": "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatika.",
+    "translation": "O Allah, assist me in remembering You, showing gratitude to You, and worshipping You in the best manner.",
+    "reference": "Sunan Abi Dawud: 1522"
+  },
+  "ps_6": {
+    "transliteration": "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan.",
+    "translation": "O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.",
+    "reference": "Sunan Ibn Majah: 925"
+  },
+  "ps_7": {
+    "transliteration": "Qul Huwallahu Ahad... Qul a'udhu bi Rabbil-Falaq... Qul a'udhu bi Rabbin-Nas.",
+    "translation": "The Messenger of Allah (pbuh) commanded us to recite the Mu'awwidhat (Surah Al-Ikhlas, Al-Falaq, and An-Nas) after every obligatory prayer.",
+    "reference": "Sunan Abi Dawud: 1523"
+  },
+  "me_1": {
+    "transliteration": "Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika mastata'tu...",
+    "translation": "O Allah, You are my Lord, there is no deity except You. You created me and I am Your servant, and I uphold Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done.",
+    "reference": "Sahih al-Bukhari: 6306"
+  },
+  "me_2": {
+    "transliteration": "Bismillahilladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa Huwas-Sami'ul-'Alim (3 times).",
+    "translation": "In the Name of Allah, with Whose Name nothing can cause harm in the earth or in the heavens, and He is the All-Hearing, All-Knowing.",
+    "reference": "Sunan Abi Dawud: 5088"
+  },
+  "me_3": {
+    "transliteration": "Raditu billahi Rabba, wa bil-Islami dina, wa bi Muhammadin (saw) Nabiyya (3 times).",
+    "translation": "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (pbuh) as my Prophet.",
+    "reference": "Jami' at-Tirmidhi: 3389"
+  },
+  "me_4": {
+    "transliteration": "Ya Hayyu Ya Qayyum, bi-rahmatika astaghith, aslih li sha'ni kullahu wa la takilni ila nafsi tarfata 'ayn.",
+    "translation": "O Ever Living One, O Sustainer, by Your mercy I seek assistance; rectify for me all of my affairs and do not leave me to myself even for the blink of an eye.",
+    "reference": "Mustadrak al-Hakim: 2000"
+  },
+  "me_5": {
+    "transliteration": "Allahumma bika asbahna wa bika amsayna, wa bika nahya wa bika namutu wa ilaykan-nushur.",
+    "translation": "O Allah, by Your leave we have entered the morning and by Your leave we enter the evening; by You we live and by You we die, and unto You is the resurrection.",
+    "reference": "Jami' at-Tirmidhi: 3391"
+  },
+  "me_6": {
+    "transliteration": "Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah. Allahumma inni as'alukal-'afwa wal-'afiyata fi dini wa dunyaya wa ahli wa mali.",
+    "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, worldly affairs, family, and wealth.",
+    "reference": "Sunan an-Nasa'i: 10330, Abu Dawud: 5074"
+  },
+  "me_7": {
+    "transliteration": "SubhanAllahi wa bihamdihi, 'adada khalqihi, wa rida nafsihi, wa zinata 'arshihi, wa midada kalimatih (3 times).",
+    "translation": "Glory be to Allah and praise be to Him, according to the number of His creation, according to His pleasure, according to the weight of His Throne, and according to the ink of His words (3 times).",
+    "reference": "Sahih Muslim: 2726"
+  },
+  "d_1": {
+    "transliteration": "Bismika Rabbi wada'tu janbi wa bika arfa'uh. In amsakta nafsi farhamha, wa in arsaltaha fahfazha...",
+    "translation": "In Your Name my Lord, I lay my side down, and in Your Name I raise it up. If You take my soul, have mercy on it, and if You release it, protect it as You protect Your righteous servants.",
+    "reference": "Sahih al-Bukhari: 6320"
+  },
+  "d_2": {
+    "transliteration": "Alhamdulillahi-lladhi ahyana ba'da ma amatana wa ilayhin-nushur.",
+    "translation": "All praise is for Allah Who gave us life after having taken it from us, and unto Him is the resurrection.",
+    "reference": "Sahih al-Bukhari: 6312"
+  },
+  "d_3": {
+    "transliteration": "Bismillahi tawakkaltu 'alallahi, wa la hawla wa la quwwata illa billah.",
+    "translation": "In the name of Allah, I place my trust in Allah, and there is no power nor strength except with Allah.",
+    "reference": "Sunan Abi Dawud: 5095"
+  },
+  "d_4": {
+    "transliteration": "Bismillahi walajna, wa bismillahi kharajna, wa 'alallahi Rabbina tawakkalna.",
+    "translation": "In the Name of Allah we enter, in the Name of Allah we leave, and upon Allah our Lord we place our trust.",
+    "reference": "Sunan Abi Dawud: 5096"
+  },
+  "d_5": {
+    "transliteration": "Alhamdulillahi-lladhi at'amana wa saqana wa ja'alana muslimin.",
+    "translation": "Praise be to Allah Who has fed us and given us drink and made us Muslims.",
+    "reference": "Jami' at-Tirmidhi: 3457, Abu Dawud: 3850"
+  },
+  "d_6": {
+    "transliteration": "Allahumma inni a'udhu bika minal-khubthi wal-khaba'ith (Entering). Ghufranaka (Exiting).",
+    "translation": "O Allah, I seek refuge in You from impure evil spirits (entering). I seek Your forgiveness (exiting).",
+    "reference": "Sahih al-Bukhari: 142, Jami' at-Tirmidhi: 7"
+  },
+  "d_7": {
+    "transliteration": "Alhamdulillahi-lladhi kasani hadha (ath-thawba) wa razaqanihi min ghayri hawlin minni wa la quwwah.",
+    "translation": "Praise be to Allah Who has clothed me with this garment and provided it for me without any power or strength on my part.",
+    "reference": "Sunan Abi Dawud: 4023"
+  },
+  "h_1": {
+    "transliteration": "Allahumma Rabban-nasi adhhibil-ba's, ishfi Antash-Shafi, la shifa'a illa shifa'uk, shifa'an la yughadiru saqama.",
+    "translation": "O Allah, Lord of mankind, remove the disease and grant healing; You are the Healer, there is no healing but Yours, a healing that leaves behind no ailment.",
+    "reference": "Sahih al-Bukhari: 5675"
+  },
+  "h_2": {
+    "transliteration": "Bismillah (3 times). A'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir (7 times).",
+    "translation": "In the name of Allah (3 times). I seek refuge in Allah and His power from the evil of what I find and fear (7 times).",
+    "reference": "Sahih Muslim: 2202"
+  },
+  "h_3": {
+    "transliteration": "As'alullahal-'Azim, Rabbal-'Arshil-'Azim, an yashfiyak (7 times).",
+    "translation": "I ask Allah the Magnificent, the Lord of the Magnificent Throne, to cure you (7 times).",
+    "reference": "Sunan Abi Dawud: 3106"
+  },
+  "h_4": {
+    "transliteration": "Anni massaniyad-durru wa Anta arhamur-rahimin.",
+    "translation": "Indeed, adversity has touched me, and You are the Most Merciful of the merciful.",
+    "reference": "Surah Al-Anbiya: 83"
+  },
+  "h_5": {
+    "transliteration": "Allahumma inni a'udhu bika minal-barasi wal-jununi wal-judhami wa min sayyi'il-asqam.",
+    "translation": "O Allah, I seek refuge in You from vitiligo, madness, leprosy, and all severe evil diseases.",
+    "reference": "Sunan Abi Dawud: 1554"
+  },
+  "h_6": {
+    "transliteration": "U'idhuka bikalimatillahit-tammati min kulli shaytanin wa hammah, wa min kulli 'aynin lammah.",
+    "translation": "I seek refuge for you in the perfect words of Allah from every devil and poisonous creature, and from every evil eye.",
+    "reference": "Sahih al-Bukhari: 3371"
+  },
+  "h_7": {
+    "transliteration": "Bismillahi arqik, min kulli shay'in yu'dhik, min sharri kulli nafsin aw 'ayni hasidin, Allahu yashfik, bismillahi arqik.",
+    "translation": "In the name of Allah I perform Ruqyah for you, from everything that may harm you, from the evil of every soul or envious eye. May Allah heal you; in the name of Allah I perform Ruqyah for you.",
+    "reference": "Sahih Muslim: 2186"
+  },
+  "p_1": {
+    "transliteration": "Allahumma inni a'udhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala'id-dayni wa ghalabatir-rijal.",
+    "translation": "O Allah, I seek refuge in You from grief and sorrow, weakness and laziness, miserliness and cowardice, the burden of debt and oppression of men.",
+    "reference": "Sahih al-Bukhari: 2893"
+  },
+  "p_2": {
+    "transliteration": "La ilaha illa Anta subhanaka inni kuntu minaz-zalimin.",
+    "translation": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+    "reference": "Surah Al-Anbiya: 87"
+  },
+  "p_3": {
+    "transliteration": "Allahumma inni 'abduka, ibnu 'abdika, ibnu amatika, nasiyati biyadika, madin fiyya hukmuka, 'adlun fiyya qada'uka...",
+    "translation": "O Allah, I am Your servant, son of Your servant, son of Your maidservant, my forelock is in Your hand, Your command over me is forever executed and Your decree over me to be just...",
+    "reference": "Musnad Ahmad: 3712"
+  },
+  "p_4": {
+    "transliteration": "Hasbunallahu wa ni'mal-wakil.",
+    "translation": "Sufficient for us is Allah, and [He is] the best Disposer of affairs.",
+    "reference": "Surah Ali Imran: 173, Sahih al-Bukhari: 4563"
+  },
+  "p_5": {
+    "transliteration": "Allahumma inna naj'aluka fi nuhurihim wa na'udhu bika min shururihim.",
+    "translation": "O Allah, we place You before them and we take refuge in You from their wickedness.",
+    "reference": "Sunan Abi Dawud: 1537"
+  },
+  "p_6": {
+    "transliteration": "A'udhu bikalimatillahit-tammati min sharri ma khalaq (3 times).",
+    "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created (3 times).",
+    "reference": "Sahih Muslim: 2709"
+  },
+  "p_7": {
+    "transliteration": "Allahumma ikfini bihalalika 'an haramika, wa aghnini bifadlika 'amman siwak.",
+    "translation": "O Allah, suffice me with what You have allowed instead of what You have forbidden, and enrich me with Your bounty from all other than You.",
+    "reference": "Jami' at-Tirmidhi: 3563"
+  },
+  "fg_1": {
+    "transliteration": "Rabbana zalamna anfusana wa illam taghfir lana wa tarhamna lanakunanna minal-khasirin.",
+    "translation": "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers.",
+    "reference": "Surah Al-A'raf: 23"
+  },
+  "fg_2": {
+    "transliteration": "Rabbighfir warham wa Anta khayrur-rahimin.",
+    "translation": "My Lord, forgive and have mercy, and You are the best of the merciful.",
+    "reference": "Surah Al-Mu'minun: 118"
+  },
+  "fg_3": {
+    "transliteration": "Astaghfirullahal-'Azim alladhi la ilaha illa Huwal-Hayyul-Qayyum wa atubu ilayh.",
+    "translation": "I seek forgiveness from Allah the Almighty, there is no deity except Him, the Ever Living, the Sustainer, and I repent unto Him.",
+    "reference": "Sunan Abi Dawud: 1517, Jami' at-Tirmidhi: 3577"
+  },
+  "fg_4": {
+    "transliteration": "Subhanaka Allahumma wa bihamdika, ashhadu alla ilaha illa Anta, astaghfiruka wa atubu ilayk.",
+    "translation": "Glory is to You, O Allah, and praise. I bear witness that there is no deity worthy of worship except You. I seek Your forgiveness and repent to You.",
+    "reference": "Jami' at-Tirmidhi: 3433"
+  },
+  "fg_5": {
+    "transliteration": "Rabbi inni zalamtu nafsi faghfir li.",
+    "translation": "My Lord, indeed I have wronged myself, so forgive me.",
+    "reference": "Surah Al-Qasas: 16"
+  },
+  "fg_6": {
+    "transliteration": "Allahumma inni zalamtu nafsi zulman kathiran, wa la yaghfirudh-dhunuba illa Anta, faghfir li maghfiratan min 'indika warhamni, innaka Antal-Ghafurur-Rahim.",
+    "translation": "O Allah, I have wronged myself greatly, and none forgives sins except You. So grant me forgiveness from You and have mercy on me. Indeed, You are the Forgiving, the Merciful.",
+    "reference": "Sahih al-Bukhari: 834, Sahih Muslim: 2705"
+  },
+  "fg_7": {
+    "transliteration": "Astaghfirullaha wa atubu ilayh (100 times daily).",
+    "translation": "I seek the forgiveness of Allah and repent to Him (100 times daily).",
+    "reference": "Sahih al-Bukhari: 6307, Sahih Muslim: 2702"
+  },
+  "pa_1": {
+    "transliteration": "Rabbir-hamhuma kama rabbayani saghira.",
+    "translation": "My Lord, have mercy upon them both as they brought me up when I was small.",
+    "reference": "Surah Al-Isra: 24"
+  },
+  "pa_2": {
+    "transliteration": "Rabbanaghfir li wa liwalidayya wa lilmu'minina yawma yaqumul-hisab.",
+    "translation": "Our Lord, forgive me and my parents and the believers the Day the account is established.",
+    "reference": "Surah Ibrahim: 41"
+  },
+  "pa_3": {
+    "transliteration": "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lilmuttaqina imama.",
+    "translation": "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous.",
+    "reference": "Surah Al-Furqan: 74"
+  },
+  "pa_4": {
+    "transliteration": "Rabbi hab li minas-salihin.",
+    "translation": "My Lord, grant me [a child] from among the righteous.",
+    "reference": "Surah As-Saffat: 100"
+  },
+  "pa_5": {
+    "transliteration": "Rabbi hab li min ladunka dhurriyyatan tayyibatan innaka sami'ud-du'a.",
+    "translation": "My Lord, grant me from Yourself a good offspring. Indeed, You are the Hearer of supplication.",
+    "reference": "Surah Ali Imran: 38"
+  },
+  "pa_6": {
+    "transliteration": "Rabbi awzi'ni an ashkura ni'matakallati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardahu wa aslih li fi dhurriyyati...",
+    "translation": "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to do good deeds of which You will approve and make righteous my offspring.",
+    "reference": "Surah Al-Ahqaf: 15"
+  },
+  "pa_7": {
+    "transliteration": "Rabbi la tadharni fardan wa Anta khayrul-warithin.",
+    "translation": "My Lord, do not leave me alone [with no heir], while You are the best of inheritors.",
+    "reference": "Surah Al-Anbiya: 89"
+  },
+  "tr_1": {
+    "transliteration": "Subhanalladhi sakh-khara lana hadha wa ma kunna lahu muqrinin. Wa inna ila Rabbina lamunqalibun.",
+    "translation": "Glory to Him who has subjected this to us, and we could never have it by our efforts. And indeed, unto our Lord we shall return.",
+    "reference": "Surah Az-Zukhruf: 13-14"
+  },
+  "tr_2": {
+    "transliteration": "Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-'amali ma tarda...",
+    "translation": "O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds which are pleasing to You. O Allah, make this journey easy for us.",
+    "reference": "Sahih Muslim: 1342"
+  },
+  "tr_3": {
+    "transliteration": "A'udhu bikalimatillahit-tammati min sharri ma khalaq.",
+    "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+    "reference": "Sahih Muslim: 2708"
+  },
+  "tr_4": {
+    "transliteration": "Bismillahi majreha wa mursaha, inna Rabbi la-Ghafurur-Rahim.",
+    "translation": "In the name of Allah is its course and its anchorage. Indeed, my Lord is Forgiving and Merciful.",
+    "reference": "Surah Hud: 41"
+  },
+  "tr_5": {
+    "transliteration": "Allahumma barik lana fiha (3 times), Allahummar-zuqna janaha, wa habbibna ila ahliha.",
+    "translation": "O Allah, bless us in it (3 times). O Allah, sustain us with its harvest and make us beloved to its inhabitants.",
+    "reference": "Tabarani: Mu'jam al-Awsat"
+  },
+  "tr_6": {
+    "transliteration": "Rabbi anzilni munzalan mubarakan wa Anta khayrul-munzilin.",
+    "translation": "My Lord, let me land at a blessed landing place, and You are the best to accommodate [us].",
+    "reference": "Surah Al-Mu'minun: 29"
+  },
+  "tr_7": {
+    "transliteration": "Ayibuna, ta'ibuna, 'abiduna, li-Rabbina hamidun.",
+    "translation": "We are returning, repenting, worshipping, and to our Lord praising.",
+    "reference": "Sahih Muslim: 1342"
+  },
+  "jn_1": {
+    "transliteration": "Allahumma ajirni minan-nar (7 times).",
+    "translation": "O Allah, save me from the Fire of Hell (7 times).",
+    "reference": "Sunan Abi Dawud: 5079"
+  },
+  "jn_2": {
+    "transliteration": "Allahumma inni as'alukal-jannata wa a'udhu bika minan-nar (3 times).",
+    "translation": "O Allah, I ask You for Paradise and I seek refuge in You from the Fire (3 times).",
+    "reference": "Jami' at-Tirmidhi: 2572"
+  },
+  "jn_3": {
+    "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar.",
+    "translation": "Our Lord, give us in this world that which is good and in the Hereafter that which is good and save us from the torment of the Fire.",
+    "reference": "Surah Al-Baqarah: 201"
+  },
+  "jn_4": {
+    "transliteration": "Allahumma inni as'aluka rida-ka wal-jannah, wa a'udhu bika min sakhatika wan-nar.",
+    "translation": "O Allah, I ask You for Your pleasure and Paradise, and I seek refuge in You from Your wrath and the Fire.",
+    "reference": "Jami' at-Tirmidhi: 3594"
+  },
+  "jn_5": {
+    "transliteration": "Rabbana asrif 'anna 'adhaba jahannama inna 'adhabaha kana gharama.",
+    "translation": "Our Lord, avert from us the punishment of Hell. Indeed, its punishment is ever adhering.",
+    "reference": "Surah Al-Furqan: 65"
+  },
+  "jn_6": {
+    "transliteration": "Allahumma inni as'aluka bi-anni ashhadu annaka Antallahu la ilaha illa Anta, Al-Ahadus-Samad alladhi lam yalid wa lam yulad wa lam yakun lahu kufuwan ahad...",
+    "translation": "O Allah, I ask You by the fact that I bear witness that You are Allah, there is no god but You, the One, the Eternal Refuge, Who neither begets nor is born, and there is none comparable to Him...",
+    "reference": "Sunan Abi Dawud: 1493"
+  },
+  "jn_7": {
+    "transliteration": "Rabbana la tuzigh qulubana ba'da idh hadaytana wa hab lana min ladunka rahmah, innaka Antal-Wahhab.",
+    "translation": "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower.",
+    "reference": "Surah Ali Imran: 8"
+  },
+  "rb_1": {
+    "transliteration": "Rabbana taqabbal minna, innaka Antas-Sami'ul-'Alim.",
+    "translation": "Our Lord, accept [this] from us. Indeed You are the All-Hearing, the All-Knowing.",
+    "reference": "Surah Al-Baqarah: 127"
+  },
+  "rb_2": {
+    "transliteration": "Rabbana waj'alna muslimayni laka wa min dhurriyyatina ummatan muslimatan laka...",
+    "translation": "Our Lord, and make us submissive to You and from our descendants a community submissive to You...",
+    "reference": "Surah Al-Baqarah: 128"
+  },
+  "rb_3": {
+    "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar.",
+    "translation": "Our Lord, give us in this world that which is good and in the Hereafter that which is good and protect us from the punishment of the Fire.",
+    "reference": "Surah Al-Baqarah: 201"
+  },
+  "rb_4": {
+    "transliteration": "Rabbana afrigh 'alayna sabran wa thabbit aqdamana wansurna 'alal-qawmil-kafirin.",
+    "translation": "Our Lord, pour upon us patience and plant firmly our feet and give us victory over the disbelieving people.",
+    "reference": "Surah Al-Baqarah: 250"
+  },
+  "rb_5": {
+    "transliteration": "Rabbana la tu'akhidhna in nasina aw akhta'na...",
+    "translation": "Our Lord, do not impose blame upon us if we have forgotten or erred...",
+    "reference": "Surah Al-Baqarah: 286"
+  },
+  "rb_6": {
+    "transliteration": "Rabbana la tuhammilna ma la taqata lana bih, wa'fu 'anna waghfir lana warhamna, Anta mawlana...",
+    "translation": "Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector...",
+    "reference": "Surah Al-Baqarah: 286"
+  },
+  "rb_7": {
+    "transliteration": "Rabbana la tuzigh qulubana ba'da idh hadaytana wa hab lana min ladunka rahmah, innaka Antal-Wahhab.",
+    "translation": "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower.",
+    "reference": "Surah Ali Imran: 8"
+  },
+  "rb_8": {
+    "transliteration": "Rabbana innaka jami'un-nasi li-yawmin la rayba fih, innallaha la yukhliful-mi'ad.",
+    "translation": "Our Lord, surely You will gather the people for a Day about which there is no doubt. Indeed, Allah does not fail in His promise.",
+    "reference": "Surah Ali Imran: 9"
+  },
+  "rb_9": {
+    "transliteration": "Rabbana innana amanna faghfir lana dhunubana wa qina 'adhaban-nar.",
+    "translation": "Our Lord, indeed we have believed, so forgive us our sins and protect us from the punishment of the Fire.",
+    "reference": "Surah Ali Imran: 16"
+  },
+  "rb_10": {
+    "transliteration": "Rabbana amanna bima anzalta wattaba'nar-rasula faktubna ma'ash-shahidin.",
+    "translation": "Our Lord, we have believed in what You revealed and have followed the messenger, so register us among the witnesses.",
+    "reference": "Surah Ali Imran: 53"
+  },
+  "rb_11": {
+    "transliteration": "Rabbanaghfir lana dhunubana wa israfana fi amrina wa thabbit aqdamana wansurna 'alal-qawmil-kafirin.",
+    "translation": "Our Lord, forgive us our sins and the excess in our affairs and plant firmly our feet and give us victory over the disbelieving people.",
+    "reference": "Surah Ali Imran: 147"
+  },
+  "rb_12": {
+    "transliteration": "Rabbana ma khalaqta hadha batilan subhanaka faqina 'adhaban-nar.",
+    "translation": "Our Lord, You did not create this aimlessly; exalted are You; then protect us from the punishment of the Fire.",
+    "reference": "Surah Ali Imran: 191"
+  },
+  "rb_13": {
+    "transliteration": "Rabbana innaka man tudkhilin-nara faqad akhzaytah, wa ma liz-zalimina min ansar.",
+    "translation": "Our Lord, indeed whoever You admit to the Fire - You have disgraced him, and for the wrongdoers there are no helpers.",
+    "reference": "Surah Ali Imran: 192"
+  },
+  "rb_14": {
+    "transliteration": "Rabbana innana sami'na munadiyan yunadi lil-imani an aminu bi-Rabbikum fa-amanna...",
+    "translation": "Our Lord, indeed we have heard a caller calling to faith, [saying], 'Believe in your Lord,' and we have believed...",
+    "reference": "Surah Ali Imran: 193"
+  },
+  "rb_15": {
+    "transliteration": "Rabbana faghfir lana dhunubana wa kaffir 'anna sayyi'atina wa tawaffana ma'al-abrar.",
+    "translation": "Our Lord, so forgive us our sins and remove from us our misdeeds and cause us to die with the righteous.",
+    "reference": "Surah Ali Imran: 193"
+  },
+  "rb_16": {
+    "transliteration": "Rabbana wa atina ma wa'adtana 'ala rusulika wa la tukhzina yawmal-qiyamah, innaka la tukhliful-mi'ad.",
+    "translation": "Our Lord, and grant us what You promised us through Your messengers and do not disgrace us on the Day of Resurrection. Indeed, You do not fail in Your promise.",
+    "reference": "Surah Ali Imran: 194"
+  },
+  "rb_17": {
+    "transliteration": "Rabbana zalamna anfusana wa illam taghfir lana wa tarhamna lanakunanna minal-khasirin.",
+    "translation": "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers.",
+    "reference": "Surah Al-A'raf: 23"
+  },
+  "rb_18": {
+    "transliteration": "Rabbana la taj'alna ma'al-qawmiz-zalimin.",
+    "translation": "Our Lord, do not place us with the wrongdoing people.",
+    "reference": "Surah Al-A'raf: 47"
+  },
+  "rb_19": {
+    "transliteration": "Rabbanaftaḥ baynana wa bayna qawmina bil-haqqi wa Anta khayrul-fatihin.",
+    "translation": "Our Lord, decide between us and our people in truth, and You are the best of those who give decision.",
+    "reference": "Surah Al-A'raf: 89"
+  },
+  "rb_20": {
+    "transliteration": "Rabbana afrigh 'alayna sabran wa tawaffana muslimin.",
+    "translation": "Our Lord, pour upon us patience and cause us to die in submission [to You].",
+    "reference": "Surah Al-A'raf: 126"
+  },
+  "rb_21": {
+    "transliteration": "Rabbana la taj'alna fitnatan lil-qawmiz-zalimin, wa najjina bi-rahmatika minal-qawmil-kafirin.",
+    "translation": "Our Lord, make us not [objects of] trial for the wrongdoing people, and save us by Your mercy from the disbelieving people.",
+    "reference": "Surah Yunus: 85-86"
+  },
+  "rb_22": {
+    "transliteration": "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lilmuttaqina imama.",
+    "translation": "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous.",
+    "reference": "Surah Al-Furqan: 74"
+  },
+  "rf_1": {
+    "transliteration": "Dhahabadh-dhama'u wabtallatil-'uruqu wa thabatal-ajru in sha'Allah.",
+    "translation": "The thirst is gone, the veins are moistened, and the reward is confirmed, if Allah wills.",
+    "reference": "Sunan Abi Dawud: 2357"
+  },
+  "rf_2": {
+    "transliteration": "Allahumma laka sumtu wa 'ala rizqika aftartu.",
+    "translation": "O Allah, for You I have fasted and with Your provision I have broken my fast.",
+    "reference": "Sunan Abi Dawud: 2358"
+  },
+  "rf_3": {
+    "transliteration": "Allahumma innaka 'Afuwwun tuhibbul-'afwa fa'fu 'anni.",
+    "translation": "O Allah, You are Most Forgiving and You love to forgive, so forgive me.",
+    "reference": "Jami' at-Tirmidhi: 3513, Sunan Ibn Majah: 3850"
+  },
+  "rf_4": {
+    "transliteration": "Aftara 'indakumus-sa'imun, wa akala ta'amakumul-abrar, wa sallat 'alaykumul-mala'ikah.",
+    "translation": "May the fasting break their fast with you, and may the righteous eat your food, and may the angels send blessings upon you.",
+    "reference": "Sunan Abi Dawud: 3854"
+  },
+  "rf_5": {
+    "transliteration": "Allahumma inni sa'im (2 times).",
+    "translation": "O Allah, indeed I am fasting (2 times).",
+    "reference": "Sahih al-Bukhari: 1904, Sahih Muslim: 1151"
+  },
+  "fd_1": {
+    "transliteration": "Bismillah.",
+    "translation": "In the name of Allah.",
+    "reference": "Sahih al-Bukhari: 5376"
+  },
+  "fd_2": {
+    "transliteration": "Bismillahi awwalahu wa akhirahu.",
+    "translation": "In the name of Allah at its beginning and its end.",
+    "reference": "Sunan Abi Dawud: 3767, Jami' at-Tirmidhi: 1858"
+  },
+  "fd_3": {
+    "transliteration": "Alhamdulillahi-lladhi at'amana wa saqana wa ja'alana muslimin.",
+    "translation": "Praise be to Allah Who has fed us and given us drink and made us Muslims.",
+    "reference": "Jami' at-Tirmidhi: 3457"
+  },
+  "fd_4": {
+    "transliteration": "Alhamdulillahi hamdan kathiran tayyiban mubarakan fih, ghayra makfiyyin wa la muwadda'in wa la mustaghnan 'anhu Rabbuna.",
+    "translation": "Praise be to Allah, abundant, pure, and blessed praise, praise that is never sufficient, never ceased, and never dispensed with, our Lord.",
+    "reference": "Sahih al-Bukhari: 5458"
+  },
+  "fd_5": {
+    "transliteration": "Allahumma barik lahum fima razaqtahum, waghfir lahum warhamhum.",
+    "translation": "O Allah, bless for them that which You have provided them, and forgive them and have mercy upon them.",
+    "reference": "Sahih Muslim: 2042"
+  },
+  "ke_1": {
+    "transliteration": "Rabbi zidni 'ilma.",
+    "translation": "My Lord, increase me in knowledge.",
+    "reference": "Surah Ta-Ha: 114"
+  },
+  "ke_2": {
+    "transliteration": "Rabbish-rah li sadri, wa yassir li amri, wahlul 'uqdatan min lisani, yafqahu qawli.",
+    "translation": "My Lord, expand for me my breast [with ease], and ease for me my task, and untie the knot from my tongue, that they may understand my speech.",
+    "reference": "Surah Ta-Ha: 25-28"
+  },
+  "ke_3": {
+    "transliteration": "Allahumma la sahla illa ma ja'altahu sahla, wa Anta taj'alul-hazna idha shi'ta sahla.",
+    "translation": "O Allah, there is no ease except in that which You have made easy, and You make the difficulty easy, if You wish.",
+    "reference": "Sahih Ibn Hibban: 974"
+  },
+  "ke_4": {
+    "transliteration": "Allahumma infa'ni bima 'allamtani wa 'allimni ma yanfa'uni wa zidni 'ilma.",
+    "translation": "O Allah, benefit me with what You have taught me, and teach me that which will benefit me, and increase me in knowledge.",
+    "reference": "Jami' at-Tirmidhi: 3599"
+  },
+  "nw_1": {
+    "transliteration": "Allahumma sayyiban nafi'an.",
+    "translation": "O Allah, make it a beneficial downpour.",
+    "reference": "Sahih al-Bukhari: 1032"
+  },
+  "nw_2": {
+    "transliteration": "Subhanalladhi yusabbihur-ra'du bihamdihi wal-mala'ikatu min khifatih.",
+    "translation": "Glory be to Him Whom the thunder glorifies with His praise, and the angels from fear of Him.",
+    "reference": "Muwatta Malik: 1808"
+  },
+  "nw_3": {
+    "transliteration": "Allahumma hawalayna wa la 'alayna. Allahumma 'alal-akami wal-jibali wal-ajami waz-zirabi wa awdiyati wa manabitish-shajar.",
+    "translation": "O Allah, round about us and not upon us. O Allah, upon the hills, mountains, mounds, valleys, and forest thickets.",
+    "reference": "Sahih al-Bukhari: 1014"
+  },
+  "nw_4": {
+    "transliteration": "Allahumma inni as'aluka khayraha, wa khayra ma fiha, wa khayra ma ursilat bih, wa a'udhu bika min sharriha, wa sharri ma fiha, wa sharri ma ursilat bih.",
+    "translation": "O Allah, I ask You for its good, the good within it, and the good with which it was sent. I seek refuge in You from its evil, the evil within it, and the evil with which it was sent.",
+    "reference": "Sahih Muslim: 899"
+  },
+  "nw_5": {
+    "transliteration": "Allahu Akbar, Allahumma ahillahu 'alayna bil-amni wal-iman, was-salamati wal-Islam, Rabbi wa Rabbukallah.",
+    "translation": "Allah is the Greatest. O Allah, bring this new moon upon us with safety, faith, security, and Islam. My Lord and your Lord is Allah.",
+    "reference": "Jami' at-Tirmidhi: 3451"
+  },
+  "hu_1": {
+    "transliteration": "Labbayk Allahumma labbayk, labbayka la sharika laka labbayk, innal-hamda wan-ni'mata laka wal-mulk, la sharika lak.",
+    "translation": "Here I am at Your service, O Allah, here I am. Here I am, You have no partner, here I am. Truly, all praise, favor, and sovereignty belong to You. You have no partner.",
+    "reference": "Sahih al-Bukhari: 1549, Sahih Muslim: 1184"
+  },
+  "hu_2": {
+    "transliteration": "Bismillahi wallahu Akbar.",
+    "translation": "In the name of Allah, and Allah is the Greatest.",
+    "reference": "Sahih al-Bukhari: 1613"
+  },
+  "hu_3": {
+    "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar.",
+    "translation": "Our Lord, give us in this world that which is good and in the Hereafter that which is good and protect us from the punishment of the Fire.",
+    "reference": "Sunan Abi Dawud: 1892"
+  },
+  "hu_4": {
+    "transliteration": "La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu wa Huwa 'ala kulli shay'in Qadir.",
+    "translation": "None has the right to be worshipped except Allah alone, without partner. His is the sovereignty and praise, and He has power over all things.",
+    "reference": "Jami' at-Tirmidhi: 3585"
+  },
+  "hu_5": {
+    "transliteration": "Innas-Safa wal-Marwata min sha'a'irillah. Nabda'u bima bada'allahu bih.",
+    "translation": "Indeed, as-Safa and al-Marwah are among the symbols of Allah. We begin with that which Allah has begun.",
+    "reference": "Sahih Muslim: 1218"
+  },
+  "jg_1": {
+    "transliteration": "Inna lillahi wa inna ilayhi raji'un. Allahumma ajirni fi musibati wa akhlif li khayran minha.",
+    "translation": "Indeed, to Allah we belong and to Him we shall return. O Allah, reward me in my affliction and replace it with that which is better.",
+    "reference": "Sahih Muslim: 918"
+  },
+  "jg_2": {
+    "transliteration": "Allahummaghfir li-hayyina wa mayyitina, wa shahidina wa gha'ibina, wa saghirina wa kabirina, wa dhakarina wa unthana...",
+    "translation": "O Allah, forgive our living and our dead, our present and our absent, our young and our old, our males and our females...",
+    "reference": "Sunan Abi Dawud: 3201, Jami' at-Tirmidhi: 1024"
+  },
+  "jg_3": {
+    "transliteration": "Bismillahi wa 'ala millati Rasulillah.",
+    "translation": "In the name of Allah and upon the religion of the Messenger of Allah.",
+    "reference": "Jami' at-Tirmidhi: 1046, Sunan Abi Dawud: 3213"
+  },
+  "jg_4": {
+    "transliteration": "Assalamu 'alaykum ahlad-diyari minal-mu'minina wal-muslimin, wa inna in sha'Allahu bikum lahiqun, nas'alullaha lana wa lakumul-'afiyah.",
+    "translation": "Peace be upon you, O inhabitants of the graves from among the believers and Muslims. Indeed, if Allah wills, we shall join you. We ask Allah for well-being for us and for you.",
+    "reference": "Sahih Muslim: 975"
+  }
+}

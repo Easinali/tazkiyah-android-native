@@ -1,7 +1,6 @@
 package app.tazkiyah.prayer.ui.screens.home
 
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Language
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
@@ -22,15 +22,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.R
+import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.ui.components.*
-import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun HomeScreen(
@@ -47,13 +50,14 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val colors = LocalAppColors.current
+    val font = uiFont(language)
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(colors.bg)
     ) {
-        // 1. Top App Header
+        // 1. Top App Header (Logo + App Name + Theme Cycler + Language Toggle; Calendar is on TopMiniCard per Salah_Timer)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -69,58 +73,33 @@ fun HomeScreen(
                     .clickable { onMenuClick() }
                     .padding(4.dp)
             ) {
-                Box(
+                Image(
+                    painter = painterResource(id = R.drawable.app_logo),
+                    contentDescription = L10n.tr(language, "তাযকিয়াহ", "Tazkiyah"),
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "ت",
-                        color = Color.White,
-                        fontFamily = Amiri,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                        .clip(RoundedCornerShape(10.dp)),
+                    contentScale = ContentScale.Crop
+                )
                 Column {
                     Text(
-                        text = "তাযকিয়াহ",
+                        text = L10n.tr(language, "তাযকিয়াহ", "Tazkiyah"),
                         color = colors.text,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     )
                     Text(
-                        text = "সালাত, কুরআন ও হাদিস",
+                        text = L10n.tr(language, "সালাত, কুরআন ও হাদিস", "Salah, Quran & Hadith"),
                         color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp
                     )
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Calendar button
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(colors.surface)
-                        .border(1.dp, colors.border, CircleShape)
-                        .clickable { onCalendarClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.CalendarToday,
-                        contentDescription = "Monthly Calendar",
-                        tint = colors.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                // Quick Theme Cycler Button
+                // Quick Theme Cycler Button (Light -> Dark -> Night-Red)
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -142,19 +121,19 @@ fun HomeScreen(
                     }
                     Icon(
                         imageVector = icon,
-                        contentDescription = "Theme",
+                        contentDescription = L10n.tr(language, "থিম পরিবর্তন", "Switch Theme"),
                         tint = iconColor,
                         modifier = Modifier.size(18.dp)
                     )
                 }
 
-                // Language toggle (Bengali / English)
+                // Language toggle (shows active language & toggles BN <-> EN across entire app)
                 val nextLang = if (language == Lang.BN) Lang.EN else Lang.BN
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(18.dp))
-                        .background(colors.surface)
-                        .border(1.dp, colors.border, RoundedCornerShape(18.dp))
+                        .background(colors.primaryLight)
+                        .border(1.dp, colors.primary.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
                         .clickable { onLanguageChange(nextLang) }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -162,7 +141,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Language,
-                        contentDescription = "Language",
+                        contentDescription = L10n.tr(language, "ভাষা", "Language"),
                         tint = colors.primary,
                         modifier = Modifier.size(16.dp)
                     )
@@ -170,7 +149,7 @@ fun HomeScreen(
                     Text(
                         text = if (language == Lang.BN) "বাংলা" else "EN",
                         color = colors.primary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp
                     )
@@ -184,12 +163,13 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // A. Top Mini Card (Dates & District)
+            // A. Top Mini Card (Calendar icon + Dates on left -> opens Monthly Calendar; District on right)
             item {
                 TopMiniCard(
                     dateInfo = state.dateInfo,
                     district = state.district,
-                    onDistrictClick = onDistrictClick
+                    onDistrictClick = onDistrictClick,
+                    onCalendarClick = onCalendarClick
                 )
             }
 
@@ -211,16 +191,21 @@ fun HomeScreen(
             item {
                 Column(modifier = Modifier.padding(top = 4.dp)) {
                     Text(
-                        text = "আজকের ৫ ওয়াক্ত সালাত",
+                        text = L10n.tr(language, "আজকের ৫ ওয়াক্ত সালাত", "Today's 5 Daily Prayers"),
                         color = colors.text,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
+                    val distName = if (language == Lang.EN) state.district.nameEn else state.district.nameBn
                     Text(
-                        text = "${state.district.nameBn} সময়ানুযায়ী নির্ভুল ওয়াক্ত",
+                        text = L10n.tr(
+                            language,
+                            "$distName সময়ানুযায়ী নির্ভুল ওয়াক্ত",
+                            "Accurate prayer times for $distName"
+                        ),
                         color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp
                     )
                 }

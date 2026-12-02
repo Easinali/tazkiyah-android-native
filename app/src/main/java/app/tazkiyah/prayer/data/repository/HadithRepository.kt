@@ -1,6 +1,7 @@
 package app.tazkiyah.prayer.data.repository
 
 import android.content.Context
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.HadithBook
 import app.tazkiyah.prayer.data.model.HadithChapter
 import app.tazkiyah.prayer.data.model.HadithItem
@@ -108,20 +109,22 @@ object HadithRepository {
                 val list = mutableListOf<HadithItem>()
                 for (i in 0 until array.length()) {
                     val h = array.getJSONObject(i)
+                    val num = h.getInt("hadithNumber")
+                    val fallbackBook = fallbackBooks.find { it.id == bookId }
                     list.add(
                         HadithItem(
-                            hadithNumber = h.getInt("hadithNumber"),
+                            hadithNumber = num,
                             chapterNo = h.optInt("chapterNo", 1),
-                            bookNameBn = h.optString("bookNameBn", "সহীহ হাদিস"),
-                            bookNameEn = h.optString("bookNameEn", "Sahih Hadith"),
+                            bookNameBn = h.optString("bookNameBn", "").ifBlank { fallbackBook?.nameBn ?: "সহীহ হাদিস" },
+                            bookNameEn = h.optString("bookNameEn", "").ifBlank { fallbackBook?.nameEn ?: "Sahih Hadith" },
                             narratorBn = h.optString("narratorBn", ""),
                             narratorEn = h.optString("narratorEn", ""),
                             ar = h.optString("ar", ""),
                             bn = h.optString("bn", ""),
                             en = h.optString("en", ""),
                             grade = h.optString("grade", "সহীহ"),
-                            referenceBn = h.optString("referenceBn", ""),
-                            referenceEn = h.optString("referenceEn", "")
+                            referenceBn = h.optString("referenceBn", "").ifBlank { "${fallbackBook?.nameBn ?: "হাদিস"}: $num" },
+                            referenceEn = h.optString("referenceEn", "").ifBlank { "${fallbackBook?.nameEn ?: "Hadith"}: $num" }
                         )
                     )
                 }
@@ -135,26 +138,27 @@ object HadithRepository {
     suspend fun fetchChapterHadiths(
         context: Context,
         book: HadithBook,
-        chapter: HadithChapter
+        chapter: HadithChapter,
+        lang: Lang = Lang.BN
     ): Result<List<HadithItem>> = withContext(Dispatchers.IO) {
-        val cacheKey = "${book.id}_ch_${chapter.chapterNo}"
+        val cacheKey = "${book.id}_ch_${chapter.chapterNo}_${lang.name}"
         onlineChapterCache[cacheKey]?.let { return@withContext Result.success(it) }
 
-        // Local verified hadiths for this chapter
         val locals = getVerifiedHadiths(context, book.id).filter { it.chapterNo == chapter.chapterNo }
 
         try {
             val targetSection = chapter.sectionNo
-            val bnUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.apiEdition}/sections/${targetSection}.min.json"
-            val bnJson = httpGet(bnUrl) ?: throw Exception("Failed to download Bengali Hadiths")
-            val bnRoot = JSONObject(bnJson)
-            val hadithsArray = bnRoot.optJSONArray("hadiths") ?: JSONArray()
+            val edition = if (lang == Lang.EN && book.engEdition.isNotBlank()) book.engEdition else book.apiEdition
+            val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/sections/$targetSection.min.json"
+            val primaryJson = httpGet(primaryUrl) ?: throw Exception("Failed to download Hadiths")
+            val primaryRoot = JSONObject(primaryJson)
+            val hadithsArray = primaryRoot.optJSONArray("hadiths") ?: JSONArray()
 
             // Optional Arabic fetch
             val arMap = mutableMapOf<Int, String>()
             if (book.araEdition.isNotBlank()) {
                 try {
-                    val arUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.araEdition}/sections/${targetSection}.min.json"
+                    val arUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.araEdition}/sections/$targetSection.min.json"
                     val arJson = httpGet(arUrl)
                     if (arJson != null) {
                         val arArray = JSONObject(arJson).optJSONArray("hadiths") ?: JSONArray()
@@ -173,17 +177,26 @@ object HadithRepository {
                 val hadithNum = item.getInt("hadithnumber")
                 val rawText = item.optString("text", "")
 
-                // Extract narrator if present (e.g. "... বর্ণিত: ...")
-                var narrator = ""
+                var narratorBn = ""
+                var narratorEn = ""
                 var body = rawText
-                val match = Regex("""^([^।]+(?:বর্ণিত|বলেছেন|বলেন)[।:]?)([\s\S]+)$""").find(rawText)
-                if (match != null) {
-                    narrator = match.groupValues[1].trim()
-                    body = match.groupValues[2].trim()
+                if (lang == Lang.BN) {
+                    val match = Regex("""^([^।]+(?:বর্ণিত|বলেছেন|বলেন)[।:]?)([\s\S]+)$""").find(rawText)
+                    if (match != null) {
+                        narratorBn = match.groupValues[1].trim()
+                        body = match.groupValues[2].trim()
+                    }
+                } else {
+                    val colonIdx = rawText.indexOf(':')
+                    if (colonIdx in 10..120) {
+                        narratorEn = rawText.substring(0, colonIdx + 1).trim()
+                        body = rawText.substring(colonIdx + 1).trim()
+                    }
                 }
 
                 val arabicText = arMap[hadithNum] ?: ""
-                val grade = item.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", "সহীহ") ?: "সহীহ"
+                val grade = item.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.EN) "Sahih" else "সহীহ")
+                    ?: if (lang == Lang.EN) "Sahih" else "সহীহ"
 
                 resultList.add(
                     HadithItem(
@@ -191,11 +204,11 @@ object HadithRepository {
                         chapterNo = chapter.chapterNo,
                         bookNameBn = book.nameBn,
                         bookNameEn = book.nameEn,
-                        narratorBn = narrator,
-                        narratorEn = "",
+                        narratorBn = narratorBn,
+                        narratorEn = narratorEn,
                         ar = arabicText,
-                        bn = body.ifBlank { rawText },
-                        en = "",
+                        bn = if (lang == Lang.BN) body.ifBlank { rawText } else "",
+                        en = if (lang == Lang.EN) body.ifBlank { rawText } else "",
                         grade = grade,
                         referenceBn = "${book.nameBn}: $hadithNum, অধ্যায়: ${chapter.chapterNo}",
                         referenceEn = "${book.nameEn}: $hadithNum, Chapter: ${chapter.chapterNo}"
@@ -223,17 +236,18 @@ object HadithRepository {
     suspend fun searchHadithByNumber(
         context: Context,
         book: HadithBook,
-        hadithNumber: Int
+        hadithNumber: Int,
+        lang: Lang = Lang.BN
     ): Result<HadithItem> = withContext(Dispatchers.IO) {
-        // Check local verified
         val local = getVerifiedHadiths(context, book.id).find { it.hadithNumber == hadithNumber }
-        if (local != null) return@withContext Result.success(local)
+        if (local != null && (lang == Lang.BN || local.en.isNotBlank())) return@withContext Result.success(local)
 
         try {
-            val bnUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.apiEdition}/$hadithNumber.min.json"
-            val bnJson = httpGet(bnUrl) ?: throw Exception("Failed to fetch hadith #$hadithNumber")
-            val bnRoot = JSONObject(bnJson)
-            val hObj = bnRoot.optJSONArray("hadiths")?.optJSONObject(0) ?: bnRoot
+            val edition = if (lang == Lang.EN && book.engEdition.isNotBlank()) book.engEdition else book.apiEdition
+            val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/$hadithNumber.min.json"
+            val primaryJson = httpGet(primaryUrl) ?: throw Exception("Failed to fetch hadith #$hadithNumber")
+            val primaryRoot = JSONObject(primaryJson)
+            val hObj = primaryRoot.optJSONArray("hadiths")?.optJSONObject(0) ?: primaryRoot
 
             var arText = ""
             if (book.araEdition.isNotBlank()) {
@@ -248,30 +262,40 @@ object HadithRepository {
             }
 
             val text = hObj.optString("text", "")
-            var narrator = ""
+            var narratorBn = ""
+            var narratorEn = ""
             var body = text
-            val match = Regex("""^([^।]+(?:বর্ণিত|বলেছেন|বলেন)[।:]?)([\s\S]+)$""").find(text)
-            if (match != null) {
-                narrator = match.groupValues[1].trim()
-                body = match.groupValues[2].trim()
+            if (lang == Lang.BN) {
+                val match = Regex("""^([^।]+(?:বর্ণিত|বলেছেন|বলেন)[।:]?)([\s\S]+)$""").find(text)
+                if (match != null) {
+                    narratorBn = match.groupValues[1].trim()
+                    body = match.groupValues[2].trim()
+                }
+            } else {
+                val colonIdx = text.indexOf(':')
+                if (colonIdx in 10..120) {
+                    narratorEn = text.substring(0, colonIdx + 1).trim()
+                    body = text.substring(colonIdx + 1).trim()
+                }
             }
 
             val item = HadithItem(
                 hadithNumber = hadithNumber,
                 bookNameBn = book.nameBn,
                 bookNameEn = book.nameEn,
-                narratorBn = narrator,
-                narratorEn = "",
+                narratorBn = narratorBn,
+                narratorEn = narratorEn,
                 ar = arText,
-                bn = body.ifBlank { text },
-                en = "",
-                grade = hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", "সহীহ") ?: "সহীহ",
+                bn = if (lang == Lang.BN) body.ifBlank { text } else "",
+                en = if (lang == Lang.EN) body.ifBlank { text } else "",
+                grade = hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.EN) "Sahih" else "সহীহ")
+                    ?: if (lang == Lang.EN) "Sahih" else "সহীহ",
                 referenceBn = "${book.nameBn}: $hadithNumber",
                 referenceEn = "${book.nameEn}: $hadithNumber"
             )
             Result.success(item)
         } catch (e: Exception) {
-            Result.failure(e)
+            if (local != null) Result.success(local) else Result.failure(e)
         }
     }
 

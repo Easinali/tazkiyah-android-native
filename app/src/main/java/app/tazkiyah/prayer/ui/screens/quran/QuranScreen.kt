@@ -5,10 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,11 +18,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.data.repository.QuranRepository
 import app.tazkiyah.prayer.ui.theme.Amiri
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun QuranScreen(
@@ -31,15 +33,18 @@ fun QuranScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     var searchQuery by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf("all") } // all, makki, madani
+    var selectedFilter by remember { mutableStateOf("all") }
 
     val filteredSurahs = remember(searchQuery, selectedFilter) {
         QuranRepository.surahs.filter { surah ->
             val matchesSearch = searchQuery.isBlank() ||
-                    surah.nameBn.contains(searchQuery, ignoreCase = true) ||
-                    surah.nameEn.contains(searchQuery, ignoreCase = true) ||
-                    surah.number.toString() == searchQuery.trim()
+                surah.nameBn.contains(searchQuery, ignoreCase = true) ||
+                surah.nameEn.contains(searchQuery, ignoreCase = true) ||
+                surah.meaning.contains(searchQuery, ignoreCase = true) ||
+                surah.number.toString() == searchQuery.trim()
 
             val matchesFilter = when (selectedFilter) {
                 "makki" -> surah.type.contains("মাক্কী")
@@ -55,46 +60,51 @@ fun QuranScreen(
             .fillMaxSize()
             .background(colors.bg)
     ) {
-        // 1. Header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             Text(
-                text = "আল-কুরআনুল কারীম",
+                text = L10n.tr(lang, "আল-কুরআনুল কারীম", "Al-Quran Al-Kareem"),
                 color = colors.text,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
             )
             Text(
-                text = "১১৪টি পূর্ণাঙ্গ সূরা, বাংলা অর্থ ও তাফসীর",
+                text = L10n.tr(lang, "১১৪টি পূর্ণাঙ্গ সূরা • আরবি ও বাংলা অনুবাদ", "114 Surahs • Arabic with Translation"),
                 color = colors.textSecondary,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontSize = 12.sp
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Search Bar
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 placeholder = {
                     Text(
-                        text = "সূরা খুঁজুন (নাম বা নম্বর)...",
+                        text = L10n.tr(lang, "সূরা খুঁজুন (নাম বা নম্বর)...", "Search Surah by name or number..."),
                         color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 13.sp
                     )
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Filled.Search,
-                        contentDescription = "Search",
+                        contentDescription = L10n.tr(lang, "খুঁজুন", "Search"),
                         tint = colors.textSecondary
                     )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = L10n.tr(lang, "মুছুন", "Clear"), tint = colors.textSecondary)
+                        }
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -111,30 +121,31 @@ fun QuranScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Filter Chips
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterTabItem(
-                    label = "সকল সূরা (১১৪)",
+                    label = L10n.tr(lang, "সকল সূরা (১১৪)", "All Surahs (114)"),
                     isSelected = selectedFilter == "all",
+                    font = font,
                     onClick = { selectedFilter = "all" }
                 )
                 FilterTabItem(
-                    label = "মাক্কী (৮৬)",
+                    label = L10n.tr(lang, "মাক্কী (৮৬)", "Makki (86)"),
                     isSelected = selectedFilter == "makki",
+                    font = font,
                     onClick = { selectedFilter = "makki" }
                 )
                 FilterTabItem(
-                    label = "মাদানী (২৮)",
+                    label = L10n.tr(lang, "মাদানী (২৮)", "Madani (28)"),
                     isSelected = selectedFilter == "madani",
+                    font = font,
                     onClick = { selectedFilter = "madani" }
                 )
             }
         }
 
-        // 2. Surah List
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 24.dp),
@@ -155,6 +166,7 @@ fun QuranScreen(
 private fun FilterTabItem(
     label: String,
     isSelected: Boolean,
+    font: androidx.compose.ui.text.font.FontFamily,
     onClick: () -> Unit
 ) {
     val colors = LocalAppColors.current
@@ -169,7 +181,7 @@ private fun FilterTabItem(
         Text(
             text = label,
             color = if (isSelected) Color.White else colors.text,
-            fontFamily = HindSiliguri,
+            fontFamily = font,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
             fontSize = 12.sp
         )
@@ -183,6 +195,12 @@ fun SurahListItem(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
+
+    val typeText = if (lang == Lang.EN) {
+        if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
+    } else surah.type
 
     Row(
         modifier = modifier
@@ -200,7 +218,6 @@ fun SurahListItem(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
         ) {
-            // Surah Number Diamond/Circle
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -209,9 +226,9 @@ fun SurahListItem(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = surah.numberBn,
+                    text = if (lang == Lang.EN) "${surah.number}" else surah.numberBn,
                     color = colors.primary,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -223,30 +240,33 @@ fun SurahListItem(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = surah.nameBn,
+                        text = if (lang == Lang.EN) surah.nameEn else surah.nameBn,
                         color = colors.text,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "• ${surah.type}",
+                        text = "• $typeText",
                         color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp
                     )
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "${surah.meaning} • ${surah.totalAyahBn} আয়াত",
+                    text = if (lang == Lang.EN) {
+                        "${surah.nameBn} • ${surah.totalAyah} Ayahs"
+                    } else {
+                        "${surah.meaning} • ${surah.totalAyahBn} আয়াত"
+                    },
                     color = colors.textSecondary,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontSize = 12.sp
                 )
             }
         }
 
-        // Arabic Calligraphic Name
         Text(
             text = surah.nameAr,
             fontFamily = Amiri,

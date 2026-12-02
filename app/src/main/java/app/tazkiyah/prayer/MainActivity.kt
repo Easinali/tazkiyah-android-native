@@ -82,13 +82,14 @@ class MainActivity : ComponentActivity() {
                             (context as? android.app.Activity)?.finish()
                         } else {
                             lastBackPressTime = now
-                            Toast.makeText(context, "অ্যাপ বন্ধ করতে আবার ব্যাক চাপুন", Toast.LENGTH_SHORT).show()
+                            val exitMsg = if (uiState.language == Lang.EN) "Press back again to exit" else "অ্যাপ বন্ধ করতে আবার ব্যাক চাপুন"
+                            Toast.makeText(context, exitMsg, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
             }
 
-            TazkiyahTheme(themeMode = uiState.themeMode) {
+            TazkiyahTheme(themeMode = uiState.themeMode, language = uiState.language) {
                 val appColors = LocalAppColors.current
 
                 // Root surface handles safe drawing insets once and for all:
@@ -142,7 +143,6 @@ class MainActivity : ComponentActivity() {
                                 currentLanguage = uiState.language,
                                 onLanguageChange = { lang ->
                                     homeViewModel.setLanguage(lang)
-                                    (context as? android.app.Activity)?.recreate()
                                 },
                                 onDismiss = { modal = ModalDestination.NONE }
                             )
@@ -180,7 +180,6 @@ class MainActivity : ComponentActivity() {
                                                 onMenuClick = { showSidebar = true },
                                                 onLanguageChange = { lang ->
                                                     homeViewModel.setLanguage(lang)
-                                                    (context as? android.app.Activity)?.recreate()
                                                 }
                                             )
                                             AppTab.QURAN -> QuranScreen(
@@ -191,7 +190,10 @@ class MainActivity : ComponentActivity() {
                                             )
                                             AppTab.HADITH -> HadithScreen()
                                             AppTab.DUA -> DuaScreen()
-                                            AppTab.MOSQUE -> MosqueScreen()
+                                            AppTab.MOSQUE -> MosqueScreen(
+                                                district = uiState.district,
+                                                onOpenDistrictModal = { modal = ModalDestination.DISTRICT }
+                                            )
                                         }
                                     }
                                 }

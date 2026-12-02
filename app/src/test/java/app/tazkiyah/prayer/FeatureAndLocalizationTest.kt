@@ -1,0 +1,88 @@
+package app.tazkiyah.prayer
+
+import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.repository.DistrictsRepository
+import app.tazkiyah.prayer.data.repository.MosquesRepository
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.Calendar
+
+class FeatureAndLocalizationTest {
+
+    @Test
+    fun testDuaEnglishTranslationsCoverage() {
+        val duasFile = listOf(
+            File("src/main/assets/duas_bundled.json"),
+            File("app/src/main/assets/duas_bundled.json")
+        ).first { it.isFile }
+        val enFile = listOf(
+            File("src/main/assets/dua_translations_en.json"),
+            File("app/src/main/assets/dua_translations_en.json")
+        ).first { it.isFile }
+
+        val duasArray = JSONObject(duasFile.readText(Charsets.UTF_8)).getJSONArray("duas")
+        val enObj = JSONObject(enFile.readText(Charsets.UTF_8))
+
+        assertTrue("English Dua JSON must have at least 110 entries", enObj.length() >= 110)
+        for (i in 0 until duasArray.length()) {
+            val id = duasArray.getJSONObject(i).getString("id")
+            assertTrue("Missing English translation for dua $id", enObj.has(id))
+            val entry = enObj.getJSONObject(id)
+            assertTrue("Blank English translation for dua $id", entry.optString("translation").isNotBlank())
+        }
+    }
+
+    @Test
+    fun testMosqueSearchAndBilingualDistanceFormatting() {
+        val mosques = MosquesRepository.getMosques(null)
+        assertTrue("Verified default mosques must be loaded", mosques.size >= 5)
+
+        val baitulResults = mosques.filter { MosquesRepository.matchesSearch(it, "Baitul") }
+        assertEquals(1, baitulResults.size)
+        assertTrue(baitulResults.first().nameEn.contains("Baitul Mukarram"))
+
+        val phoneticResults = mosques.filter { MosquesRepository.matchesSearch(it, "tara") }
+        assertTrue(phoneticResults.any { it.nameEn.contains("Tara Mosque") })
+
+        val areaResults = mosques.filter { MosquesRepository.matchesSearch(it, "ধানমন্ডি") }
+        assertTrue(areaResults.any { it.areaBn.contains("ধানমন্ডি") })
+
+        val emptyResults = mosques.filter { MosquesRepository.matchesSearch(it, "NonExistentMosqueXYZ") }
+        assertTrue(emptyResults.isEmpty())
+
+        assertEquals("450 m", MosquesRepository.formatDistance(0.45, Lang.EN))
+        assertEquals("৪৫০ মিটার", MosquesRepository.formatDistance(0.45, Lang.BN))
+        assertEquals("1.2 km", MosquesRepository.formatDistance(1.2, Lang.EN))
+        assertEquals("১.২ কি.মি.", MosquesRepository.formatDistance(1.2, Lang.BN))
+    }
+
+    @Test
+    fun testSolarBilingualPrayerAndDateOutput() {
+        val district = DistrictsRepository.defaultDistrict
+        val cal = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 2, 10, 30, 0) }
+        val schedule = SolarCalculationEngine.calculatePrayerTimes(cal, district)
+        assertEquals(5, schedule.prayers.size)
+        for (p in schedule.prayers) {
+            assertTrue(p.nameBn.isNotBlank() && p.nameEn.isNotBlank())
+            assertTrue(p.time12Bn.isNotBlank() && p.time12En.isNotBlank())
+            assertTrue(p.startEn.isNotBlank() && p.endEn.isNotBlank())
+        }
+
+        val next = SolarCalculationEngine.getNextPrayer(schedule.prayers, cal)
+        assertTrue(next.countdownStrBn.contains(":"))
+        assertTrue(next.countdownStrEn.contains(":"))
+        assertFalse(next.countdownStrEn.any { it in '০'..'৯' })
+
+        val dateInfo = SolarCalculationEngine.getIslamicAndBanglaDate(cal)
+        assertTrue(dateInfo.englishDateBn.isNotBlank() && dateInfo.englishDateEn.isNotBlank())
+        assertTrue(dateInfo.hijri.isNotBlank() && dateInfo.hijriEn.isNotBlank())
+        assertEquals("English", L10n.tr(Lang.EN, "বাংলা", "English"))
+        assertEquals("বাংলা", L10n.tr(Lang.BN, "বাংলা", "English"))
+    }
+}

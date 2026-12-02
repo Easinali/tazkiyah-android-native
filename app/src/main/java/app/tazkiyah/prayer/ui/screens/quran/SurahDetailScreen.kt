@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,20 +25,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.data.model.Verse
 import app.tazkiyah.prayer.data.repository.QuranVerseRepository
 import app.tazkiyah.prayer.ui.theme.Amiri
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+
+private val FATIHA_EN = listOf(
+    "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
+    "[All] praise is [due] to Allah, Lord of the worlds -",
+    "The Entirely Merciful, the Especially Merciful,",
+    "Sovereign of the Day of Recompense.",
+    "It is You we worship and You we ask for help.",
+    "Guide us to the straight path -",
+    "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray."
+)
 
 @Composable
 fun SurahDetailScreen(
@@ -48,18 +67,17 @@ fun SurahDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val context = LocalContext.current
 
-    BackHandler {
-        onBack()
-    }
+    BackHandler { onBack() }
 
     var verses by remember { mutableStateOf<List<Verse>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var englishNotice by remember { mutableStateOf<String?>(null) }
     var arabicFontSize by remember { mutableFloatStateOf(24f) }
 
-    // Audio Player States
     var isPlaying by remember { mutableStateOf(false) }
     var isAudioBuffering by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
@@ -84,13 +102,37 @@ fun SurahDetailScreen(
         }
     }
 
-    // Fully offline loading from bundled JSON database (100% offline)
-    LaunchedEffect(surah.number) {
+    // Always loads 100% offline bundled Arabic + Bengali; if English is active,
+    // loads verified Fatiha EN offline or fetches/caches Sahih International (en.sahih).
+    LaunchedEffect(surah.number, lang) {
         isLoading = true
+        englishNotice = null
         withContext(Dispatchers.IO) {
-            val list = QuranVerseRepository.getVersesForSurah(context, surah.number)
+            val bundled = QuranVerseRepository.getVersesForSurah(context, surah.number)
+            val finalVerses: List<Verse>
+            var notice: String? = null
+
+            if (lang == Lang.EN) {
+                if (surah.number == 1) {
+                    finalVerses = bundled.mapIndexed { idx, v ->
+                        v.copy(en = FATIHA_EN.getOrElse(idx) { v.bn })
+                    }
+                } else {
+                    val enList = loadOrFetchEnglishSurah(context, surah.number)
+                    if (enList != null && enList.size == bundled.size) {
+                        finalVerses = bundled.mapIndexed { idx, v -> v.copy(en = enList[idx]) }
+                    } else {
+                        finalVerses = bundled
+                        notice = "Offline mode: Sahih International English translation loads when online; showing Arabic & offline Bengali."
+                    }
+                }
+            } else {
+                finalVerses = bundled
+            }
+
             withContext(Dispatchers.Main) {
-                verses = list
+                verses = finalVerses
+                englishNotice = notice
                 isLoading = false
             }
         }
@@ -101,7 +143,6 @@ fun SurahDetailScreen(
             .fillMaxSize()
             .background(colors.bg)
     ) {
-        // Top App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -118,30 +159,37 @@ fun SurahDetailScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = L10n.tr(lang, "পিছনে", "Back"),
                         tint = colors.text
                     )
                 }
 
+                val typeLabel = if (lang == Lang.EN) {
+                    if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
+                } else surah.type
+
                 Column {
                     Text(
-                        text = surah.nameBn,
+                        text = if (lang == Lang.EN) surah.nameEn else surah.nameBn,
                         color = colors.text,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
                     Text(
-                        text = "${surah.nameEn} • ${surah.type} • ${surah.totalAyahBn} আয়াত",
+                        text = if (lang == Lang.EN) {
+                            "${surah.nameBn} • $typeLabel • ${surah.totalAyah} Ayahs"
+                        } else {
+                            "${surah.nameEn} • $typeLabel • ${surah.totalAyahBn} আয়াত"
+                        },
                         color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp
                     )
                 }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                // Font Size Decrement
                 IconButton(
                     onClick = { if (arabicFontSize > 18f) arabicFontSize -= 2f },
                     modifier = Modifier.size(32.dp)
@@ -149,7 +197,6 @@ fun SurahDetailScreen(
                     Text("A-", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primary)
                 }
 
-                // Font Size Increment
                 IconButton(
                     onClick = { if (arabicFontSize < 38f) arabicFontSize += 2f },
                     modifier = Modifier.size(32.dp)
@@ -157,7 +204,6 @@ fun SurahDetailScreen(
                     Text("A+", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primary)
                 }
 
-                // Info Button
                 IconButton(
                     onClick = { showInfoDialog = true },
                     modifier = Modifier.size(34.dp)
@@ -170,7 +216,6 @@ fun SurahDetailScreen(
                     )
                 }
 
-                // Audio Play/Pause Button (Online Mishari Rashid Alafasy)
                 IconButton(
                     onClick = {
                         if (isPlaying) {
@@ -179,7 +224,11 @@ fun SurahDetailScreen(
                                 isPlaying = false
                             } catch (_: Exception) {}
                         } else {
-                            Toast.makeText(context, "অনলাইন অডিও তিলাওয়াত লোড হচ্ছে (ইন্টারনেট প্রয়োজন)", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                L10n.tr(lang, "অনলাইন অডিও তিলাওয়াত লোড হচ্ছে (ইন্টারনেট প্রয়োজন)", "Loading online recitation (internet required)"),
+                                Toast.LENGTH_SHORT
+                            ).show()
                             isAudioBuffering = true
                             val audioUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${surah.number}.mp3"
                             try {
@@ -197,7 +246,11 @@ fun SurahDetailScreen(
                                 mediaPlayer.setOnErrorListener { _, _, _ ->
                                     isAudioBuffering = false
                                     isPlaying = false
-                                    Toast.makeText(context, "অডিও তিলাওয়াত প্লে করা সম্ভব হয়নি (ইন্টারনেট সংযোগ চেক করুন)", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        L10n.tr(lang, "অডিও তিলাওয়াত প্লে করা সম্ভব হয়নি (ইন্টারনেট সংযোগ চেক করুন)", "Could not play audio (check internet connection)"),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                     true
                                 }
                             } catch (e: Exception) {
@@ -227,7 +280,6 @@ fun SurahDetailScreen(
             }
         }
 
-        // Bismillah Banner (for all except Surah 9 At-Tawbah)
         if (surah.number != 9) {
             Box(
                 modifier = Modifier
@@ -250,7 +302,24 @@ fun SurahDetailScreen(
             }
         }
 
-        // Main List of Verses
+        if (englishNotice != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.surface2)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = englishNotice!!,
+                    color = colors.textSecondary,
+                    fontFamily = font,
+                    fontSize = 11.sp
+                )
+            }
+        }
+
         when {
             isLoading -> {
                 Box(
@@ -261,28 +330,12 @@ fun SurahDetailScreen(
                         CircularProgressIndicator(color = colors.primary)
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "সূরা লোড হচ্ছে...",
+                            text = L10n.tr(lang, "সূরা লোড হচ্ছে...", "Loading Surah..."),
                             color = colors.textSecondary,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontSize = 13.sp
                         )
                     }
-                }
-            }
-            errorMessage != null && verses.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = errorMessage ?: "",
-                        color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
-                        textAlign = TextAlign.Center,
-                        fontSize = 14.sp
-                    )
                 }
             }
             else -> {
@@ -304,57 +357,48 @@ fun SurahDetailScreen(
         }
     }
 
-    // Surah Info Dialog
     if (showInfoDialog) {
         val extra = QuranVerseRepository.extraInfo[surah.number]
+        val typeLabel = if (lang == Lang.EN) {
+            if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
+        } else surah.type
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
             confirmButton = {
                 TextButton(onClick = { showInfoDialog = false }) {
-                    Text("ঠিক আছে", color = colors.primary, fontFamily = HindSiliguri)
+                    Text(L10n.tr(lang, "ঠিক আছে", "OK"), color = colors.primary, fontFamily = font)
                 }
             },
             title = {
                 Text(
-                    text = "${surah.nameBn}-এর পরিচিতি",
-                    fontFamily = HindSiliguri,
+                    text = if (lang == Lang.EN) "About ${surah.nameEn}" else "${surah.nameBn}-এর পরিচিতি",
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     color = colors.text
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (extra != null) {
+                    if (extra != null && lang == Lang.BN) {
                         Text(
                             text = "অবতরণ ক্রম: ${SolarCalculationEngine.toBnNumber(extra.revelationOrder)} • রুকূ': ${SolarCalculationEngine.toBnNumber(extra.rukus)}",
                             color = colors.primary,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp
                         )
-                        Text(
-                            text = "নামকরণ: ${extra.namingReason}",
-                            color = colors.text,
-                            fontFamily = HindSiliguri,
-                            fontSize = 13.sp
-                        )
-                        Text(
-                            text = "মূল বিষয়বস্তু: ${extra.theme}",
-                            color = colors.textSecondary,
-                            fontFamily = HindSiliguri,
-                            fontSize = 12.sp
-                        )
-                        Text(
-                            text = "ফজিলত: ${extra.virtue}",
-                            color = colors.textSecondary,
-                            fontFamily = HindSiliguri,
-                            fontSize = 12.sp
-                        )
+                        Text("নামকরণ: ${extra.namingReason}", color = colors.text, fontFamily = font, fontSize = 13.sp)
+                        Text("মূল বিষয়বস্তু: ${extra.theme}", color = colors.textSecondary, fontFamily = font, fontSize = 12.sp)
+                        Text("ফজিলত: ${extra.virtue}", color = colors.textSecondary, fontFamily = font, fontSize = 12.sp)
                     } else {
                         Text(
-                            text = "সূরা ${surah.nameBn} পবিত্র কুরআনের ${surah.numberBn}তম সূরা। এতে মোট ${surah.totalAyahBn}টি আয়াত রয়েছে এবং এটি ${surah.type} সূরা।",
+                            text = L10n.tr(
+                                lang,
+                                "সূরা ${surah.nameBn} পবিত্র কুরআনের ${surah.numberBn}তম সূরা। এতে মোট ${surah.totalAyahBn}টি আয়াত রয়েছে এবং এটি $typeLabel সূরা।",
+                                "Surah ${surah.nameEn} is Surah #${surah.number} of the Holy Quran. It has ${surah.totalAyah} verses and is classified as $typeLabel."
+                            ),
                             color = colors.text,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontSize = 13.sp
                         )
                     }
@@ -374,6 +418,10 @@ fun VerseCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
+    val transText = if (lang == Lang.EN && verse.en.isNotBlank()) verse.en else verse.bn
+    val transFont = if (lang == Lang.EN && verse.en.isNotBlank()) uiFont(Lang.EN) else uiFont(Lang.BN)
 
     Column(
         modifier = modifier
@@ -383,7 +431,6 @@ fun VerseCard(
             .border(1.dp, colors.border, RoundedCornerShape(16.dp))
             .padding(14.dp)
     ) {
-        // Verse Header (Number + Actions)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -397,78 +444,100 @@ fun VerseCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = SolarCalculationEngine.toBnNumber(verse.num),
+                    text = if (lang == Lang.EN) "${verse.num}" else SolarCalculationEngine.toBnNumber(verse.num),
                     color = colors.primary,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp
                 )
             }
 
             Row {
-                // Copy Verse
                 IconButton(
                     onClick = {
-                        val text = "${verse.ar}\n\n${verse.bn}\n\n[সূরা ${surah.nameBn}: ${verse.num}]"
+                        val surahRef = if (lang == Lang.EN) "${surah.nameEn}: ${verse.num}" else "সূরা ${surah.nameBn}: ${verse.num}"
+                        val text = "${verse.ar}\n\n$transText\n\n[$surahRef]"
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("verse", text))
-                        Toast.makeText(context, "আয়াত কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.tr(lang, "আয়াত কপি করা হয়েছে", "Ayah copied"), Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.ContentCopy,
-                        contentDescription = "Copy",
-                        tint = colors.textSecondary,
-                        modifier = Modifier.size(15.dp)
-                    )
+                    Icon(Icons.Filled.ContentCopy, contentDescription = "Copy", tint = colors.textSecondary, modifier = Modifier.size(15.dp))
                 }
 
-                // Share Verse
                 IconButton(
                     onClick = {
-                        val text = "${verse.ar}\n\n${verse.bn}\n\n[সূরা ${surah.nameBn} (${surah.nameEn}): আয়াত ${verse.num}]\n\nTazkiyah App"
+                        val surahRef = if (lang == Lang.EN) "Surah ${surah.nameEn}: Ayah ${verse.num}" else "সূরা ${surah.nameBn} (${surah.nameEn}): আয়াত ${verse.num}"
+                        val text = "${verse.ar}\n\n$transText\n\n[$surahRef]\n\nTazkiyah App"
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, text)
                         }
-                        context.startActivity(Intent.createChooser(intent, "শেয়ার করুন"))
+                        context.startActivity(Intent.createChooser(intent, L10n.tr(lang, "শেয়ার করুন", "Share")))
                     },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.Share,
-                        contentDescription = "Share",
-                        tint = colors.textSecondary,
-                        modifier = Modifier.size(15.dp)
-                    )
+                    Icon(Icons.Filled.Share, contentDescription = "Share", tint = colors.textSecondary, modifier = Modifier.size(15.dp))
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Arabic Verse Text with Amiri Font & Dynamic Size
         Text(
             text = verse.ar,
             color = colors.text,
             fontSize = arabicSize.sp,
             fontFamily = Amiri,
             textAlign = TextAlign.End,
-            style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
+            style = TextStyle(textDirection = TextDirection.Rtl),
             lineHeight = (arabicSize * 1.65f).sp,
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Bengali Translation with HindSiliguri
         Text(
-            text = verse.bn,
+            text = transText,
             color = colors.textSecondary,
-            fontFamily = HindSiliguri,
+            fontFamily = transFont,
             fontSize = 14.sp,
             lineHeight = 22.sp
         )
+    }
+}
+
+private fun loadOrFetchEnglishSurah(context: Context, surahNumber: Int): List<String>? {
+    val prefs = context.getSharedPreferences("quran_en_cache", Context.MODE_PRIVATE)
+    val cached = prefs.getString("surah_$surahNumber", null)
+    if (cached != null) {
+        return try {
+            val arr = JSONArray(cached)
+            List(arr.length()) { idx -> arr.getString(idx) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    var conn: HttpURLConnection? = null
+    return try {
+        val url = URL("https://api.alquran.cloud/v1/surah/$surahNumber/en.sahih")
+        conn = url.openConnection() as HttpURLConnection
+        conn.requestMethod = "GET"
+        conn.connectTimeout = 8000
+        conn.readTimeout = 8000
+        if (conn.responseCode in 200..299) {
+            val body = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+            val ayahs = JSONObject(body).getJSONObject("data").getJSONArray("ayahs")
+            val list = List(ayahs.length()) { idx -> ayahs.getJSONObject(idx).getString("text") }
+            val cacheArr = JSONArray(list)
+            prefs.edit().putString("surah_$surahNumber", cacheArr.toString()).apply()
+            list
+        } else null
+    } catch (_: Exception) {
+        null
+    } finally {
+        conn?.disconnect()
     }
 }

@@ -17,19 +17,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.District
 import app.tazkiyah.prayer.data.model.IslamicDateInfo
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun TopMiniCard(
     dateInfo: IslamicDateInfo,
     district: District,
     onDistrictClick: () -> Unit,
+    onCalendarClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
 
     Row(
         modifier = modifier
@@ -37,15 +43,19 @@ fun TopMiniCard(
             .clip(RoundedCornerShape(16.dp))
             .background(colors.surface)
             .border(1.dp, colors.border, RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left date section
+        // Left date + calendar action (matches Salah_Timer Top Mini Card)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onCalendarClick)
+                .padding(2.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -56,7 +66,7 @@ fun TopMiniCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.CalendarToday,
-                    contentDescription = "Date",
+                    contentDescription = L10n.tr(lang, "মাসিক ক্যালেন্ডার", "Monthly Calendar"),
                     tint = colors.primary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -64,20 +74,22 @@ fun TopMiniCard(
 
             Column {
                 Text(
-                    text = dateInfo.englishDateBn,
+                    text = if (lang == Lang.EN) dateInfo.englishDateEn else dateInfo.englishDateBn,
                     color = colors.text,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "${dateInfo.bangla} • ${dateInfo.hijri}",
+                    text = if (lang == Lang.EN) "${dateInfo.banglaEn} • ${dateInfo.hijriEn}" else "${dateInfo.bangla} • ${dateInfo.hijri}",
                     color = colors.textSecondary,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontSize = 11.sp
                 )
             }
         }
+
+        Spacer(modifier = Modifier.width(8.dp))
 
         // Right District Location Pill
         Row(
@@ -91,14 +103,14 @@ fun TopMiniCard(
         ) {
             Icon(
                 imageVector = Icons.Filled.LocationOn,
-                contentDescription = "Location",
+                contentDescription = L10n.tr(lang, "লোকেশন", "Location"),
                 tint = colors.primary,
                 modifier = Modifier.size(14.dp)
             )
             Text(
-                text = district.nameBn,
+                text = if (lang == Lang.EN) district.nameEn else district.nameBn,
                 color = colors.text,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp
             )

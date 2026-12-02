@@ -19,9 +19,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.DayPrayerSchedule
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun SunNaflSection(
@@ -29,9 +32,10 @@ fun SunNaflSection(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // 1. Sunrise & Sunset Card
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -41,9 +45,9 @@ fun SunNaflSection(
                 .padding(14.dp)
         ) {
             Text(
-                text = "সূর্যোদয়, সূর্যাস্ত ও রোজা ওয়াক্ত",
+                text = L10n.tr(lang, "সূর্যোদয়, সূর্যাস্ত ও রোজা ওয়াক্ত", "Sunrise, Sunset & Fasting Times"),
                 color = colors.text,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp
             )
@@ -54,8 +58,8 @@ fun SunNaflSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SunItem(
-                    label = "সাহরির শেষ",
-                    time = schedule.sahri.time12Bn,
+                    label = L10n.tr(lang, "সাহরির শেষ", "Suhoor Ends"),
+                    time = if (lang == Lang.EN) schedule.sahri.time12En else schedule.sahri.time12Bn,
                     icon = Icons.Filled.NightsStay,
                     iconColor = colors.primary
                 )
@@ -66,8 +70,8 @@ fun SunNaflSection(
                         .background(colors.border)
                 )
                 SunItem(
-                    label = "সূর্যোদয়",
-                    time = schedule.sunrise.time12Bn,
+                    label = L10n.tr(lang, "সূর্যোদয়", "Sunrise"),
+                    time = if (lang == Lang.EN) schedule.sunrise.time12En else schedule.sunrise.time12Bn,
                     icon = Icons.Filled.Brightness5,
                     iconColor = Color(0xFFD97706)
                 )
@@ -78,15 +82,14 @@ fun SunNaflSection(
                         .background(colors.border)
                 )
                 SunItem(
-                    label = "সূর্যাস্ত / ইফতার",
-                    time = schedule.sunset.time12Bn,
+                    label = L10n.tr(lang, "সূর্যাস্ত / ইফতার", "Sunset / Iftar"),
+                    time = if (lang == Lang.EN) schedule.sunset.time12En else schedule.sunset.time12Bn,
                     icon = Icons.Filled.Brightness6,
                     iconColor = Color(0xFFE11D48)
                 )
             }
         }
 
-        // 2. Nafl Prayers List
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -96,9 +99,9 @@ fun SunNaflSection(
                 .padding(14.dp)
         ) {
             Text(
-                text = "নফল সালাতের সময়সূচী",
+                text = L10n.tr(lang, "নফল সালাতের সময়সূচী", "Nafl Prayer Schedule"),
                 color = colors.text,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp
             )
@@ -116,25 +119,27 @@ fun SunNaflSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = nafl.nameBn,
+                            text = if (lang == Lang.EN) nafl.nameEn else nafl.nameBn,
                             color = colors.text,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
+                        val startStr = if (lang == Lang.EN) nafl.startEn else nafl.startBn
+                        val endStr = if (lang == Lang.EN) nafl.endEn else nafl.endBn
                         Text(
-                            text = "${nafl.startBn} - ${nafl.endBn}",
+                            text = "$startStr - $endStr",
                             color = colors.primary,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = nafl.benefitBn,
+                        text = if (lang == Lang.EN) nafl.benefitEn else nafl.benefitBn,
                         color = colors.textSecondary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp
                     )
                 }
@@ -159,6 +164,7 @@ private fun SunItem(
     iconColor: Color
 ) {
     val colors = LocalAppColors.current
+    val font = uiFont(LocalAppLanguage.current)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
@@ -171,13 +177,13 @@ private fun SunItem(
         Text(
             text = label,
             color = colors.textSecondary,
-            fontFamily = HindSiliguri,
+            fontFamily = font,
             fontSize = 11.sp
         )
         Text(
             text = time,
             color = colors.text,
-            fontFamily = HindSiliguri,
+            fontFamily = font,
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp
         )

@@ -14,13 +14,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.Prayer
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun WaqtCard(
@@ -29,6 +31,8 @@ fun WaqtCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     var isAlarmOn by remember { mutableStateOf(true) }
 
     val borderColor = if (isActive) colors.primary else colors.border
@@ -44,7 +48,6 @@ fun WaqtCard(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: Alarm Bell Toggle
         Box(
             modifier = Modifier
                 .size(38.dp)
@@ -55,7 +58,7 @@ fun WaqtCard(
         ) {
             Icon(
                 imageVector = if (isAlarmOn) Icons.Filled.Notifications else Icons.Filled.NotificationsOff,
-                contentDescription = "Toggle Alarm",
+                contentDescription = L10n.tr(lang, "অ্যালার্ম চালু/বন্ধ", "Toggle Alarm"),
                 tint = if (isAlarmOn) colors.primary else colors.textSecondary,
                 modifier = Modifier.size(18.dp)
             )
@@ -63,16 +66,15 @@ fun WaqtCard(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        // Center: Prayer Name, Meaning, Start-End Window
         Column(modifier = Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = prayer.nameBn,
+                    text = if (lang == Lang.EN) prayer.nameEn else prayer.nameBn,
                     color = colors.text,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
                 )
@@ -84,9 +86,9 @@ fun WaqtCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "চলমান ওয়াক্ত",
+                            text = L10n.tr(lang, "চলমান ওয়াক্ত", "Active Waqt"),
                             color = colors.primary,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp
                         )
@@ -96,27 +98,28 @@ fun WaqtCard(
 
             Spacer(modifier = Modifier.height(2.dp))
 
+            val startStr = if (lang == Lang.EN) prayer.startEn else prayer.startBn
+            val endStr = if (lang == Lang.EN) prayer.endEn else prayer.endBn
             Text(
-                text = "শুরু: ${prayer.startBn} • শেষ: ${prayer.endBn}",
+                text = L10n.tr(lang, "শুরু: $startStr • শেষ: $endStr", "Start: $startStr • End: $endStr"),
                 color = colors.textSecondary,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontSize = 12.sp
             )
         }
 
-        // Right: Large Start Time Display
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = prayer.time12Bn,
+                text = if (lang == Lang.EN) prayer.time12En else prayer.time12Bn,
                 color = if (isActive) colors.primary else colors.text,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
             Text(
-                text = prayer.meaning,
+                text = if (lang == Lang.EN) prayer.meaningEn else prayer.meaning,
                 color = colors.textSecondary,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontSize = 11.sp
             )
         }

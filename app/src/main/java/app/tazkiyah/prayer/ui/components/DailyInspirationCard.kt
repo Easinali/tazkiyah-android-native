@@ -18,14 +18,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.DailyInspiration
 import app.tazkiyah.prayer.ui.theme.Amiri
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun DailyInspirationCard(
@@ -33,13 +38,19 @@ fun DailyInspirationCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val context = LocalContext.current
+
+    val ayahTrans = if (lang == Lang.EN) inspiration.ayah.en else inspiration.ayah.bn
+    val ayahSurah = if (lang == Lang.EN) inspiration.ayah.surahEn else inspiration.ayah.surah
+    val hadithTrans = if (lang == Lang.EN) inspiration.hadith.en else inspiration.hadith.bn
+    val hadithRef = if (lang == Lang.EN) inspiration.hadith.refEn else inspiration.hadith.ref
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 1. Ayah of the day
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -54,9 +65,9 @@ fun DailyInspirationCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "আজকের কুরআনের আয়াত",
+                    text = L10n.tr(lang, "আজকের কুরআনের আয়াত", "Daily Quran Ayah"),
                     color = colors.primary,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -65,21 +76,21 @@ fun DailyInspirationCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.clickable {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Ayah", "${inspiration.ayah.ar}\n\n${inspiration.ayah.bn}\n— ${inspiration.ayah.surah}")
+                        val clip = ClipData.newPlainText("Ayah", "${inspiration.ayah.ar}\n\n$ayahTrans\n— $ayahSurah")
                         clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "আয়াত কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.tr(lang, "আয়াত কপি করা হয়েছে", "Ayah copied"), Toast.LENGTH_SHORT).show()
                     }
                 ) {
                     Icon(
                         imageVector = Icons.Filled.ContentCopy,
-                        contentDescription = "Copy",
+                        contentDescription = L10n.tr(lang, "কপি", "Copy"),
                         tint = colors.primary,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "কপি",
+                        text = L10n.tr(lang, "কপি", "Copy"),
                         color = colors.primary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -88,25 +99,23 @@ fun DailyInspirationCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Arabic Verse
             Text(
                 text = inspiration.ayah.ar,
                 color = colors.text,
                 fontSize = 19.sp,
                 fontFamily = Amiri,
                 textAlign = TextAlign.End,
-                style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl),
+                style = TextStyle(textDirection = TextDirection.Rtl),
                 lineHeight = 32.sp,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Bangla Translation
             Text(
-                text = "\"${inspiration.ayah.bn}\"",
+                text = "\"$ayahTrans\"",
                 color = colors.textSecondary,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontSize = 13.sp,
                 lineHeight = 20.sp
             )
@@ -114,9 +123,9 @@ fun DailyInspirationCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "— ${inspiration.ayah.surah}",
+                text = "— $ayahSurah",
                 color = colors.primary,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 textAlign = TextAlign.End,
@@ -124,7 +133,6 @@ fun DailyInspirationCard(
             )
         }
 
-        // 2. Hadith of the day
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -139,9 +147,9 @@ fun DailyInspirationCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "আজকের সহিহ হাদিস",
+                    text = L10n.tr(lang, "আজকের সহিহ হাদিস", "Daily Sahih Hadith"),
                     color = colors.primary,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -150,21 +158,21 @@ fun DailyInspirationCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.clickable {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Hadith", "${inspiration.hadith.bn}\n— ${inspiration.hadith.ref}")
+                        val clip = ClipData.newPlainText("Hadith", "$hadithTrans\n— $hadithRef")
                         clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "হাদিস কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.tr(lang, "হাদিস কপি করা হয়েছে", "Hadith copied"), Toast.LENGTH_SHORT).show()
                     }
                 ) {
                     Icon(
                         imageVector = Icons.Filled.ContentCopy,
-                        contentDescription = "Copy",
+                        contentDescription = L10n.tr(lang, "কপি", "Copy"),
                         tint = colors.primary,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "কপি",
+                        text = L10n.tr(lang, "কপি", "Copy"),
                         color = colors.primary,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -174,9 +182,9 @@ fun DailyInspirationCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "\"${inspiration.hadith.bn}\"",
+                text = "\"$hadithTrans\"",
                 color = colors.text,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontSize = 13.sp,
                 lineHeight = 20.sp
             )
@@ -184,9 +192,9 @@ fun DailyInspirationCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "— ${inspiration.hadith.ref}",
+                text = "— $hadithRef",
                 color = colors.primary,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 textAlign = TextAlign.End,

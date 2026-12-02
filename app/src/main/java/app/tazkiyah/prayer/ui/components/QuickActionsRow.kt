@@ -19,8 +19,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
+import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun QuickActionsRow(
@@ -29,26 +31,26 @@ fun QuickActionsRow(
     onTasbihClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
 
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         QuickActionItem(
-            title = "কিবলা কম্পাস",
+            title = L10n.tr(lang, "কিবলা কম্পাস", "Qibla Compass"),
             icon = Icons.Filled.CompassCalibration,
             onClick = onQiblaClick,
             modifier = Modifier.weight(1f)
         )
         QuickActionItem(
-            title = "কাছের মসজিদ",
+            title = L10n.tr(lang, "কাছের মসজিদ", "Nearby Mosques"),
             icon = Icons.Filled.Mosque,
             onClick = onMosqueClick,
             modifier = Modifier.weight(1f)
         )
         QuickActionItem(
-            title = "ডিজিটাল তাসবিহ",
+            title = L10n.tr(lang, "ডিজিটাল তাসবিহ", "Digital Tasbih"),
             icon = Icons.Filled.Fingerprint,
             onClick = onTasbihClick,
             modifier = Modifier.weight(1f)
@@ -93,7 +95,7 @@ private fun QuickActionItem(
         Text(
             text = title,
             color = colors.text,
-            fontFamily = HindSiliguri,
+            fontFamily = uiFont(LocalAppLanguage.current),
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.sp,
             maxLines = 1

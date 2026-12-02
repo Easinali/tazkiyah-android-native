@@ -18,5 +18,8 @@ data class Dua(
     val arabic: String,
     val transliteration: String,
     val translation: String,
-    val reference: String
+    val reference: String,
+    val transliterationEn: String = "",
+    val translationEn: String = "",
+    val referenceEn: String = ""
 )

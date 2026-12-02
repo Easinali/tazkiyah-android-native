@@ -6,11 +6,9 @@ import android.print.PrintManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -27,9 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.District
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 import java.util.*
 
 data class DayPrayerRow(
@@ -50,6 +51,8 @@ fun MonthlyCalendarScreen(
     onBack: () -> Unit
 ) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val context = LocalContext.current
 
     var calendarDate by remember {
@@ -60,9 +63,10 @@ fun MonthlyCalendarScreen(
     val currentYear = calendarDate.get(Calendar.YEAR)
 
     val monthsBn = listOf("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর")
+    val monthsEn = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
     val weekdaysBn = listOf("রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি")
+    val weekdaysEn = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
-    // Days in this month
     val daysInMonth = remember(currentYear, currentMonth) {
         val cal = Calendar.getInstance().apply {
             set(Calendar.YEAR, currentYear)
@@ -75,27 +79,26 @@ fun MonthlyCalendarScreen(
     val todayCal = Calendar.getInstance()
     val isCurrentRealMonth = todayCal.get(Calendar.YEAR) == currentYear && todayCal.get(Calendar.MONTH) == currentMonth
 
-    // Calculate prayer times for each day of the month
-    val monthRows = remember(currentYear, currentMonth, district.id) {
+    val monthRows = remember(currentYear, currentMonth, district.id, lang) {
         val list = mutableListOf<DayPrayerRow>()
         val cal = Calendar.getInstance()
         for (day in 1..daysInMonth) {
             cal.set(currentYear, currentMonth, day)
             val schedule = SolarCalculationEngine.calculatePrayerTimes(cal, district)
-            val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1 // 0-based
-            val dayName = weekdaysBn.getOrElse(dayOfWeek) { "" }
+            val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1
+            val dayName = if (lang == Lang.EN) weekdaysEn.getOrElse(dayOfWeek) { "" } else weekdaysBn.getOrElse(dayOfWeek) { "" }
             val isToday = isCurrentRealMonth && todayCal.get(Calendar.DAY_OF_MONTH) == day
 
             list.add(
                 DayPrayerRow(
                     day = day,
                     weekday = dayName,
-                    fajr = schedule.prayers.getOrNull(0)?.time12Bn ?: "",
-                    sunrise = schedule.sunrise.time12Bn,
-                    dhuhr = schedule.prayers.getOrNull(1)?.time12Bn ?: "",
-                    asr = schedule.prayers.getOrNull(2)?.time12Bn ?: "",
-                    maghrib = schedule.prayers.getOrNull(3)?.time12Bn ?: "",
-                    isha = schedule.prayers.getOrNull(4)?.time12Bn ?: "",
+                    fajr = if (lang == Lang.EN) schedule.prayers.getOrNull(0)?.time12En ?: "" else schedule.prayers.getOrNull(0)?.time12Bn ?: "",
+                    sunrise = if (lang == Lang.EN) schedule.sunrise.time12En else schedule.sunrise.time12Bn,
+                    dhuhr = if (lang == Lang.EN) schedule.prayers.getOrNull(1)?.time12En ?: "" else schedule.prayers.getOrNull(1)?.time12Bn ?: "",
+                    asr = if (lang == Lang.EN) schedule.prayers.getOrNull(2)?.time12En ?: "" else schedule.prayers.getOrNull(2)?.time12Bn ?: "",
+                    maghrib = if (lang == Lang.EN) schedule.prayers.getOrNull(3)?.time12En ?: "" else schedule.prayers.getOrNull(3)?.time12Bn ?: "",
+                    isha = if (lang == Lang.EN) schedule.prayers.getOrNull(4)?.time12En ?: "" else schedule.prayers.getOrNull(4)?.time12Bn ?: "",
                     isToday = isToday
                 )
             )
@@ -111,9 +114,13 @@ fun MonthlyCalendarScreen(
     }
 
     fun printScheduleToPdf() {
-        val monthName = monthsBn.getOrElse(currentMonth) { "" }
-        val title = "তাযকিয়াহ — ${district.nameBn} জেলা ($monthName $currentYear)"
-        val html = buildPrintableHtml(title, monthRows)
+        val monthName = if (lang == Lang.EN) monthsEn.getOrElse(currentMonth) { "" } else monthsBn.getOrElse(currentMonth) { "" }
+        val title = if (lang == Lang.EN) {
+            "Tazkiyah — ${district.nameEn} ($monthName $currentYear)"
+        } else {
+            "তাযকিয়াহ — ${district.nameBn} জেলা ($monthName $currentYear)"
+        }
+        val html = buildPrintableHtml(title, monthRows, lang)
 
         val webView = WebView(context)
         webView.webViewClient = object : WebViewClient() {
@@ -132,7 +139,6 @@ fun MonthlyCalendarScreen(
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -144,16 +150,19 @@ fun MonthlyCalendarScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("মাসিক নামাজের সময়সূচী", fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
-                Text("${district.nameBn} জেলা", fontSize = 12.sp, fontFamily = HindSiliguri, color = appColors.primary)
+                Text(L10n.tr(lang, "মাসিক নামাজের সময়সূচী", "Monthly Prayer Schedule"), fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
+                Text(
+                    if (lang == Lang.EN) "${district.nameEn} District" else "${district.nameBn} জেলা",
+                    fontSize = 12.sp,
+                    fontFamily = font,
+                    color = appColors.primary
+                )
             }
-            // Real Print / Export to PDF button
             IconButton(onClick = { printScheduleToPdf() }) {
-                Icon(Icons.Filled.Print, contentDescription = "Print PDF", tint = appColors.primary)
+                Icon(Icons.Filled.Print, contentDescription = L10n.tr(lang, "পিডিএফ প্রিন্ট", "Print PDF"), tint = appColors.primary)
             }
         }
 
-        // Month Navigation Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -165,11 +174,16 @@ fun MonthlyCalendarScreen(
             IconButton(onClick = { navigateMonth(-1) }) {
                 Icon(Icons.Filled.ChevronLeft, "Prev Month", tint = appColors.text)
             }
+            val monthTitle = if (lang == Lang.EN) {
+                "${monthsEn.getOrElse(currentMonth) { "" }} $currentYear"
+            } else {
+                "${monthsBn.getOrElse(currentMonth) { "" }} ${SolarCalculationEngine.toBnNumber(currentYear)}"
+            }
             Text(
-                "${monthsBn.getOrElse(currentMonth) { "" }} ${SolarCalculationEngine.toBnNumber(currentYear)}",
+                monthTitle,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 color = appColors.text
             )
             IconButton(onClick = { navigateMonth(1) }) {
@@ -177,7 +191,6 @@ fun MonthlyCalendarScreen(
             }
         }
 
-        // Table Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -185,16 +198,15 @@ fun MonthlyCalendarScreen(
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TableHeaderCell("তারিখ", 0.14f)
-            TableHeaderCell("ফজর", 0.14f)
-            TableHeaderCell("সূর্যোদয়", 0.14f)
-            TableHeaderCell("যোহর", 0.14f)
-            TableHeaderCell("আসর", 0.14f)
-            TableHeaderCell("মাগরিব", 0.14f)
-            TableHeaderCell("এশা", 0.16f)
+            TableHeaderCell(L10n.tr(lang, "তারিখ", "Date"), 0.14f, appColors.text, font)
+            TableHeaderCell(L10n.tr(lang, "ফজর", "Fajr"), 0.14f, appColors.text, font)
+            TableHeaderCell(L10n.tr(lang, "সূর্যোদয়", "Sunrise"), 0.14f, appColors.text, font)
+            TableHeaderCell(L10n.tr(lang, "যোহর", "Dhuhr"), 0.14f, appColors.text, font)
+            TableHeaderCell(L10n.tr(lang, "আসর", "Asr"), 0.14f, appColors.text, font)
+            TableHeaderCell(L10n.tr(lang, "মাগরিব", "Maghrib"), 0.14f, appColors.text, font)
+            TableHeaderCell(L10n.tr(lang, "এশা", "Isha"), 0.16f, appColors.text, font)
         }
 
-        // Table Rows List
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 24.dp)
@@ -214,20 +226,20 @@ fun MonthlyCalendarScreen(
                 ) {
                     Column(modifier = Modifier.weight(0.14f)) {
                         Text(
-                            SolarCalculationEngine.toBnNumber(row.day),
+                            if (lang == Lang.EN) "${row.day}" else SolarCalculationEngine.toBnNumber(row.day),
                             fontSize = 12.sp,
                             fontWeight = if (row.isToday) FontWeight.Bold else FontWeight.Normal,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             color = if (row.isToday) appColors.primary else appColors.text
                         )
-                        Text(row.weekday, fontSize = 10.sp, fontFamily = HindSiliguri, color = appColors.textSecondary)
+                        Text(row.weekday, fontSize = 10.sp, fontFamily = font, color = appColors.textSecondary)
                     }
-                    TableCell(row.fajr, 0.14f, appColors.text)
-                    TableCell(row.sunrise, 0.14f, appColors.textSecondary)
-                    TableCell(row.dhuhr, 0.14f, appColors.text)
-                    TableCell(row.asr, 0.14f, appColors.text)
-                    TableCell(row.maghrib, 0.14f, appColors.primary, isBold = true)
-                    TableCell(row.isha, 0.16f, appColors.text)
+                    TableCell(row.fajr, 0.14f, appColors.text, font)
+                    TableCell(row.sunrise, 0.14f, appColors.textSecondary, font)
+                    TableCell(row.dhuhr, 0.14f, appColors.text, font)
+                    TableCell(row.asr, 0.14f, appColors.text, font)
+                    TableCell(row.maghrib, 0.14f, appColors.primary, font, isBold = true)
+                    TableCell(row.isha, 0.16f, appColors.text, font)
                 }
                 HorizontalDivider(color = appColors.border, thickness = 0.5.dp)
             }
@@ -236,33 +248,35 @@ fun MonthlyCalendarScreen(
 }
 
 @Composable
-private fun RowScope.TableHeaderCell(text: String, weight: Float) {
+private fun RowScope.TableHeaderCell(text: String, weight: Float, color: Color, font: androidx.compose.ui.text.font.FontFamily) {
     Text(
         text = text,
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
-        fontFamily = HindSiliguri,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.weight(weight)
-    )
-}
-
-@Composable
-private fun RowScope.TableCell(text: String, weight: Float, color: Color, isBold: Boolean = false) {
-    Text(
-        text = text,
-        fontSize = 11.sp,
-        fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-        fontFamily = HindSiliguri,
+        fontFamily = font,
         color = color,
         textAlign = TextAlign.Center,
         modifier = Modifier.weight(weight)
     )
 }
 
-private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>): String {
+@Composable
+private fun RowScope.TableCell(text: String, weight: Float, color: Color, font: androidx.compose.ui.text.font.FontFamily, isBold: Boolean = false) {
+    Text(
+        text = text,
+        fontSize = 11.sp,
+        fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+        fontFamily = font,
+        color = color,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.weight(weight)
+    )
+}
+
+private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>, lang: Lang): String {
     val sb = StringBuilder()
+    val subtitle = L10n.tr(lang, "প্রস্তুতকারক: তাযকিয়াহ (Tazkiyah) ইসলামিক অ্যাপ", "Prepared by: Tazkiyah Islamic Companion App")
+    val footer = L10n.tr(lang, "নির্ভুল সৌর গণনার ভিত্তিতে প্রস্তুতকৃত • Tazkiyah App", "Generated using accurate solar calculation • Tazkiyah App")
     sb.append("""
         <!DOCTYPE html>
         <html>
@@ -282,18 +296,18 @@ private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>): String 
         </head>
         <body>
             <h2>$title</h2>
-            <p>প্রস্তুতকারক: তাযকিয়াহ (Tazkiyah) ইসলামিক অ্যাপ</p>
+            <p>$subtitle</p>
             <table>
                 <thead>
                     <tr>
-                        <th>তারিখ</th>
-                        <th>বার</th>
-                        <th>ফজর</th>
-                        <th>সূর্যোদয়</th>
-                        <th>যোহর</th>
-                        <th>আসর</th>
-                        <th>মাগরিব</th>
-                        <th>এশা</th>
+                        <th>${L10n.tr(lang, "তারিখ", "Date")}</th>
+                        <th>${L10n.tr(lang, "বার", "Day")}</th>
+                        <th>${L10n.tr(lang, "ফজর", "Fajr")}</th>
+                        <th>${L10n.tr(lang, "সূর্যোদয়", "Sunrise")}</th>
+                        <th>${L10n.tr(lang, "যোহর", "Dhuhr")}</th>
+                        <th>${L10n.tr(lang, "আসর", "Asr")}</th>
+                        <th>${L10n.tr(lang, "মাগরিব", "Maghrib")}</th>
+                        <th>${L10n.tr(lang, "এশা", "Isha")}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -317,7 +331,7 @@ private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>): String 
     sb.append("""
                 </tbody>
             </table>
-            <div class="footer">নির্ভুল সৌর গণনার ভিত্তিতে প্রস্তুতকৃত • Tazkiyah App</div>
+            <div class="footer">$footer</div>
         </body>
         </html>
     """.trimIndent())

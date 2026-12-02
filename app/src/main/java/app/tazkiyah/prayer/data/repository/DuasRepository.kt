@@ -3,7 +3,6 @@ package app.tazkiyah.prayer.data.repository
 import android.content.Context
 import app.tazkiyah.prayer.data.model.Dua
 import app.tazkiyah.prayer.data.model.DuaCategory
-import org.json.JSONArray
 import org.json.JSONObject
 
 object DuasRepository {
@@ -46,22 +45,34 @@ object DuasRepository {
     fun getAllDuas(context: Context): List<Dua> {
         duasCache?.let { return it }
         return try {
+            val enRoot = try {
+                val enJson = context.assets.open("dua_translations_en.json").bufferedReader().readText()
+                JSONObject(enJson)
+            } catch (_: Exception) {
+                null
+            }
+
             val json = context.assets.open("duas_bundled.json").bufferedReader().readText()
             val root = JSONObject(json)
             val list = root.getJSONArray("duas")
             val result = mutableListOf<Dua>()
             for (i in 0 until list.length()) {
                 val d = list.getJSONObject(i)
+                val id = d.getString("id")
+                val enObj = enRoot?.optJSONObject(id)
                 result.add(
                     Dua(
-                        id = d.getString("id"),
+                        id = id,
                         category = d.getString("category"),
                         titleBn = d.optString("titleBn", ""),
                         titleEn = d.optString("titleEn", ""),
                         arabic = d.optString("arabic", ""),
                         transliteration = d.optString("transliteration", ""),
                         translation = d.optString("translation", ""),
-                        reference = d.optString("reference", "")
+                        reference = d.optString("reference", ""),
+                        transliterationEn = enObj?.optString("transliteration", "") ?: "",
+                        translationEn = enObj?.optString("translation", "") ?: "",
+                        referenceEn = enObj?.optString("reference", "") ?: ""
                     )
                 )
             }

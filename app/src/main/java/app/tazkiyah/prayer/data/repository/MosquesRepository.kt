@@ -3,6 +3,7 @@ package app.tazkiyah.prayer.data.repository
 import android.content.Context
 import android.content.SharedPreferences
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.JamaatTimes
 import app.tazkiyah.prayer.data.model.Mosque
 import org.json.JSONArray
@@ -138,20 +139,75 @@ object MosquesRepository {
         }
     }
 
-    // Great-Circle Haversine distance calculation in kilometers
-    fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): String {
-        val r = 6371.0 // Earth radius in km
+    private val phoneticMap = mapOf(
+        "baitul" to "বায়তুল",
+        "baytul" to "বায়তুল",
+        "mukarram" to "মোকাররম",
+        "mokarram" to "মোকাররম",
+        "gulshan" to "গুলশান",
+        "azad" to "আজাদ",
+        "dhanmondi" to "ধানমন্ডি",
+        "taqwa" to "তাকওয়া",
+        "takwa" to "তাকওয়া",
+        "tara" to "তারা",
+        "sitara" to "সিতারা",
+        "star" to "তারা",
+        "armanitola" to "আরমানিটোলা",
+        "uttara" to "উত্তরা",
+        "sector" to "সেক্টর",
+        "paltan" to "পল্টন",
+        "dhaka" to "ঢাকা",
+        "jame" to "জামে",
+        "jami" to "জামে",
+        "mosque" to "মসজিদ",
+        "masjid" to "মসজিদ"
+    )
+
+    fun matchesSearch(mosque: Mosque, rawQuery: String): Boolean {
+        val q = rawQuery.trim().lowercase()
+        if (q.isEmpty()) return true
+        if (mosque.nameBn.lowercase().contains(q) ||
+            mosque.nameEn.lowercase().contains(q) ||
+            mosque.areaBn.lowercase().contains(q) ||
+            mosque.areaEn.lowercase().contains(q) ||
+            mosque.type.lowercase().contains(q)
+        ) {
+            return true
+        }
+        for ((enKey, bnVal) in phoneticMap) {
+            if (q.contains(enKey) || enKey.contains(q)) {
+                if (mosque.nameBn.contains(bnVal) ||
+                    mosque.areaBn.contains(bnVal) ||
+                    mosque.type.contains(bnVal)
+                ) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    fun calculateDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
         val dLat = Math.toRadians(lat2 - lat1)
         val dLon = Math.toRadians(lon2 - lon1)
         val a = sin(dLat / 2).pow(2.0) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2.0)
         val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-        val d = r * c
-        return if (d < 1.0) {
-            val meters = (d * 1000).roundToInt()
-            "${SolarCalculationEngine.toBnNumber(meters)} মিটার"
+        return r * c
+    }
+
+    fun formatDistance(distKm: Double, lang: Lang = Lang.BN): String {
+        return if (distKm < 1.0) {
+            val meters = (distKm * 1000).roundToInt()
+            if (lang == Lang.EN) "$meters m" else "${SolarCalculationEngine.toBnNumber(meters)} মিটার"
         } else {
-            val formatted = String.format(java.util.Locale.US, "%.1f", d)
-            "${SolarCalculationEngine.toBnNumber(formatted.toIntOrNull() ?: d.roundToInt())} কি.মি."
+            val formatted = String.format(java.util.Locale.US, "%.1f", distKm)
+            if (lang == Lang.EN) "$formatted km" else "${SolarCalculationEngine.toBnNumber(formatted)} কি.মি."
         }
+    }
+
+    // Great-Circle Haversine distance calculation in kilometers
+    fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): String {
+        return formatDistance(calculateDistanceKm(lat1, lon1, lat2, lon2), Lang.BN)
     }
 }

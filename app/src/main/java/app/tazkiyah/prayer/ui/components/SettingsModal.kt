@@ -1,6 +1,5 @@
 package app.tazkiyah.prayer.ui.components
 
-import androidx.compose.ui.draw.clip
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,16 +15,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun SettingsModal(
@@ -36,20 +35,19 @@ fun SettingsModal(
     onDismiss: () -> Unit
 ) {
     val appColors = LocalAppColors.current
+    val font = uiFont(currentLanguage)
     val context = LocalContext.current
 
-    var selectedTheme by remember { mutableStateOf(currentTheme) }
-    var selectedMadhhab by remember { mutableStateOf("হানাফী (Hanafi)") }
+    var selectedTheme by remember(currentTheme) { mutableStateOf(currentTheme) }
+    var selectedMadhhabIsHanafi by remember { mutableStateOf(true) }
     var quranFontSize by remember { mutableFloatStateOf(24f) }
     var hijriOffset by remember { mutableIntStateOf(0) }
-    var selectedLang by remember { mutableStateOf(currentLanguage) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -61,10 +59,10 @@ fun SettingsModal(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
             }
             Text(
-                "সেটিংস (Settings)",
+                L10n.tr(currentLanguage, "সেটিংস", "Settings"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = HindSiliguri,
+                fontFamily = font,
                 color = appColors.text
             )
         }
@@ -76,7 +74,7 @@ fun SettingsModal(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Theme Selection Card
+            // 1. Theme Selection
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -86,45 +84,48 @@ fun SettingsModal(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Palette, contentDescription = null, tint = appColors.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("অ্যাপ থিম", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
+                        Text(L10n.tr(currentLanguage, "অ্যাপ থিম", "App Theme"), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
                     }
 
                     ThemeOptionRow(
-                        title = "লাইট থিম (স্বাভাবিক)",
+                        title = L10n.tr(currentLanguage, "লাইট থিম (স্বাভাবিক)", "Light Theme"),
                         isSelected = selectedTheme == AppThemeMode.LIGHT,
                         icon = Icons.Filled.LightMode,
                         onClick = {
                             selectedTheme = AppThemeMode.LIGHT
                             onThemeChange(AppThemeMode.LIGHT)
                         },
-                        appColors = appColors
+                        appColors = appColors,
+                        font = font
                     )
 
                     ThemeOptionRow(
-                        title = "ডার্ক থিম (রাতকালীন)",
+                        title = L10n.tr(currentLanguage, "ডার্ক থিম (রাতকালীন)", "Dark Theme"),
                         isSelected = selectedTheme == AppThemeMode.DARK,
                         icon = Icons.Filled.DarkMode,
                         onClick = {
                             selectedTheme = AppThemeMode.DARK
                             onThemeChange(AppThemeMode.DARK)
                         },
-                        appColors = appColors
+                        appColors = appColors,
+                        font = font
                     )
 
                     ThemeOptionRow(
-                        title = "নাইট-রেড থিম (চোখের আরাম)",
+                        title = L10n.tr(currentLanguage, "নাইট-রেড থিম (চোখের আরাম)", "Night-Red Theme (Eye Comfort)"),
                         isSelected = selectedTheme == AppThemeMode.NIGHT_RED,
                         icon = Icons.Filled.LocalFireDepartment,
                         onClick = {
                             selectedTheme = AppThemeMode.NIGHT_RED
                             onThemeChange(AppThemeMode.NIGHT_RED)
                         },
-                        appColors = appColors
+                        appColors = appColors,
+                        font = font
                     )
                 }
             }
 
-            // 2. Language Selection Card
+            // 2. Language Selection
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -134,29 +135,25 @@ fun SettingsModal(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Language, contentDescription = null, tint = appColors.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("অ্যাপ ভাষা", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
+                        Text(L10n.tr(currentLanguage, "অ্যাপ ভাষা", "App Language"), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
                     }
 
                     ThemeOptionRow(
-                        title = "বাংলা",
-                        isSelected = selectedLang == Lang.BN,
+                        title = "বাংলা (Bengali)",
+                        isSelected = currentLanguage == Lang.BN,
                         icon = Icons.Filled.MenuBook,
-                        onClick = {
-                            selectedLang = Lang.BN
-                            onLanguageChange(Lang.BN)
-                        },
-                        appColors = appColors
+                        onClick = { onLanguageChange(Lang.BN) },
+                        appColors = appColors,
+                        font = font
                     )
 
                     ThemeOptionRow(
                         title = "English",
-                        isSelected = selectedLang == Lang.EN,
+                        isSelected = currentLanguage == Lang.EN,
                         icon = Icons.Filled.Language,
-                        onClick = {
-                            selectedLang = Lang.EN
-                            onLanguageChange(Lang.EN)
-                        },
-                        appColors = appColors
+                        onClick = { onLanguageChange(Lang.EN) },
+                        appColors = appColors,
+                        font = font
                     )
                 }
             }
@@ -168,23 +165,35 @@ fun SettingsModal(
                 colors = CardDefaults.cardColors(containerColor = appColors.surface)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("মাযহাব ও হিসাব পদ্ধতি", fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
+                    Text(L10n.tr(currentLanguage, "মাযহাব ও হিসাব পদ্ধতি", "Madhhab & Calculation Method"), fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { selectedMadhhab = if (selectedMadhhab.contains("Hanafi")) "শাফেয়ী / সাধারণ (Standard)" else "হানাফী (Hanafi)" }
+                            .clickable { selectedMadhhabIsHanafi = !selectedMadhhabIsHanafi }
                             .padding(vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("আসরের ওয়াক্তের মাযহাব:", fontSize = 13.sp, fontFamily = HindSiliguri, color = appColors.textSecondary)
-                        Text(selectedMadhhab, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.primary)
+                        Text(L10n.tr(currentLanguage, "আসরের ওয়াক্তের মাযহাব:", "Asr Madhhab:"), fontSize = 13.sp, fontFamily = font, color = appColors.textSecondary)
+                        Text(
+                            if (selectedMadhhabIsHanafi) L10n.tr(currentLanguage, "হানাফী (Hanafi)", "Hanafi")
+                            else L10n.tr(currentLanguage, "শাফেয়ী / সাধারণ", "Shafi'i / Standard"),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = font,
+                            color = appColors.primary
+                        )
                     }
-                    Text("হিসাব পদ্ধতি: করাচি / ইসলামিক ফাউন্ডেশন বাংলাদেশ", fontSize = 12.sp, fontFamily = HindSiliguri, color = appColors.textSecondary)
+                    Text(
+                        L10n.tr(currentLanguage, "হিসাব পদ্ধতি: করাচি / ইসলামিক ফাউন্ডেশন বাংলাদেশ", "Calculation Method: Karachi / Islamic Foundation Bangladesh"),
+                        fontSize = 12.sp,
+                        fontFamily = font,
+                        color = appColors.textSecondary
+                    )
                 }
             }
 
-            // 3. Quran Font Size Slider
+            // 4. Quran Font Size Slider
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -195,8 +204,8 @@ fun SettingsModal(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("কুরআন ও হাদিসের ফন্ট সাইজ", fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
-                        Text("${quranFontSize.toInt()} sp", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = appColors.primary)
+                        Text(L10n.tr(currentLanguage, "কুরআন ও হাদিসের ফন্ট সাইজ", "Quran & Hadith Font Size"), fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
+                        Text("${quranFontSize.toInt()} sp", fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.primary)
                     }
                     Slider(
                         value = quranFontSize,
@@ -208,7 +217,7 @@ fun SettingsModal(
                 }
             }
 
-            // 4. Hijri Calendar Adjustment
+            // 5. Hijri Calendar Adjustment
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -220,16 +229,20 @@ fun SettingsModal(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("হিজরি তারিখ সমন্বয়:", fontSize = 14.sp, fontFamily = HindSiliguri, color = appColors.text)
+                        Text(L10n.tr(currentLanguage, "হিজরি তারিখ সমন্বয়:", "Hijri Date Offset:"), fontSize = 14.sp, fontFamily = font, color = appColors.text)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { if (hijriOffset > -2) hijriOffset-- }) {
                                 Text("-", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = appColors.primary)
                             }
                             Text(
-                                if (hijriOffset > 0) "+$hijriOffset দিন" else if (hijriOffset < 0) "$hijriOffset দিন" else "০ দিন",
+                                when {
+                                    hijriOffset > 0 -> "+$hijriOffset ${L10n.tr(currentLanguage, "দিন", "day(s)")}"
+                                    hijriOffset < 0 -> "$hijriOffset ${L10n.tr(currentLanguage, "দিন", "day(s)")}"
+                                    else -> L10n.tr(currentLanguage, "০ দিন", "0 days")
+                                },
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = HindSiliguri,
+                                fontFamily = font,
                                 color = appColors.primary
                             )
                             IconButton(onClick = { if (hijriOffset < 2) hijriOffset++ }) {
@@ -240,10 +253,14 @@ fun SettingsModal(
                 }
             }
 
-            // 5. Test Notification
+            // 6. Test Notification
             Button(
                 onClick = {
-                    Toast.makeText(context, "টেস্ট নোটিফিকেশন অ্যালার্ট সফল হয়েছে", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        L10n.tr(currentLanguage, "টেস্ট নোটিফিকেশন অ্যালার্ট সফল হয়েছে", "Test notification alert triggered"),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 shape = RoundedCornerShape(12.dp),
@@ -251,7 +268,7 @@ fun SettingsModal(
             ) {
                 Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("টেস্ট নোটিফিকেশন পাঠান", fontFamily = HindSiliguri, fontWeight = FontWeight.Bold)
+                Text(L10n.tr(currentLanguage, "টেস্ট নোটিফিকেশন পাঠান", "Send Test Notification"), fontFamily = font, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -263,7 +280,8 @@ private fun ThemeOptionRow(
     isSelected: Boolean,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
-    appColors: app.tazkiyah.prayer.ui.theme.CustomColors
+    appColors: app.tazkiyah.prayer.ui.theme.CustomColors,
+    font: androidx.compose.ui.text.font.FontFamily
 ) {
     Row(
         modifier = Modifier
@@ -279,10 +297,10 @@ private fun ThemeOptionRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = if (isSelected) appColors.primary else appColors.textSecondary, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(10.dp))
-            Text(title, fontSize = 13.sp, fontFamily = HindSiliguri, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal, color = if (isSelected) appColors.primary else appColors.text)
+            Text(title, fontSize = 13.sp, fontFamily = font, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal, color = if (isSelected) appColors.primary else appColors.text)
         }
         if (isSelected) {
-            Icon(Icons.Filled.Check, contentDescription = "Selected", tint = appColors.primary, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = appColors.primary, modifier = Modifier.size(18.dp))
         }
     }
 }

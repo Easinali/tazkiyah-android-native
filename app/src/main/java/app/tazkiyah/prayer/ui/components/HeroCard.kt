@@ -1,14 +1,11 @@
 package app.tazkiyah.prayer.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Brightness5
-import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +16,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.NextPrayerInfo
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun HeroCard(
@@ -29,6 +29,8 @@ fun HeroCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val current = nextPrayerInfo?.currentActivePrayer
     val next = nextPrayerInfo?.nextPrayer
 
@@ -44,7 +46,6 @@ fun HeroCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // LEFT: Extra Large Circular Progress Countdown Timer Dial
             CircularCountdownDial(
                 nextPrayerInfo = nextPrayerInfo,
                 modifier = Modifier.padding(vertical = 4.dp)
@@ -52,12 +53,10 @@ fun HeroCard(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // RIGHT: Attached Shape Cards (Current & Next Waqt)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // 1. Current Active Waqt Shape
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -76,23 +75,24 @@ fun HeroCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "চলমান ওয়াক্ত",
+                            text = L10n.tr(lang, "চলমান ওয়াক্ত", "Current Waqt"),
                             color = Color.White.copy(alpha = 0.8f),
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontSize = 11.sp
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
+                    val curName = if (lang == Lang.EN) current?.nameEn ?: "Dhuhr" else current?.nameBn ?: "যোহর"
+                    val curTime = if (lang == Lang.EN) current?.time12En ?: "" else current?.time12Bn ?: ""
                     Text(
-                        text = "${current?.nameBn ?: "যোহর"} ${current?.time12Bn ?: ""}",
+                        text = "$curName $curTime",
                         color = Color.White,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
                 }
 
-                // 2. Next Waqt Shape
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -111,17 +111,19 @@ fun HeroCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "পরবর্তী ওয়াক্ত",
+                            text = L10n.tr(lang, "পরবর্তী ওয়াক্ত", "Next Waqt"),
                             color = Color(0xFFFDE68A),
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             fontSize = 11.sp
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
+                    val nxtName = if (lang == Lang.EN) next?.nameEn ?: "Asr" else next?.nameBn ?: "আসর"
+                    val nxtTime = if (lang == Lang.EN) next?.startEn ?: "" else next?.startBn ?: ""
                     Text(
-                        text = "${next?.nameBn ?: "আসর"} ${next?.startBn ?: ""}",
+                        text = "$nxtName $nxtTime",
                         color = Color.White,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )

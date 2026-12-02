@@ -20,9 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.District
 import app.tazkiyah.prayer.data.repository.DistrictsRepository
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
 fun DistrictSelectorModal(
@@ -31,6 +35,8 @@ fun DistrictSelectorModal(
     onDismiss: () -> Unit
 ) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     var search by remember { mutableStateOf("") }
     val allDistricts = remember { DistrictsRepository.districts }
 
@@ -38,8 +44,8 @@ fun DistrictSelectorModal(
         if (search.isBlank()) allDistricts
         else allDistricts.filter {
             it.nameBn.contains(search) ||
-            it.nameEn.contains(search, ignoreCase = true) ||
-            it.division.contains(search, ignoreCase = true)
+                it.nameEn.contains(search, ignoreCase = true) ||
+                it.division.contains(search, ignoreCase = true)
         }
     }
 
@@ -48,7 +54,6 @@ fun DistrictSelectorModal(
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -60,21 +65,21 @@ fun DistrictSelectorModal(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
             }
             Text(
-                "লোকেশন / শহর নির্বাচন",
+                L10n.tr(lang, "লোকেশন / শহর নির্বাচন", "Select District / City"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
+                fontFamily = font,
                 color = appColors.text
             )
         }
 
-        // Search bar
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            placeholder = { Text("জেলা বা শহর খুঁজুন...", fontSize = 14.sp) },
+            placeholder = { Text(L10n.tr(lang, "জেলা বা শহর খুঁজুন...", "Search district or city..."), fontSize = 14.sp, fontFamily = font) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = appColors.textSecondary) },
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -87,7 +92,6 @@ fun DistrictSelectorModal(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
         )
 
-        // District list
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
@@ -115,15 +119,17 @@ fun DistrictSelectorModal(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            district.nameBn,
+                            if (lang == Lang.EN) district.nameEn else district.nameBn,
                             fontSize = 15.sp,
+                            fontFamily = font,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             color = if (isSelected) appColors.primary else appColors.text
                         )
                         if (district.division.isNotBlank()) {
                             Text(
-                                "${district.division} Division",
+                                "${district.division} Division • ${if (lang == Lang.EN) district.countryEn else district.countryBn}",
                                 fontSize = 11.sp,
+                                fontFamily = font,
                                 color = appColors.textSecondary
                             )
                         }

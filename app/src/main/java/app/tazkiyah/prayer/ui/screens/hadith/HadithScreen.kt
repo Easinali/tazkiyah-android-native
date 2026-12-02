@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -31,19 +32,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.L10n
+import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.HadithBook
 import app.tazkiyah.prayer.data.model.HadithChapter
 import app.tazkiyah.prayer.data.model.HadithItem
 import app.tazkiyah.prayer.data.repository.HadithRepository
 import app.tazkiyah.prayer.ui.theme.Amiri
-import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.uiFont
 import kotlinx.coroutines.launch
 
 @Composable
 fun HadithScreen() {
     val context = LocalContext.current
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
 
     var selectedBook by remember { mutableStateOf<HadithBook?>(null) }
     var selectedChapter by remember { mutableStateOf<HadithChapter?>(null) }
@@ -65,13 +71,12 @@ fun HadithScreen() {
             onSelectChapter = { chapter -> selectedChapter = chapter }
         )
     } else {
-        // Books Overview List
         val filteredBooks = remember(searchQuery) {
             if (searchQuery.isBlank()) books
             else books.filter {
                 it.nameBn.contains(searchQuery) ||
-                it.nameEn.contains(searchQuery, ignoreCase = true) ||
-                it.authorBn.contains(searchQuery)
+                    it.nameEn.contains(searchQuery, ignoreCase = true) ||
+                    it.authorBn.contains(searchQuery)
             }
         }
 
@@ -84,30 +89,42 @@ fun HadithScreen() {
         ) {
             item {
                 Text(
-                    "হাদিস গ্রন্থ",
+                    L10n.tr(lang, "হাদিস গ্রন্থ", "Hadith Collections"),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     color = appColors.text,
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
                 )
                 Text(
-                    "কুতুবুস সিত্তাহ — ছয়টি বিশুদ্ধ হাদিস গ্রন্থ",
+                    L10n.tr(lang, "কুতুবুস সিত্তাহ — ছয়টি বিশুদ্ধ হাদিস গ্রন্থ", "Kutub al-Sittah — The Six Canonical Hadith Books"),
                     fontSize = 13.sp,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     color = appColors.textSecondary,
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
                 )
 
-                // Search Box
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 6.dp),
-                    placeholder = { Text("গ্রন্থ বা লেখকের নাম খুঁজুন...", fontSize = 13.sp, fontFamily = HindSiliguri) },
+                    placeholder = {
+                        Text(
+                            L10n.tr(lang, "গ্রন্থ বা লেখকের নাম খুঁজুন...", "Search book or author..."),
+                            fontSize = 13.sp,
+                            fontFamily = font
+                        )
+                    },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = appColors.textSecondary) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = L10n.tr(lang, "মুছুন", "Clear"), tint = appColors.textSecondary)
+                            }
+                        }
+                    },
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = appColors.primary,
@@ -119,10 +136,12 @@ fun HadithScreen() {
                 )
             }
 
-            // Featured Hadith Card
             if (featured.isNotEmpty() && searchQuery.isBlank()) {
                 item {
                     val h = featured.first()
+                    val featuredNarrator = if (lang == Lang.EN && h.narratorEn.isNotBlank()) h.narratorEn else h.narratorBn
+                    val featuredText = if (lang == Lang.EN && h.en.isNotBlank()) h.en else h.bn
+                    val featuredRef = if (lang == Lang.EN && h.referenceEn.isNotBlank()) h.referenceEn else h.referenceBn
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -135,7 +154,13 @@ fun HadithScreen() {
                                         .background(appColors.primary.copy(0.15f), RoundedCornerShape(6.dp))
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Text("আজকের হাদিস", fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.primary)
+                                    Text(
+                                        L10n.tr(lang, "আজকের হাদিস", "Hadith of the Day"),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = font,
+                                        color = appColors.primary
+                                    )
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
@@ -146,30 +171,29 @@ fun HadithScreen() {
                                     fontFamily = Amiri,
                                     color = appColors.primary,
                                     textAlign = TextAlign.End,
-                                    style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
+                                    style = TextStyle(textDirection = TextDirection.Rtl),
                                     modifier = Modifier.fillMaxWidth(),
                                     lineHeight = 32.sp
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                             }
-                            if (h.narratorBn.isNotBlank()) {
+                            if (featuredNarrator.isNotBlank()) {
                                 Text(
-                                    h.narratorBn,
+                                    featuredNarrator,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    fontFamily = HindSiliguri,
+                                    fontFamily = font,
                                     color = appColors.textSecondary
                                 )
                             }
-                            Text(h.bn, fontSize = 13.sp, fontFamily = HindSiliguri, color = appColors.text, lineHeight = 20.sp)
+                            Text(featuredText, fontSize = 13.sp, fontFamily = font, color = appColors.text, lineHeight = 20.sp)
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(h.referenceBn, fontSize = 11.sp, fontFamily = HindSiliguri, color = appColors.textSecondary)
+                            Text(featuredRef, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
                         }
                     }
                 }
             }
 
-            // Books List
             items(filteredBooks) { book ->
                 HadithBookCard(book = book, onClick = { selectedBook = book })
             }
@@ -180,6 +204,9 @@ fun HadithScreen() {
 @Composable
 fun HadithBookCard(book: HadithBook, onClick: () -> Unit) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -205,17 +232,38 @@ fun HadithBookCard(book: HadithBook, onClick: () -> Unit) {
                     color = appColors.primary,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+                    style = TextStyle(textDirection = TextDirection.Rtl)
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(book.nameBn, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
-                Text(book.nameEn, fontSize = 12.sp, color = appColors.primary)
-                Text(book.authorBn, fontSize = 11.sp, fontFamily = HindSiliguri, color = appColors.textSecondary, modifier = Modifier.padding(top = 2.dp))
+                Text(
+                    if (lang == Lang.EN) book.nameEn else book.nameBn,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.text
+                )
+                Text(
+                    if (lang == Lang.EN) book.nameAr else book.nameEn,
+                    fontSize = 12.sp,
+                    fontFamily = if (lang == Lang.EN) Amiri else font,
+                    color = appColors.primary
+                )
+                if (lang == Lang.BN) {
+                    Text(book.authorBn, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary, modifier = Modifier.padding(top = 2.dp))
+                }
                 Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BookChip("${book.totalHadithsBn} হাদিস", appColors)
-                    BookChip("${book.totalChaptersBn} অধ্যায়", appColors)
+                    BookChip(
+                        if (lang == Lang.EN) "${book.totalHadiths} Hadiths" else "${book.totalHadithsBn} হাদিস",
+                        appColors,
+                        font
+                    )
+                    BookChip(
+                        if (lang == Lang.EN) "${book.totalChapters} Chapters" else "${book.totalChaptersBn} অধ্যায়",
+                        appColors,
+                        font
+                    )
                 }
             }
             Icon(
@@ -235,6 +283,8 @@ fun HadithBookScreen(
     onSelectChapter: (HadithChapter) -> Unit
 ) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -252,7 +302,6 @@ fun HadithBookScreen(
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -264,8 +313,8 @@ fun HadithBookScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(book.nameBn, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
-                Text(book.nameEn, fontSize = 12.sp, color = appColors.textSecondary)
+                Text(if (lang == Lang.EN) book.nameEn else book.nameBn, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
+                Text(if (lang == Lang.EN) book.nameAr else book.nameEn, fontSize = 12.sp, fontFamily = if (lang == Lang.EN) Amiri else font, color = appColors.textSecondary)
             }
         }
 
@@ -274,7 +323,6 @@ fun HadithBookScreen(
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Book Info Header Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -282,18 +330,23 @@ fun HadithBookScreen(
                     colors = CardDefaults.cardColors(containerColor = appColors.primary.copy(0.07f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text(book.descriptionBn.ifBlank { book.description }, fontSize = 13.sp, fontFamily = HindSiliguri, color = appColors.text, lineHeight = 20.sp)
+                        Text(
+                            if (lang == Lang.EN) "${book.nameEn} (${book.gradeEn})" else (book.descriptionBn.ifBlank { book.description }),
+                            fontSize = 13.sp,
+                            fontFamily = font,
+                            color = appColors.text,
+                            lineHeight = 20.sp
+                        )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BookChip("${book.totalHadithsBn} হাদিস", appColors)
-                            BookChip("${book.totalChaptersBn} অধ্যায়", appColors)
-                            BookChip(book.gradeEn, appColors)
+                            BookChip(if (lang == Lang.EN) "${book.totalHadiths} Hadiths" else "${book.totalHadithsBn} হাদিস", appColors, font)
+                            BookChip(if (lang == Lang.EN) "${book.totalChapters} Chapters" else "${book.totalChaptersBn} অধ্যায়", appColors, font)
+                            BookChip(if (lang == Lang.EN) book.gradeEn else book.gradeBn, appColors, font)
                         }
                     }
                 }
             }
 
-            // Search Hadith by Number Box
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -301,14 +354,22 @@ fun HadithBookScreen(
                     colors = CardDefaults.cardColors(containerColor = appColors.surface)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("হাদিস নম্বর দিয়ে খুঁজুন", fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.textSecondary)
+                        Text(
+                            L10n.tr(lang, "হাদিস নম্বর দিয়ে খুঁজুন", "Search Hadith by Number"),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = font,
+                            color = appColors.textSecondary
+                        )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = searchHadithNumber,
                                 onValueChange = { searchHadithNumber = it },
                                 modifier = Modifier.weight(1f),
-                                placeholder = { Text("যেমন: 1, 13, 2564", fontSize = 13.sp, fontFamily = HindSiliguri) },
+                                placeholder = {
+                                    Text(L10n.tr(lang, "যেমন: 1, 13, 2564", "e.g., 1, 13, 2564"), fontSize = 13.sp, fontFamily = font)
+                                },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
                                 keyboardActions = KeyboardActions(onSearch = {
@@ -317,10 +378,16 @@ fun HadithBookScreen(
                                         isSearching = true
                                         searchError = null
                                         coroutineScope.launch {
-                                            val res = HadithRepository.searchHadithByNumber(context, book, num)
+                                            val res = HadithRepository.searchHadithByNumber(context, book, num, lang)
                                             isSearching = false
                                             res.onSuccess { searchedResult = it }
-                                            res.onFailure { searchError = "হাদিস নং $num পাওয়া যায়নি বা ইন্টারনেট সংযোগ নেই।" }
+                                            res.onFailure {
+                                                searchError = L10n.tr(
+                                                    lang,
+                                                    "হাদিস নং $num পাওয়া যায়নি বা ইন্টারনেট সংযোগ নেই।",
+                                                    "Hadith #$num was not found or internet is unavailable."
+                                                )
+                                            }
                                         }
                                     }
                                 }),
@@ -334,10 +401,16 @@ fun HadithBookScreen(
                                         isSearching = true
                                         searchError = null
                                         coroutineScope.launch {
-                                            val res = HadithRepository.searchHadithByNumber(context, book, num)
+                                            val res = HadithRepository.searchHadithByNumber(context, book, num, lang)
                                             isSearching = false
                                             res.onSuccess { searchedResult = it }
-                                            res.onFailure { searchError = "হাদিস নং $num পাওয়া যায়নি বা ইন্টারনেট সংযোগ নেই।" }
+                                            res.onFailure {
+                                                searchError = L10n.tr(
+                                                    lang,
+                                                    "হাদিস নং $num পাওয়া যায়নি বা ইন্টারনেট সংযোগ নেই।",
+                                                    "Hadith #$num was not found or internet is unavailable."
+                                                )
+                                            }
                                         }
                                     }
                                 },
@@ -347,33 +420,31 @@ fun HadithBookScreen(
                                 if (isSearching) {
                                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                 } else {
-                                    Text("খুঁজুন", fontFamily = HindSiliguri)
+                                    Text(L10n.tr(lang, "খুঁজুন", "Find"), fontFamily = font)
                                 }
                             }
                         }
 
                         if (searchError != null) {
-                            Text(searchError!!, fontSize = 11.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+                            Text(searchError!!, fontSize = 11.sp, fontFamily = font, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
             }
 
-            // Searched Single Hadith Result
             if (searchedResult != null) {
                 item {
-                    Text("অনুসন্ধানের ফলাফল:", fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.primary)
+                    Text(L10n.tr(lang, "অনুসন্ধানের ফলাফল:", "Search Result:"), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.primary)
                     HadithCard(item = searchedResult!!, appColors = appColors, context = context)
                 }
             }
 
-            // Chapter Navigation List
             item {
                 Text(
-                    "সকল অধ্যায় ব্রাউজ করুন (${chapters.size}টি অধ্যায়)",
+                    L10n.tr(lang, "সকল অধ্যায় ব্রাউজ করুন (${chapters.size}টি অধ্যায়)", "Browse Chapters (${chapters.size} Chapters)"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     color = appColors.text,
                     modifier = Modifier.padding(top = 8.dp)
                 )
@@ -407,12 +478,24 @@ fun HadithBookScreen(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(chapter.nameBn, fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFamily = HindSiliguri, color = appColors.text, lineHeight = 19.sp)
-                            if (chapter.nameEn.isNotBlank()) {
+                            Text(
+                                if (lang == Lang.EN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                fontFamily = font,
+                                color = appColors.text,
+                                lineHeight = 19.sp
+                            )
+                            if (lang == Lang.BN && chapter.nameEn.isNotBlank()) {
                                 Text(chapter.nameEn, fontSize = 11.sp, color = appColors.textSecondary)
                             }
                             if (chapter.hadithRange.isNotBlank()) {
-                                Text("হাদিস: ${chapter.hadithRange}", fontSize = 11.sp, fontFamily = HindSiliguri, color = appColors.primary)
+                                Text(
+                                    L10n.tr(lang, "হাদিস: ${chapter.hadithRange}", "Hadiths: ${chapter.hadithRange}"),
+                                    fontSize = 11.sp,
+                                    fontFamily = font,
+                                    color = appColors.primary
+                                )
                             }
                         }
                         Icon(
@@ -435,6 +518,8 @@ fun ChapterHadithsScreen(
     onBack: () -> Unit
 ) {
     val appColors = LocalAppColors.current
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -449,16 +534,20 @@ fun ChapterHadithsScreen(
         isLoading = true
         errorMessage = null
         coroutineScope.launch {
-            val res = HadithRepository.fetchChapterHadiths(context, book, chapter)
+            val res = HadithRepository.fetchChapterHadiths(context, book, chapter, lang)
             isLoading = false
             res.onSuccess { hadiths = it }
-            res.onFailure { err ->
-                errorMessage = err.message ?: "ইন্টারনেট সংযোগ পাওয়া যায়নি। অনুগ্রহ করে সংযোগ পরীক্ষা করুন।"
+            res.onFailure {
+                errorMessage = L10n.tr(
+                    lang,
+                    "ইন্টারনেট সংযোগ পাওয়া যায়নি। অনুগ্রহ করে সংযোগ পরীক্ষা করুন।",
+                    "Internet connection unavailable. Please check your connection and retry."
+                )
             }
         }
     }
 
-    LaunchedEffect(book.id, chapter.chapterNo) {
+    LaunchedEffect(book.id, chapter.chapterNo, lang) {
         loadHadiths()
     }
 
@@ -467,7 +556,6 @@ fun ChapterHadithsScreen(
             .fillMaxSize()
             .background(appColors.bg)
     ) {
-        // Top App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -479,10 +567,20 @@ fun ChapterHadithsScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(chapter.nameBn, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = HindSiliguri, color = appColors.text)
-                Text("${book.nameBn} • অধ্যায় ${chapter.chapterNo}", fontSize = 11.sp, fontFamily = HindSiliguri, color = appColors.textSecondary)
+                Text(
+                    if (lang == Lang.EN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.text
+                )
+                Text(
+                    if (lang == Lang.EN) "${book.nameEn} • Chapter ${chapter.chapterNo}" else "${book.nameBn} • অধ্যায় ${chapter.chapterNo}",
+                    fontSize = 11.sp,
+                    fontFamily = font,
+                    color = appColors.textSecondary
+                )
             }
-            // Font size adjust buttons
             IconButton(onClick = { if (arabicFontSize > 16f) arabicFontSize -= 2f }) {
                 Text("A-", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = appColors.primary)
             }
@@ -497,7 +595,7 @@ fun ChapterHadithsScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = appColors.primary)
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("হাদিস লোড হচ্ছে...", fontFamily = HindSiliguri, color = appColors.textSecondary, fontSize = 13.sp)
+                        Text(L10n.tr(lang, "হাদিস লোড হচ্ছে...", "Loading Hadiths..."), fontFamily = font, color = appColors.textSecondary, fontSize = 13.sp)
                     }
                 }
             }
@@ -509,7 +607,7 @@ fun ChapterHadithsScreen(
                         Text(
                             errorMessage!!,
                             fontSize = 14.sp,
-                            fontFamily = HindSiliguri,
+                            fontFamily = font,
                             color = appColors.text,
                             textAlign = TextAlign.Center
                         )
@@ -521,14 +619,14 @@ fun ChapterHadithsScreen(
                         ) {
                             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("পুনরায় চেষ্টা করুন", fontFamily = HindSiliguri)
+                            Text(L10n.tr(lang, "পুনরায় চেষ্টা করুন", "Retry"), fontFamily = font)
                         }
                     }
                 }
             }
             hadiths.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("এই অধ্যায়ে কোনো হাদিস পাওয়া যায়নি।", fontFamily = HindSiliguri, color = appColors.textSecondary)
+                    Text(L10n.tr(lang, "এই অধ্যায়ে কোনো হাদিস পাওয়া যায়নি।", "No hadiths found in this chapter."), fontFamily = font, color = appColors.textSecondary)
                 }
             }
             else -> {
@@ -558,7 +656,14 @@ fun HadithCard(
     appColors: app.tazkiyah.prayer.ui.theme.CustomColors,
     context: Context
 ) {
+    val lang = LocalAppLanguage.current
+    val font = uiFont(lang)
     var copied by remember { mutableStateOf(false) }
+
+    val narrator = if (lang == Lang.EN && item.narratorEn.isNotBlank()) item.narratorEn else item.narratorBn
+    val body = if (lang == Lang.EN && item.en.isNotBlank()) item.en else item.bn.ifBlank { item.en }
+    val ref = if (lang == Lang.EN && item.referenceEn.isNotBlank()) item.referenceEn else item.referenceBn
+    val bookName = if (lang == Lang.EN) item.bookNameEn else item.bookNameBn
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -567,7 +672,6 @@ fun HadithCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -579,21 +683,21 @@ fun HadithCard(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        "হাদিস নং ${item.hadithNumber}",
+                        L10n.tr(lang, "হাদিস নং ${item.hadithNumber}", "Hadith #${item.hadithNumber}"),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = HindSiliguri,
+                        fontFamily = font,
                         color = appColors.primary
                     )
                 }
                 Row {
                     IconButton(
                         onClick = {
-                            val text = "${item.ar}\n\n${item.narratorBn}\n${item.bn}\n\n${item.referenceBn}"
+                            val text = "${item.ar}\n\n$narrator\n$body\n\n$ref"
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("hadith", text))
                             copied = true
-                            Toast.makeText(context, "হাদিস কপি করা হয়েছে", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, L10n.tr(lang, "হাদিস কপি করা হয়েছে", "Hadith copied"), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.size(32.dp)
                     ) {
@@ -606,12 +710,12 @@ fun HadithCard(
                     }
                     IconButton(
                         onClick = {
-                            val text = "[${item.bookNameBn} - হাদিস নং ${item.hadithNumber}]\n\n${item.ar}\n\n${item.narratorBn}\n${item.bn}\n\n${item.referenceBn}\n\nTazkiyah App"
+                            val text = "[$bookName - ${L10n.tr(lang, "হাদিস নং", "Hadith #")} ${item.hadithNumber}]\n\n${item.ar}\n\n$narrator\n$body\n\n$ref\n\nTazkiyah App"
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
-                            context.startActivity(Intent.createChooser(intent, "শেয়ার করুন"))
+                            context.startActivity(Intent.createChooser(intent, L10n.tr(lang, "শেয়ার করুন", "Share")))
                         },
                         modifier = Modifier.size(32.dp)
                     ) {
@@ -620,7 +724,6 @@ fun HadithCard(
                 }
             }
 
-            // Arabic text (Amiri Font!)
             if (item.ar.isNotBlank()) {
                 Text(
                     item.ar,
@@ -628,43 +731,41 @@ fun HadithCard(
                     fontFamily = Amiri,
                     color = appColors.primary,
                     textAlign = TextAlign.End,
-                    style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
+                    style = TextStyle(textDirection = TextDirection.Rtl),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     lineHeight = (arabicSize * 1.6f).sp
                 )
             }
 
-            // Narrator
-            if (item.narratorBn.isNotBlank()) {
+            if (narrator.isNotBlank()) {
                 Text(
-                    item.narratorBn,
+                    narrator,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = HindSiliguri,
+                    fontFamily = font,
                     color = appColors.textSecondary,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
 
-            // Bengali text
-            Text(item.bn, fontSize = 14.sp, fontFamily = HindSiliguri, color = appColors.text, lineHeight = 21.sp)
+            Text(body, fontSize = 14.sp, fontFamily = font, color = appColors.text, lineHeight = 21.sp)
 
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(item.referenceBn, fontSize = 11.sp, fontFamily = HindSiliguri, color = appColors.textSecondary)
-                Text(item.grade, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = appColors.primary)
+                Text(ref, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
+                Text(item.grade, fontSize = 11.sp, fontFamily = font, fontWeight = FontWeight.Bold, color = appColors.primary)
             }
         }
     }
 }
 
 @Composable
-private fun BookChip(text: String, appColors: app.tazkiyah.prayer.ui.theme.CustomColors) {
+private fun BookChip(text: String, appColors: app.tazkiyah.prayer.ui.theme.CustomColors, font: androidx.compose.ui.text.font.FontFamily) {
     Box(
         modifier = Modifier
             .background(appColors.primary.copy(0.08f), RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
-        Text(text, fontSize = 10.sp, fontFamily = HindSiliguri, color = appColors.primary, fontWeight = FontWeight.Medium)
+        Text(text, fontSize = 10.sp, fontFamily = font, color = appColors.primary, fontWeight = FontWeight.Medium)
     }
 }
