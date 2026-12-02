@@ -87,5 +87,10 @@ class FeatureAndLocalizationTest {
         assertTrue(dateInfo.hijri.isNotBlank() && dateInfo.hijriEn.isNotBlank())
         assertEquals("English", L10n.tr(Lang.EN, "বাংলা", "English"))
         assertEquals("বাংলা", L10n.tr(Lang.BN, "বাংলা", "English"))
+
+        val ramadan = SolarCalculationEngine.getRamadanCountdown(cal)
+        assertTrue(ramadan.targetHijriYear >= 1448)
+        assertTrue(ramadan.daysRemaining >= 0)
+        assertTrue(ramadan.expectedDateBn.isNotBlank() && ramadan.expectedDateEn.isNotBlank())
     }
 }

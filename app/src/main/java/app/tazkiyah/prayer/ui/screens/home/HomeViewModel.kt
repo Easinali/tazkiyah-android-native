@@ -1,6 +1,7 @@
 package app.tazkiyah.prayer.ui.screens.home
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
@@ -35,28 +36,52 @@ data class HomeUiState(
     ),
     val dateInfo: IslamicDateInfo = SolarCalculationEngine.getIslamicAndBanglaDate(Calendar.getInstance()),
     val inspiration: DailyInspiration = InspirationsRepository.getTodayInspiration(Calendar.getInstance()),
+    val ramadanCountdown: RamadanCountdownInfo = SolarCalculationEngine.getRamadanCountdown(Calendar.getInstance()),
     val themeMode: AppThemeMode = AppThemeMode.LIGHT,
     val language: Lang = Lang.BN
 )
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _uiState = MutableStateFlow(
-        HomeUiState(language = LanguageManager.getLang(getApplication()))
-    )
+    private val prefs = application.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE)
+
+    private val _uiState = MutableStateFlow(run {
+        val savedDistrictId = prefs.getString("selected_district_id", null)
+        val initialDistrict = DistrictsRepository.districts.find { it.id == savedDistrictId }
+            ?: DistrictsRepository.defaultDistrict
+        val now = Calendar.getInstance()
+        val initialSchedule = SolarCalculationEngine.calculatePrayerTimes(now, initialDistrict)
+        val initialTheme = when (prefs.getString("app_theme", AppThemeMode.LIGHT.name)) {
+            AppThemeMode.DARK.name -> AppThemeMode.DARK
+            AppThemeMode.NIGHT_RED.name -> AppThemeMode.NIGHT_RED
+            else -> AppThemeMode.LIGHT
+        }
+        HomeUiState(
+            district = initialDistrict,
+            now = now,
+            schedule = initialSchedule,
+            nextPrayerInfo = SolarCalculationEngine.getNextPrayer(initialSchedule.prayers, now),
+            dateInfo = SolarCalculationEngine.getIslamicAndBanglaDate(now),
+            inspiration = InspirationsRepository.getTodayInspiration(now),
+            ramadanCountdown = SolarCalculationEngine.getRamadanCountdown(now),
+            themeMode = initialTheme,
+            language = LanguageManager.getLang(application)
+        )
+    })
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
-        // Live 1-second ticker loop
         viewModelScope.launch {
             while (true) {
                 delay(1000)
                 val currentNow = Calendar.getInstance()
                 _uiState.update { state ->
                     val nextInfo = SolarCalculationEngine.getNextPrayer(state.schedule.prayers, currentNow)
+                    val ramadan = SolarCalculationEngine.getRamadanCountdown(currentNow)
                     state.copy(
                         now = currentNow,
-                        nextPrayerInfo = nextInfo
+                        nextPrayerInfo = nextInfo,
+                        ramadanCountdown = ramadan
                     )
                 }
             }
@@ -64,6 +89,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectDistrict(district: District) {
+        prefs.edit().putString("selected_district_id", district.id).apply()
         _uiState.update { state ->
             val newSchedule = SolarCalculationEngine.calculatePrayerTimes(state.selectedDate, district)
             val newNext = SolarCalculationEngine.getNextPrayer(newSchedule.prayers, state.now)
@@ -99,20 +125,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 AppThemeMode.DARK -> AppThemeMode.NIGHT_RED
                 AppThemeMode.NIGHT_RED -> AppThemeMode.LIGHT
             }
+            prefs.edit().putString("app_theme", nextMode.name).apply()
             state.copy(themeMode = nextMode)
         }
     }
 
-    // Apply an exact theme chosen from the Settings modal (unlike cycleTheme,
-    // which only steps through the three modes).
     fun setTheme(themeMode: AppThemeMode) {
+        prefs.edit().putString("app_theme", themeMode.name).apply()
         _uiState.update { state ->
             if (state.themeMode != themeMode) state.copy(themeMode = themeMode) else state
         }
     }
 
-    // Switch the app language (Bengali / English), persist it and update state.
-    // The Activity is recreated by the caller so the new locale applies app-wide.
     fun setLanguage(lang: Lang) {
         LanguageManager.setLang(getApplication(), lang)
         _uiState.update { state ->

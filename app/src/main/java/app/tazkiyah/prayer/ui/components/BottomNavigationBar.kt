@@ -27,7 +27,7 @@ import app.tazkiyah.prayer.ui.theme.HindSiliguri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 
 enum class AppTab(val id: String, val labelBn: String, val labelEn: String) {
-    HOME("home", "সালাত", "Prayer"),
+    HOME("home", "হোম", "Home"),
     QURAN("quran", "কুরআন", "Quran"),
     HADITH("hadith", "হাদিস", "Hadith"),
     DUA("dua", "দুয়া", "Dua"),
@@ -60,7 +60,7 @@ fun BottomNavigationBar(
                 val isSelected = tab == currentTab
                 val label = L10n.tr(language, tab.labelBn, tab.labelEn)
                 val icon = when (tab) {
-                    AppTab.HOME -> if (isSelected) Icons.Filled.AccessTimeFilled else Icons.Outlined.AccessTime
+                    AppTab.HOME -> if (isSelected) Icons.Filled.Home else Icons.Outlined.Home
                     AppTab.QURAN -> if (isSelected) Icons.AutoMirrored.Filled.MenuBook else Icons.AutoMirrored.Outlined.MenuBook
                     AppTab.HADITH -> if (isSelected) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder
                     AppTab.DUA -> if (isSelected) Icons.Filled.VolunteerActivism else Icons.Outlined.VolunteerActivism

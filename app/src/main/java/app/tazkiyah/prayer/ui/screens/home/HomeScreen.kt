@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +47,7 @@ fun HomeScreen(
     onTasbihClick: () -> Unit,
     onMenuClick: () -> Unit = {},
     onCalendarClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -154,6 +156,32 @@ fun HomeScreen(
                         fontSize = 11.sp
                     )
                 }
+
+                // Notification Bell Button (Daily Ayah, Hadith & Prayer Adhan alerts)
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colors.surface)
+                        .border(1.dp, colors.border, CircleShape)
+                        .clickable { onNotificationsClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Notifications,
+                        contentDescription = L10n.tr(language, "নোটিফিকেশন", "Notifications"),
+                        tint = colors.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 6.dp, end = 6.dp)
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF10B981))
+                    )
+                }
             }
         }
 
@@ -229,6 +257,14 @@ fun HomeScreen(
             // H. Daily Inspiration (Ayah & Hadith)
             item {
                 DailyInspirationCard(inspiration = state.inspiration)
+            }
+
+            // I. Ramadan Countdown Card
+            item {
+                RamadanCountdownCard(
+                    ramadanInfo = state.ramadanCountdown,
+                    schedule = state.schedule
+                )
             }
         }
     }

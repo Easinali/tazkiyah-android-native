@@ -67,3 +67,14 @@ data class DayPrayerSchedule(
     val tahajjud: SunTime,
     val naflPrayers: List<NaflPrayer>
 )
+
+data class RamadanCountdownInfo(
+    val isRamadanNow: Boolean,
+    val currentRamadanDay: Int,
+    val daysRemaining: Int,
+    val hoursRemaining: Int,
+    val minutesRemaining: Int,
+    val targetHijriYear: Int,
+    val expectedDateBn: String,
+    val expectedDateEn: String
+)

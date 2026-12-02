@@ -442,8 +442,9 @@ fun MosqueScreen(
                                         ).show()
                                         return@Button
                                     }
-                                    val queryTerm = searchQuery.trim().ifBlank { "mosque" }
-                                    val mapsUrl = "https://www.google.com/maps/search/?api=1&query=${Uri.encode("$queryTerm near $activeLat,$activeLng")}"
+                                    val trimmed = searchQuery.trim()
+                                    val mapsQuery = if (trimmed.isBlank()) "mosque near me" else "$trimmed mosque near me"
+                                    val mapsUrl = "https://www.google.com/maps/search/?api=1&query=${Uri.encode(mapsQuery)}"
                                     try {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mapsUrl)))
                                     } catch (_: Exception) {

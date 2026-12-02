@@ -35,7 +35,7 @@ import app.tazkiyah.prayer.ui.theme.TazkiyahTheme
 
 // Modal/overlay destinations
 private enum class ModalDestination {
-    NONE, QIBLA, TASBIH, DISTRICT, SURAH_DETAIL, MONTHLY_CALENDAR, SETTINGS
+    NONE, QIBLA, TASBIH, DISTRICT, SURAH_DETAIL, MONTHLY_CALENDAR, SETTINGS, NOTIFICATIONS
 }
 
 class MainActivity : ComponentActivity() {
@@ -147,6 +147,14 @@ class MainActivity : ComponentActivity() {
                                 onDismiss = { modal = ModalDestination.NONE }
                             )
                         }
+                        modal == ModalDestination.NOTIFICATIONS -> {
+                            NotificationModal(
+                                inspiration = uiState.inspiration,
+                                nextPrayerInfo = uiState.nextPrayerInfo,
+                                district = uiState.district,
+                                onDismiss = { modal = ModalDestination.NONE }
+                            )
+                        }
                         else -> {
                             // Main tab scaffold
                             Box(modifier = Modifier.fillMaxSize()) {
@@ -174,6 +182,7 @@ class MainActivity : ComponentActivity() {
                                                 language = uiState.language,
                                                 onDistrictClick = { modal = ModalDestination.DISTRICT },
                                                 onCalendarClick = { modal = ModalDestination.MONTHLY_CALENDAR },
+                                                onNotificationsClick = { modal = ModalDestination.NOTIFICATIONS },
                                                 onQiblaClick = { modal = ModalDestination.QIBLA },
                                                 onMosqueClick = { currentTab = AppTab.MOSQUE },
                                                 onTasbihClick = { modal = ModalDestination.TASBIH },

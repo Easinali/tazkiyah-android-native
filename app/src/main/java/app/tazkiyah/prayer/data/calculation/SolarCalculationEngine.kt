@@ -438,4 +438,107 @@ object SolarCalculationEngine {
             weekdayEn = weekdaysEn[weekdayIdx]
         )
     }
+
+    // Tabular Islamic calendar <-> Julian Day conversion (Kuwaiti algorithm)
+    private fun gregorianToJulianDay(year: Int, month: Int, day: Int): Long {
+        val a = (14 - month) / 12
+        val y = year + 4800 - a
+        val m = month + 12 * a - 3
+        return day.toLong() + (153 * m + 2) / 5 + 365L * y + y / 4 - y / 100 + y / 400 - 32045
+    }
+
+    private fun julianDayToHijri(jd: Long): Triple<Int, Int, Int> {
+        var l = jd - 1948440L + 10632L
+        val n = (l - 1L) / 10631L
+        l = l - 10631L * n + 354L
+        val j = ((10985L - l) / 5316L) * ((50L * l) / 17719L) + (l / 5670L) * ((43L * l) / 15238L)
+        l = l - ((30L - j) / 15L) * ((17719L * j) / 50L) - (j / 16L) * ((15238L * j) / 43L) + 29L
+        val month = ((24L * l) / 709L).toInt()
+        val day = (l - (709L * month) / 24L).toInt()
+        val year = (30L * n + j - 30L).toInt()
+        return Triple(year, month, day)
+    }
+
+    private fun hijriToJulianDay(year: Int, month: Int, day: Int): Long {
+        return ((11L * year + 3L) / 30L) +
+            354L * year +
+            30L * month -
+            ((month - 1L) / 2L) +
+            day + 1948440L - 385L
+    }
+
+    private fun julianDayToGregorian(jd: Long): Triple<Int, Int, Int> {
+        val l = jd + 68569L
+        val n = (4L * l) / 146097L
+        val l2 = l - (146097L * n + 3L) / 4L
+        val i = (4000L * (l2 + 1L)) / 1461001L
+        val l3 = l2 - (1461L * i) / 4L + 31L
+        val j = (80L * l3) / 2447L
+        val day = (l3 - (2447L * j) / 80L).toInt()
+        val l4 = j / 11L
+        val month = (j + 2L - 12L * l4).toInt()
+        val year = (100L * (n - 49L) + i + l4).toInt()
+        return Triple(year, month, day)
+    }
+
+    fun getRamadanCountdown(
+        now: Calendar = Calendar.getInstance(),
+        hijriOffset: Int = 0
+    ): RamadanCountdownInfo {
+        val todayJd = gregorianToJulianDay(
+            now.get(Calendar.YEAR),
+            now.get(Calendar.MONTH) + 1,
+            now.get(Calendar.DAY_OF_MONTH)
+        ) + hijriOffset
+
+        val (hYear, hMonth, hDay) = julianDayToHijri(todayJd)
+
+        val englishMonthsBn = arrayOf(
+            "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+            "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+        )
+        val englishMonthsEn = arrayOf(
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        )
+
+        val hour = now.get(Calendar.HOUR_OF_DAY)
+        val min = now.get(Calendar.MINUTE)
+        val hoursLeftToday = (23 - hour).coerceAtLeast(0)
+        val minsLeftToday = (59 - min).coerceAtLeast(0)
+
+        if (hMonth == 9) {
+            val (gY, gM, gD) = julianDayToGregorian(hijriToJulianDay(hYear, 9, 1))
+            val dateBn = "${toBnNumber(gD)} ${englishMonthsBn[(gM - 1).coerceIn(0, 11)]} ${toBnNumber(gY)}"
+            val dateEn = "$gD ${englishMonthsEn[(gM - 1).coerceIn(0, 11)]} $gY"
+            return RamadanCountdownInfo(
+                isRamadanNow = true,
+                currentRamadanDay = hDay,
+                daysRemaining = (30 - hDay).coerceAtLeast(0),
+                hoursRemaining = hoursLeftToday,
+                minutesRemaining = minsLeftToday,
+                targetHijriYear = hYear,
+                expectedDateBn = dateBn,
+                expectedDateEn = dateEn
+            )
+        }
+
+        val targetYear = if (hMonth < 9) hYear else hYear + 1
+        val ramadanStartJd = hijriToJulianDay(targetYear, 9, 1)
+        val daysDiff = (ramadanStartJd - todayJd - 1).toInt().coerceAtLeast(0)
+        val (gY, gM, gD) = julianDayToGregorian(ramadanStartJd)
+        val dateBn = "${toBnNumber(gD)} ${englishMonthsBn[(gM - 1).coerceIn(0, 11)]} ${toBnNumber(gY)}"
+        val dateEn = "$gD ${englishMonthsEn[(gM - 1).coerceIn(0, 11)]} $gY"
+
+        return RamadanCountdownInfo(
+            isRamadanNow = false,
+            currentRamadanDay = 0,
+            daysRemaining = daysDiff,
+            hoursRemaining = hoursLeftToday,
+            minutesRemaining = minsLeftToday,
+            targetHijriYear = targetYear,
+            expectedDateBn = dateBn,
+            expectedDateEn = dateEn
+        )
+    }
 }
