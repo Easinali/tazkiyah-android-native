@@ -72,7 +72,7 @@ fun HadithScreen() {
     }
 
     AnimatedContent(
-        targetState = Triple(viewLevel, selectedBook?.id, selectedChapter?.chapterId),
+        targetState = Triple(viewLevel, selectedBook?.id, selectedChapter?.chapterNo),
         transitionSpec = {
             val forward = targetState.first >= initialState.first
             (fadeIn(tween(220)) + slideInHorizontally(tween(240)) { w ->
