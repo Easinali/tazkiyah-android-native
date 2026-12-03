@@ -88,7 +88,7 @@ fun DuaScreen() {
                 Text(
                     L10n.tr(
                         lang,
-                        "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক $totalStrটি দু'আ ও যিকির",
+                        "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক ${totalStr}টি দু'আ ও যিকির",
                         "$totalStr authentic supplications from Hisnul Muslim, Quran & Sunnah"
                     ),
                     fontSize = 13.sp,
