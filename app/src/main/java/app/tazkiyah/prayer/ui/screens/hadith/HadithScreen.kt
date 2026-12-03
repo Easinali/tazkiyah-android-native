@@ -358,8 +358,8 @@ fun HadithBookScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BookChip(if (lang == Lang.BN) "${book.totalHadithsBn} হাদিস" else "${book.totalHadiths} Hadiths", appColors, font)
-                            BookChip(if (lang == Lang.BN) "${book.totalChaptersBn} অধ্যায়" else "${book.totalChapters} Chapters", appColors, font)
+                            BookChip(if (lang == Lang.BN) "${book.totalHadithsBn} হাদিস" else "${book.totalHadiths} ${L10n.tr(lang, "হাদিস", "Hadiths")}", appColors, font)
+                            BookChip(if (lang == Lang.BN) "${book.totalChaptersBn} অধ্যায়" else "${book.totalChapters} ${L10n.tr(lang, "অধ্যায়", "Chapters")}", appColors, font)
                             BookChip(if (lang == Lang.BN) book.gradeBn else book.gradeEn, appColors, font)
                         }
                     }
@@ -591,7 +591,7 @@ fun ChapterHadithsScreen(
                     color = appColors.text
                 )
                 Text(
-                    if (lang == Lang.BN) "${book.nameBn} • অধ্যায় ${chapter.chapterNo}" else "${book.nameEn} • Chapter ${chapter.chapterNo}",
+                    if (lang == Lang.BN) "${book.nameBn} • অধ্যায় ${chapter.chapterNo}" else "${book.nameEn} • ${L10n.tr(lang, "অধ্যায়", "Chapter")} ${chapter.chapterNo}",
                     fontSize = 11.sp,
                     fontFamily = font,
                     color = appColors.textSecondary

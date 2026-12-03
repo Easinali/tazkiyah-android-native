@@ -102,7 +102,7 @@ fun WaqtCard(
             val startStr = if (lang == Lang.BN) prayer.startBn else prayer.startEn
             val endStr = if (lang == Lang.BN) prayer.endBn else prayer.endEn
             Text(
-                text = L10n.tr(lang, "শুরু: $startStr • শেষ: $endStr", "Start: $startStr • End: $endStr"),
+                text = "${L10n.tr(lang, "শুরু:", "Start:")} $startStr • ${L10n.tr(lang, "শেষ:", "End:")} $endStr",
                 color = colors.textSecondary,
                 fontFamily = font,
                 fontSize = 12.sp

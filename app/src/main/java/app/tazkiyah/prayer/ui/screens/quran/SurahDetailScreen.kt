@@ -118,17 +118,24 @@ fun SurahDetailScreen(
             var notice: String? = null
 
             if (lang != Lang.BN) {
-                if (surah.number == 1) {
+                val transList = loadOrFetchTranslatedSurah(context, surah.number, lang)
+                if (transList != null && transList.size == bundled.size) {
+                    finalVerses = bundled.mapIndexed { idx, v -> v.copy(en = transList[idx]) }
+                } else if (lang == Lang.EN && surah.number == 1) {
                     finalVerses = bundled.mapIndexed { idx, v ->
                         v.copy(en = FATIHA_EN.getOrElse(idx) { v.bn })
                     }
                 } else {
-                    val enList = loadOrFetchEnglishSurah(context, surah.number)
-                    if (enList != null && enList.size == bundled.size) {
-                        finalVerses = bundled.mapIndexed { idx, v -> v.copy(en = enList[idx]) }
+                    val enFallback = if (lang != Lang.EN) loadOrFetchTranslatedSurah(context, surah.number, Lang.EN) else null
+                    if (enFallback != null && enFallback.size == bundled.size) {
+                        finalVerses = bundled.mapIndexed { idx, v -> v.copy(en = enFallback[idx]) }
                     } else {
                         finalVerses = bundled
-                        notice = "Offline mode: Sahih International English translation loads when online; showing Arabic & offline Bengali."
+                        notice = L10n.tr(
+                            lang,
+                            "অফলাইন মোড: অনুবাদ লোড করতে ইন্টারনেট প্রয়োজন; আরবি ও অফলাইন বাংলা দেখানো হচ্ছে।",
+                            "Offline mode: translation loads when online; showing Arabic & offline Bengali."
+                        )
                     }
                 }
             } else {
@@ -172,7 +179,7 @@ fun SurahDetailScreen(
                 val typeLabel = if (lang == Lang.BN) {
                     surah.type
                 } else {
-                    if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
+                    if (surah.type.contains("মাক্কী")) L10n.tr(lang, "মাক্কী", "Makki") else L10n.tr(lang, "মাদানী", "Madani")
                 }
 
                 Column {
@@ -187,7 +194,7 @@ fun SurahDetailScreen(
                         text = if (lang == Lang.BN) {
                             "${surah.nameEn} • $typeLabel • ${surah.totalAyahBn} আয়াত"
                         } else {
-                            "${surah.nameBn} • $typeLabel • ${surah.totalAyah} Ayahs"
+                            "${surah.nameAr} • $typeLabel • ${surah.totalAyah} ${L10n.tr(lang, "আয়াত", "Ayahs")}"
                         },
                         color = colors.textSecondary,
                         fontFamily = font,
@@ -564,9 +571,17 @@ fun VerseCard(
     }
 }
 
-private fun loadOrFetchEnglishSurah(context: Context, surahNumber: Int): List<String>? {
+private fun loadOrFetchTranslatedSurah(context: Context, surahNumber: Int, lang: Lang): List<String>? {
+    val edition = when (lang) {
+        Lang.EN -> "en.sahih"
+        Lang.HI -> "hi.hindi"
+        Lang.UR -> "ur.jalandhry"
+        Lang.FA -> "fa.makarem"
+        Lang.BN -> return null
+    }
     val prefs = context.getSharedPreferences("quran_en_cache", Context.MODE_PRIVATE)
-    val cached = prefs.getString("surah_$surahNumber", null)
+    val cacheKey = if (lang == Lang.EN) "surah_$surahNumber" else "surah_${lang.code}_$surahNumber"
+    val cached = prefs.getString(cacheKey, null)
     if (cached != null) {
         return try {
             val arr = JSONArray(cached)
@@ -578,17 +593,17 @@ private fun loadOrFetchEnglishSurah(context: Context, surahNumber: Int): List<St
 
     var conn: HttpURLConnection? = null
     return try {
-        val url = URL("https://api.alquran.cloud/v1/surah/$surahNumber/en.sahih")
+        val url = URL("https://api.alquran.cloud/v1/surah/$surahNumber/$edition")
         conn = url.openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
         if (conn.responseCode in 200..299) {
-            val body = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+            val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
             val ayahs = JSONObject(body).getJSONObject("data").getJSONArray("ayahs")
             val list = List(ayahs.length()) { idx -> ayahs.getJSONObject(idx).getString("text") }
             val cacheArr = JSONArray(list)
-            prefs.edit().putString("surah_$surahNumber", cacheArr.toString()).apply()
+            prefs.edit().putString(cacheKey, cacheArr.toString()).apply()
             list
         } else null
     } catch (_: Exception) {

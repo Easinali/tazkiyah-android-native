@@ -148,10 +148,18 @@ object HadithRepository {
 
         try {
             val targetSection = chapter.sectionNo
-            val useEnglish = lang != Lang.BN && book.engEdition.isNotBlank()
-            val edition = if (useEnglish) book.engEdition else book.apiEdition
+            val edition = when {
+                lang == Lang.BN -> book.apiEdition
+                lang == Lang.UR -> "urd-${book.id}"
+                book.engEdition.isNotBlank() -> book.engEdition
+                else -> book.apiEdition
+            }
             val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/sections/$targetSection.min.json"
-            val primaryJson = httpGet(primaryUrl) ?: throw Exception("Failed to download Hadiths")
+            var primaryJson = httpGet(primaryUrl)
+            if (primaryJson == null && lang == Lang.UR && book.engEdition.isNotBlank()) {
+                primaryJson = httpGet("https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.engEdition}/sections/$targetSection.min.json")
+            }
+            if (primaryJson == null) throw Exception("Failed to download Hadiths")
             val primaryRoot = JSONObject(primaryJson)
             val hadithsArray = primaryRoot.optJSONArray("hadiths") ?: JSONArray()
 
@@ -177,7 +185,7 @@ object HadithRepository {
             fun getEnFallback(): Map<Int, String> {
                 enFallbackMap?.let { return it }
                 val map = mutableMapOf<Int, String>()
-                if (!useEnglish && book.engEdition.isNotBlank()) {
+                if (lang == Lang.BN && book.engEdition.isNotBlank()) {
                     try {
                         val enUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.engEdition}/sections/$targetSection.min.json"
                         val enJson = httpGet(enUrl)
@@ -343,7 +351,7 @@ object HadithRepository {
             connection.readTimeout = 8000
             connection.setRequestProperty("User-Agent", "Tazkiyah-Android")
             if (connection.responseCode in 200..299) {
-                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val reader = BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8))
                 val sb = java.lang.StringBuilder()
                 var line: String?
                 while (reader.readLine().also { line = it } != null) {

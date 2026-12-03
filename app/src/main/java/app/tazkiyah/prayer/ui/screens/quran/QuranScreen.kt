@@ -201,7 +201,7 @@ fun SurahListItem(
     val typeText = if (lang == Lang.BN) {
         surah.type
     } else {
-        if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
+        if (surah.type.contains("মাক্কী")) L10n.tr(lang, "মাক্কী", "Makki") else L10n.tr(lang, "মাদানী", "Madani")
     }
 
     Row(
@@ -260,7 +260,7 @@ fun SurahListItem(
                     text = if (lang == Lang.BN) {
                         "${surah.meaning} • ${surah.totalAyahBn} আয়াত"
                     } else {
-                        "${surah.nameBn} • ${surah.totalAyah} Ayahs"
+                        "${surah.nameAr} • ${surah.totalAyah} ${L10n.tr(lang, "আয়াত", "Ayahs")}"
                     },
                     color = colors.textSecondary,
                     fontFamily = font,

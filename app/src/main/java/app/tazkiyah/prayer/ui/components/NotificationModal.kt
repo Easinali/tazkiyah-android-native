@@ -278,7 +278,7 @@ fun NotificationModal(
                                 val sub = if (nextPrayer != null) {
                                     val pName = app.tazkiyah.prayer.data.local.AppStrings.prayerName(nextPrayer.id, lang, nextPrayer.nameBn, nextPrayer.nameEn)
                                     val pTime = if (lang == Lang.BN) nextPrayer.time12Bn else nextPrayer.time12En
-                                    L10n.tr(lang, "পরবর্তী ওয়াক্ত: $pName ($pTime)", "Next Waqt: $pName ($pTime)")
+                                    "${L10n.tr(lang, "পরবর্তী ওয়াক্ত:", "Next Waqt:")} $pName ($pTime)"
                                 } else {
                                     L10n.tr(lang, "প্রতি ওয়াক্তে স্বয়ংক্রিয় বিজ্ঞপ্তি", "Automatic waqt alerts")
                                 }

@@ -281,7 +281,22 @@ object AppStrings {
         "Rate on Play Store" to Multi("Play Store पर रेट करें", "پلے اسٹور پر ریٹ کریں", "امتیاز در پلی‌استور"),
         "Send Feedback" to Multi("फ़ीडबैक भेजें", "رائے بھیجیں", "ارسال بازخورد"),
         "Contact" to Multi("संपर्क", "رابطہ", "تماس"),
-        "Source Code Repository" to Multi("सोर्स कोड रिपॉजिटरी", "سورس کوڈ ریپوزٹری", "مخزن کد منبع")
+        "Source Code Repository" to Multi("सोर्स कोड रिपॉजिटरी", "سورس کوڈ ریپوزٹری", "مخزن کد منبع"),
+        "Makki" to Multi("मक्की", "مکی", "مکی"),
+        "Madani" to Multi("मदनी", "مدنی", "مدنی"),
+        "Ayahs" to Multi("आयतें", "آیات", "آیات"),
+        "Hadiths" to Multi("हदीसें", "احادیث", "احادیث"),
+        "Chapters" to Multi("अध्याय", "ابواب", "ابواب"),
+        "Chapter" to Multi("अध्याय", "باب", "باب"),
+        "Duas" to Multi("दुआएं", "دعائیں", "دعاها"),
+        "Start:" to Multi("शुरू:", "شروع:", "شروع:"),
+        "End:" to Multi("समाप्त:", "اختتام:", "پایان:"),
+        "Today's Suhoor Ends:" to Multi("आज सहरी समाप्त:", "آج سحری کا اختتام:", "پایان سحر امروز:"),
+        "Iftar:" to Multi("इफ़्तार:", "افطار:", "افطار:"),
+        "Jummah:" to Multi("जुमा:", "جمعہ:", "جمعه:"),
+        "Dhuhr:" to Multi("ज़ुहर:", "ظہر:", "ظهر:"),
+        "Next Waqt:" to Multi("अगला वक़्त:", "اگلا وقت:", "وقت بعدی:"),
+        "Offline mode: translation loads when online; showing Arabic & offline Bengali." to Multi("ऑफ़लाइन मोड: अनुवाद ऑनलाइन होने पर लोड होगा; अरबी और ऑफ़लाइन बंगाली दिखाई जा रही है।", "آف لائن موڈ: ترجمہ آن لائن ہونے پر لوڈ ہوگا؛ عربی اور آف لائن بنگالی دکھائی جا رہی ہے۔", "حالت آفلاین: ترجمه با اینترنت بارگذاری می‌شود؛ عربی و بنگالی آفلاین نمایش داده می‌شود.")
     )
 
     fun forEn(enKey: String, lang: Lang): String? {

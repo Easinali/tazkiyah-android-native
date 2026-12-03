@@ -853,7 +853,7 @@ fun MosqueCard(
                     )
                 }
                 Text(
-                    L10n.tr(lang, "জুমা'আ: $jummah | যোহর: $dhuhr", "Jummah: $jummah | Dhuhr: $dhuhr"),
+                    "${L10n.tr(lang, "জুমা'আ:", "Jummah:")} $jummah | ${L10n.tr(lang, "যোহর:", "Dhuhr:")} $dhuhr",
                     fontSize = 11.sp,
                     fontFamily = font,
                     color = appColors.primary,

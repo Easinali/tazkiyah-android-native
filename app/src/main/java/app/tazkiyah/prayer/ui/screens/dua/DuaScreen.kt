@@ -156,7 +156,7 @@ fun DuaCategoryCard(
     val font = uiFont(lang)
 
     val numStr = if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(number) else "$number"
-    val countStr = if (lang == Lang.BN) "${SolarCalculationEngine.toBnNumber(duaCount)}টি দু'আ" else "$duaCount Duas"
+    val countStr = if (lang == Lang.BN) "${SolarCalculationEngine.toBnNumber(duaCount)}টি দু'আ" else "$duaCount ${L10n.tr(lang, "টি দু'আ", "Duas")}"
     val title = if (lang == Lang.BN) category.nameBn else category.nameEn
     val desc = if (lang == Lang.BN) category.descBn else category.descEn
 

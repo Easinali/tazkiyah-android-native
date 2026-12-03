@@ -142,11 +142,7 @@ fun RamadanCountdownCard(
         val sahri = if (lang == Lang.BN) schedule.sahri.time12Bn else schedule.sahri.time12En
         val iftar = if (lang == Lang.BN) schedule.sunset.time12Bn else schedule.sunset.time12En
         Text(
-            text = L10n.tr(
-                lang,
-                "আজকের সাহরি শেষ: $sahri • ইফতার: $iftar",
-                "Today's Suhoor Ends: $sahri • Iftar: $iftar"
-            ),
+            text = "${L10n.tr(lang, "আজকের সাহরি শেষ:", "Today's Suhoor Ends:")} $sahri • ${L10n.tr(lang, "ইফতার:", "Iftar:")} $iftar",
             color = Color.White.copy(alpha = 0.9f),
             fontFamily = font,
             fontSize = 11.sp,
