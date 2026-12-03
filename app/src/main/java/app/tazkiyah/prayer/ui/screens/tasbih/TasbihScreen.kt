@@ -116,7 +116,7 @@ fun TasbihScreen(onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 dhikrOptions.forEach { option ->
-                    val optionLabel = if (lang == Lang.EN) option.en else option.bn
+                    val optionLabel = if (lang == Lang.BN) option.bn else option.en
                     FilterChip(
                         selected = selectedDhikr.id == option.id,
                         onClick = { selectedDhikr = option; count = 0 },
@@ -157,7 +157,7 @@ fun TasbihScreen(onBack: () -> Unit) {
                         lineHeight = 50.sp
                     )
                     Text(
-                        if (lang == Lang.EN) selectedDhikr.en else selectedDhikr.bn,
+                        if (lang == Lang.BN) selectedDhikr.bn else selectedDhikr.en,
                         fontSize = 18.sp,
                         fontFamily = font,
                         fontWeight = FontWeight.SemiBold,

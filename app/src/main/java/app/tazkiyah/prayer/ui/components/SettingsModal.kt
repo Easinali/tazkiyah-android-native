@@ -139,23 +139,16 @@ fun SettingsModal(
                         Text(L10n.tr(currentLanguage, "অ্যাপ ভাষা", "App Language"), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
                     }
 
-                    ThemeOptionRow(
-                        title = "বাংলা (Bengali)",
-                        isSelected = currentLanguage == Lang.BN,
-                        icon = Icons.AutoMirrored.Filled.MenuBook,
-                        onClick = { onLanguageChange(Lang.BN) },
-                        appColors = appColors,
-                        font = font
-                    )
-
-                    ThemeOptionRow(
-                        title = "English",
-                        isSelected = currentLanguage == Lang.EN,
-                        icon = Icons.Filled.Language,
-                        onClick = { onLanguageChange(Lang.EN) },
-                        appColors = appColors,
-                        font = font
-                    )
+                    Lang.entries.forEach { langOption ->
+                        ThemeOptionRow(
+                            title = langOption.nativeName,
+                            isSelected = currentLanguage == langOption,
+                            icon = if (langOption == Lang.BN) Icons.AutoMirrored.Filled.MenuBook else Icons.Filled.Language,
+                            onClick = { onLanguageChange(langOption) },
+                            appColors = appColors,
+                            font = font
+                        )
+                    }
                 }
             }
 

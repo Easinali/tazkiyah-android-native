@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.AppStrings
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.NextPrayerInfo
@@ -30,15 +31,16 @@ fun CircularCountdownDial(
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
     val progress = nextPrayerInfo?.progressFraction ?: 0.5f
-    val waqtName = if (lang == Lang.EN) {
-        nextPrayerInfo?.nextPrayer?.nameEn ?: "Asr"
-    } else {
-        nextPrayerInfo?.nextPrayer?.nameBn ?: "আসর"
-    }
-    val countdown = if (lang == Lang.EN) {
-        nextPrayerInfo?.countdownStrEn ?: "00 : 00 : 00"
-    } else {
+    val waqtName = AppStrings.prayerName(
+        id = nextPrayerInfo?.nextPrayer?.id ?: "asr",
+        lang = lang,
+        defaultBn = nextPrayerInfo?.nextPrayer?.nameBn ?: "আসর",
+        defaultEn = nextPrayerInfo?.nextPrayer?.nameEn ?: "Asr"
+    )
+    val countdown = if (lang == Lang.BN) {
         nextPrayerInfo?.countdownStrBn ?: "০০ : ০০ : ০০"
+    } else {
+        nextPrayerInfo?.countdownStrEn ?: "00 : 00 : 00"
     }
 
     Box(

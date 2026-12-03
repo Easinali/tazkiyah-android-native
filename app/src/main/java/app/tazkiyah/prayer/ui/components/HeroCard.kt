@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.AppStrings
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.NextPrayerInfo
@@ -99,8 +100,13 @@ fun HeroCard(
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
-                    val curName = if (lang == Lang.EN) current?.nameEn ?: "Dhuhr" else current?.nameBn ?: "যোহর"
-                    val curTime = if (lang == Lang.EN) current?.time12En ?: "" else current?.time12Bn ?: ""
+                    val curName = AppStrings.prayerName(
+                        id = current?.id ?: "dhuhr",
+                        lang = lang,
+                        defaultBn = current?.nameBn ?: "যোহর",
+                        defaultEn = current?.nameEn ?: "Dhuhr"
+                    )
+                    val curTime = if (lang == Lang.BN) current?.time12Bn ?: "" else current?.time12En ?: ""
                     Text(
                         text = "$curName $curTime",
                         color = Color.White,
@@ -138,8 +144,13 @@ fun HeroCard(
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
-                    val nxtName = if (lang == Lang.EN) next?.nameEn ?: "Asr" else next?.nameBn ?: "আসর"
-                    val nxtTime = if (lang == Lang.EN) next?.startEn ?: "" else next?.startBn ?: ""
+                    val nxtName = AppStrings.prayerName(
+                        id = next?.id ?: "asr",
+                        lang = lang,
+                        defaultBn = next?.nameBn ?: "আসর",
+                        defaultEn = next?.nameEn ?: "Asr"
+                    )
+                    val nxtTime = if (lang == Lang.BN) next?.startBn ?: "" else next?.startEn ?: ""
                     Text(
                         text = "$nxtName $nxtTime",
                         color = Color.White,

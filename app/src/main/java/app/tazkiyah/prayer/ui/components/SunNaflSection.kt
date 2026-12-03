@@ -59,7 +59,7 @@ fun SunNaflSection(
             ) {
                 SunItem(
                     label = L10n.tr(lang, "সাহরির শেষ", "Suhoor Ends"),
-                    time = if (lang == Lang.EN) schedule.sahri.time12En else schedule.sahri.time12Bn,
+                    time = if (lang == Lang.BN) schedule.sahri.time12Bn else schedule.sahri.time12En,
                     icon = Icons.Filled.NightsStay,
                     iconColor = colors.primary
                 )
@@ -71,7 +71,7 @@ fun SunNaflSection(
                 )
                 SunItem(
                     label = L10n.tr(lang, "সূর্যোদয়", "Sunrise"),
-                    time = if (lang == Lang.EN) schedule.sunrise.time12En else schedule.sunrise.time12Bn,
+                    time = if (lang == Lang.BN) schedule.sunrise.time12Bn else schedule.sunrise.time12En,
                     icon = Icons.Filled.Brightness5,
                     iconColor = Color(0xFFD97706)
                 )
@@ -83,7 +83,7 @@ fun SunNaflSection(
                 )
                 SunItem(
                     label = L10n.tr(lang, "সূর্যাস্ত / ইফতার", "Sunset / Iftar"),
-                    time = if (lang == Lang.EN) schedule.sunset.time12En else schedule.sunset.time12Bn,
+                    time = if (lang == Lang.BN) schedule.sunset.time12Bn else schedule.sunset.time12En,
                     icon = Icons.Filled.Brightness6,
                     iconColor = Color(0xFFE11D48)
                 )
@@ -119,14 +119,14 @@ fun SunNaflSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (lang == Lang.EN) nafl.nameEn else nafl.nameBn,
+                            text = if (lang == Lang.BN) nafl.nameBn else nafl.nameEn,
                             color = colors.text,
                             fontFamily = font,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
-                        val startStr = if (lang == Lang.EN) nafl.startEn else nafl.startBn
-                        val endStr = if (lang == Lang.EN) nafl.endEn else nafl.endBn
+                        val startStr = if (lang == Lang.BN) nafl.startBn else nafl.startEn
+                        val endStr = if (lang == Lang.BN) nafl.endBn else nafl.endEn
                         Text(
                             text = "$startStr - $endStr",
                             color = colors.primary,
@@ -137,7 +137,7 @@ fun SunNaflSection(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = if (lang == Lang.EN) nafl.benefitEn else nafl.benefitBn,
+                        text = if (lang == Lang.BN) nafl.benefitBn else nafl.benefitEn,
                         color = colors.textSecondary,
                         fontFamily = font,
                         fontSize = 11.sp

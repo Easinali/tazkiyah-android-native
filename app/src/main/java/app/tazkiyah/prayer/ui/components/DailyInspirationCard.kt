@@ -42,10 +42,10 @@ fun DailyInspirationCard(
     val font = uiFont(lang)
     val context = LocalContext.current
 
-    val ayahTrans = if (lang == Lang.EN) inspiration.ayah.en else inspiration.ayah.bn
-    val ayahSurah = if (lang == Lang.EN) inspiration.ayah.surahEn else inspiration.ayah.surah
-    val hadithTrans = if (lang == Lang.EN) inspiration.hadith.en else inspiration.hadith.bn
-    val hadithRef = if (lang == Lang.EN) inspiration.hadith.refEn else inspiration.hadith.ref
+    val ayahTrans = if (lang == Lang.BN) inspiration.ayah.bn else inspiration.ayah.en
+    val ayahSurah = if (lang == Lang.BN) inspiration.ayah.surah else inspiration.ayah.surahEn
+    val hadithTrans = if (lang == Lang.BN) inspiration.hadith.bn else inspiration.hadith.en
+    val hadithRef = if (lang == Lang.BN) inspiration.hadith.ref else inspiration.hadith.refEn
 
     Column(
         modifier = modifier.fillMaxWidth(),

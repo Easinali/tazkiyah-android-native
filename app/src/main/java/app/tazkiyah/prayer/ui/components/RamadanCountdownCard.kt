@@ -37,13 +37,13 @@ fun RamadanCountdownCard(
 
     val fmtNum = { n: Int ->
         val padded = if (n < 10) "0$n" else "$n"
-        if (lang == Lang.EN) padded else SolarCalculationEngine.toBnNumber(padded)
+        if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(padded) else padded
     }
 
-    val hijriYearStr = if (lang == Lang.EN) {
-        "${ramadanInfo.targetHijriYear} AH"
-    } else {
+    val hijriYearStr = if (lang == Lang.BN) {
         "${SolarCalculationEngine.toBnNumber(ramadanInfo.targetHijriYear)} হিজরি"
+    } else {
+        "${ramadanInfo.targetHijriYear} AH"
     }
 
     Column(
@@ -139,8 +139,8 @@ fun RamadanCountdownCard(
             )
         }
 
-        val sahri = if (lang == Lang.EN) schedule.sahri.time12En else schedule.sahri.time12Bn
-        val iftar = if (lang == Lang.EN) schedule.sunset.time12En else schedule.sunset.time12Bn
+        val sahri = if (lang == Lang.BN) schedule.sahri.time12Bn else schedule.sahri.time12En
+        val iftar = if (lang == Lang.BN) schedule.sunset.time12Bn else schedule.sunset.time12En
         Text(
             text = L10n.tr(
                 lang,

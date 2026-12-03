@@ -90,10 +90,10 @@ fun NotificationModal(
         onDispose { AdhanPlayer.stop() }
     }
 
-    val ayahText = if (lang == Lang.EN) inspiration.ayah.en else inspiration.ayah.bn
-    val ayahSurah = if (lang == Lang.EN) inspiration.ayah.surahEn else inspiration.ayah.surah
-    val hadithText = if (lang == Lang.EN) inspiration.hadith.en else inspiration.hadith.bn
-    val hadithRef = if (lang == Lang.EN) inspiration.hadith.refEn else inspiration.hadith.ref
+    val ayahText = if (lang == Lang.BN) inspiration.ayah.bn else inspiration.ayah.en
+    val ayahSurah = if (lang == Lang.BN) inspiration.ayah.surah else inspiration.ayah.surahEn
+    val hadithText = if (lang == Lang.BN) inspiration.hadith.bn else inspiration.hadith.en
+    val hadithRef = if (lang == Lang.BN) inspiration.hadith.ref else inspiration.hadith.refEn
 
     Column(
         modifier = Modifier
@@ -276,8 +276,8 @@ fun NotificationModal(
                                 )
                                 val nextPrayer = nextPrayerInfo?.nextPrayer
                                 val sub = if (nextPrayer != null) {
-                                    val pName = if (lang == Lang.EN) nextPrayer.nameEn else nextPrayer.nameBn
-                                    val pTime = if (lang == Lang.EN) nextPrayer.time12En else nextPrayer.time12Bn
+                                    val pName = app.tazkiyah.prayer.data.local.AppStrings.prayerName(nextPrayer.id, lang, nextPrayer.nameBn, nextPrayer.nameEn)
+                                    val pTime = if (lang == Lang.BN) nextPrayer.time12Bn else nextPrayer.time12En
                                     L10n.tr(lang, "পরবর্তী ওয়াক্ত: $pName ($pTime)", "Next Waqt: $pName ($pTime)")
                                 } else {
                                     L10n.tr(lang, "প্রতি ওয়াক্তে স্বয়ংক্রিয় বিজ্ঞপ্তি", "Automatic waqt alerts")
@@ -370,9 +370,9 @@ fun NotificationModal(
                                 AdhanPlayer.playAdhanChime()
                                 val p = nextPrayerInfo?.nextPrayer
                                 if (p != null && hasPermission) {
-                                    val pName = if (lang == Lang.EN) p.nameEn else p.nameBn
-                                    val pTime = if (lang == Lang.EN) p.time12En else p.time12Bn
-                                    val dName = if (lang == Lang.EN) district.nameEn else district.nameBn
+                                    val pName = app.tazkiyah.prayer.data.local.AppStrings.prayerName(p.id, lang, p.nameBn, p.nameEn)
+                                    val pTime = if (lang == Lang.BN) p.time12Bn else p.time12En
+                                    val dName = if (lang == Lang.BN) district.nameBn else district.nameEn
                                     NotificationHelper.showPrayerWaqtNotification(context, pName, pTime, dName, lang)
                                 }
                                 Toast.makeText(

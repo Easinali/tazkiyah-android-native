@@ -444,7 +444,7 @@ fun MosqueScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFFA7F3D0), modifier = Modifier.size(12.dp))
-                                    val locLabel = if (lang == Lang.EN) district.nameEn else district.nameBn
+                                    val locLabel = if (lang == Lang.BN) district.nameBn else district.nameEn
                                     Text(
                                         if (userCoords != null) "$locLabel (${L10n.tr(lang, "জিপিএস", "GPS")})" else locLabel,
                                         fontSize = 11.sp,
@@ -545,7 +545,7 @@ fun MosqueScreen(
                                         return@Button
                                     }
                                     val trimmed = searchQuery.trim()
-                                    val mapsQuery = if (trimmed.isBlank()) "mosque near me" else "$trimmed mosque near me"
+                                    val mapsQuery = if (trimmed.isBlank()) "mosque near me" else trimmed
                                     val mapsUrl = "https://www.google.com/maps/search/?api=1&query=${Uri.encode(mapsQuery)}"
                                     try {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mapsUrl)))
@@ -584,7 +584,7 @@ fun MosqueScreen(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                     ) {
                         item {
-                            val totalLabel = if (lang == Lang.EN) "${mosquesList.size}" else SolarCalculationEngine.toBnNumber(mosquesList.size)
+                            val totalLabel = if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(mosquesList.size) else "${mosquesList.size}"
                             FilterChip(
                                 selected = activeFilter == MosqueFilter.ALL,
                                 onClick = { activeFilter = MosqueFilter.ALL },
@@ -753,10 +753,10 @@ fun MosqueCard(
     val appColors = LocalAppColors.current
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
-    val name = if (lang == Lang.EN && mosque.nameEn.isNotBlank()) mosque.nameEn else mosque.nameBn
-    val area = if (lang == Lang.EN && mosque.areaEn.isNotBlank()) mosque.areaEn else mosque.areaBn
-    val jummah = if (lang == Lang.EN) SolarCalculationEngine.toEnDigits(mosque.jamaatTimes.jummah) else mosque.jamaatTimes.jummah
-    val dhuhr = if (lang == Lang.EN) SolarCalculationEngine.toEnDigits(mosque.jamaatTimes.dhuhr) else mosque.jamaatTimes.dhuhr
+    val name = if (lang != Lang.BN && mosque.nameEn.isNotBlank()) mosque.nameEn else mosque.nameBn
+    val area = if (lang != Lang.BN && mosque.areaEn.isNotBlank()) mosque.areaEn else mosque.areaBn
+    val jummah = if (lang == Lang.BN) mosque.jamaatTimes.jummah else SolarCalculationEngine.toEnDigits(mosque.jamaatTimes.jummah)
+    val dhuhr = if (lang == Lang.BN) mosque.jamaatTimes.dhuhr else SolarCalculationEngine.toEnDigits(mosque.jamaatTimes.dhuhr)
 
     Card(
         modifier = Modifier
@@ -842,9 +842,9 @@ fun MosqueDetailScreen(
     val context = LocalContext.current
     BackHandler { onBack() }
 
-    val name = if (lang == Lang.EN && mosque.nameEn.isNotBlank()) mosque.nameEn else mosque.nameBn
-    val area = if (lang == Lang.EN && mosque.areaEn.isNotBlank()) mosque.areaEn else mosque.areaBn
-    val formatTime = { t: String -> if (lang == Lang.EN) SolarCalculationEngine.toEnDigits(t) else t }
+    val name = if (lang != Lang.BN && mosque.nameEn.isNotBlank()) mosque.nameEn else mosque.nameBn
+    val area = if (lang != Lang.BN && mosque.areaEn.isNotBlank()) mosque.areaEn else mosque.areaBn
+    val formatTime = { t: String -> if (lang == Lang.BN) t else SolarCalculationEngine.toEnDigits(t) }
 
     Column(
         modifier = Modifier

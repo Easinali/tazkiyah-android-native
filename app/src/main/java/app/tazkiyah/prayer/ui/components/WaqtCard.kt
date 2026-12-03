@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.local.AppStrings
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.Prayer
@@ -72,7 +73,7 @@ fun WaqtCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = if (lang == Lang.EN) prayer.nameEn else prayer.nameBn,
+                    text = AppStrings.prayerName(prayer.id, lang, prayer.nameBn, prayer.nameEn),
                     color = colors.text,
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
@@ -98,8 +99,8 @@ fun WaqtCard(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            val startStr = if (lang == Lang.EN) prayer.startEn else prayer.startBn
-            val endStr = if (lang == Lang.EN) prayer.endEn else prayer.endBn
+            val startStr = if (lang == Lang.BN) prayer.startBn else prayer.startEn
+            val endStr = if (lang == Lang.BN) prayer.endBn else prayer.endEn
             Text(
                 text = L10n.tr(lang, "শুরু: $startStr • শেষ: $endStr", "Start: $startStr • End: $endStr"),
                 color = colors.textSecondary,
@@ -110,14 +111,14 @@ fun WaqtCard(
 
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = if (lang == Lang.EN) prayer.time12En else prayer.time12Bn,
+                text = if (lang == Lang.BN) prayer.time12Bn else prayer.time12En,
                 color = if (isActive) colors.primary else colors.text,
                 fontFamily = font,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
             Text(
-                text = if (lang == Lang.EN) prayer.meaningEn else prayer.meaning,
+                text = L10n.tr(lang, prayer.meaning, prayer.meaningEn),
                 color = colors.textSecondary,
                 fontFamily = font,
                 fontSize = 11.sp

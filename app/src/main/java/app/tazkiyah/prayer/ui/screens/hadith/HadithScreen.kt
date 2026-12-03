@@ -6,6 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -58,144 +65,163 @@ fun HadithScreen() {
     val books = remember { HadithRepository.getBooks(context) }
     val featured = remember { HadithRepository.getVerifiedHadiths(context, "bukhari").take(1) }
 
-    if (selectedChapter != null && selectedBook != null) {
-        ChapterHadithsScreen(
-            book = selectedBook!!,
-            chapter = selectedChapter!!,
-            onBack = { selectedChapter = null }
-        )
-    } else if (selectedBook != null) {
-        HadithBookScreen(
-            book = selectedBook!!,
-            onBack = { selectedBook = null },
-            onSelectChapter = { chapter -> selectedChapter = chapter }
-        )
-    } else {
-        val filteredBooks = remember(searchQuery) {
-            if (searchQuery.isBlank()) books
-            else books.filter {
-                it.nameBn.contains(searchQuery) ||
-                    it.nameEn.contains(searchQuery, ignoreCase = true) ||
-                    it.authorBn.contains(searchQuery)
-            }
-        }
+    val viewLevel = when {
+        selectedChapter != null && selectedBook != null -> 2
+        selectedBook != null -> 1
+        else -> 0
+    }
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(appColors.bg),
-            contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item {
-                Text(
-                    L10n.tr(lang, "হাদিস গ্রন্থ", "Hadith Collections"),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = font,
-                    color = appColors.text,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
-                )
-                Text(
-                    L10n.tr(lang, "কুতুবুস সিত্তাহ — ছয়টি বিশুদ্ধ হাদিস গ্রন্থ", "Kutub al-Sittah — The Six Canonical Hadith Books"),
-                    fontSize = 13.sp,
-                    fontFamily = font,
-                    color = appColors.textSecondary,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
-                )
-
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 6.dp),
-                    placeholder = {
-                        Text(
-                            L10n.tr(lang, "গ্রন্থ বা লেখকের নাম খুঁজুন...", "Search book or author..."),
-                            fontSize = 13.sp,
-                            fontFamily = font
-                        )
-                    },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = appColors.textSecondary) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Filled.Close, contentDescription = L10n.tr(lang, "মুছুন", "Clear"), tint = appColors.textSecondary)
-                            }
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = appColors.primary,
-                        unfocusedBorderColor = appColors.border,
-                        focusedContainerColor = appColors.surface,
-                        unfocusedContainerColor = appColors.surface
-                    ),
-                    singleLine = true
-                )
-            }
-
-            if (featured.isNotEmpty() && searchQuery.isBlank()) {
-                item {
-                    val h = featured.first()
-                    val featuredNarrator = if (lang == Lang.EN && h.narratorEn.isNotBlank()) h.narratorEn else h.narratorBn
-                    val featuredText = if (lang == Lang.EN && h.en.isNotBlank()) h.en else h.bn
-                    val featuredRef = if (lang == Lang.EN && h.referenceEn.isNotBlank()) h.referenceEn else h.referenceBn
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = appColors.primary.copy(alpha = 0.08f))
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .background(appColors.primary.copy(0.15f), RoundedCornerShape(6.dp))
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        L10n.tr(lang, "আজকের হাদিস", "Hadith of the Day"),
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = font,
-                                        color = appColors.primary
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            if (h.ar.isNotBlank()) {
-                                Text(
-                                    h.ar,
-                                    fontSize = 19.sp,
-                                    fontFamily = Amiri,
-                                    color = appColors.primary,
-                                    textAlign = TextAlign.Right,
-                                    style = TextStyle(textDirection = TextDirection.Rtl),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    lineHeight = 32.sp
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                            }
-                            if (featuredNarrator.isNotBlank()) {
-                                Text(
-                                    featuredNarrator,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFamily = font,
-                                    color = appColors.textSecondary
-                                )
-                            }
-                            Text(featuredText, fontSize = 13.sp, fontFamily = font, color = appColors.text, lineHeight = 20.sp)
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(featuredRef, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
-                        }
-                    }
+    AnimatedContent(
+        targetState = Triple(viewLevel, selectedBook?.id, selectedChapter?.chapterId),
+        transitionSpec = {
+            val forward = targetState.first >= initialState.first
+            (fadeIn(tween(220)) + slideInHorizontally(tween(240)) { w ->
+                if (forward) w / 10 else -w / 10
+            }) togetherWith (fadeOut(tween(170)) + slideOutHorizontally(tween(200)) { w ->
+                if (forward) -w / 12 else w / 12
+            })
+        },
+        label = "hadith_nav"
+    ) { (level, _, _) ->
+        if (level == 2 && selectedChapter != null && selectedBook != null) {
+            ChapterHadithsScreen(
+                book = selectedBook!!,
+                chapter = selectedChapter!!,
+                onBack = { selectedChapter = null }
+            )
+        } else if (level == 1 && selectedBook != null) {
+            HadithBookScreen(
+                book = selectedBook!!,
+                onBack = { selectedBook = null },
+                onSelectChapter = { chapter -> selectedChapter = chapter }
+            )
+        } else {
+            val filteredBooks = remember(searchQuery) {
+                if (searchQuery.isBlank()) books
+                else books.filter {
+                    it.nameBn.contains(searchQuery) ||
+                        it.nameEn.contains(searchQuery, ignoreCase = true) ||
+                        it.authorBn.contains(searchQuery)
                 }
             }
 
-            items(filteredBooks) { book ->
-                HadithBookCard(book = book, onClick = { selectedBook = book })
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(appColors.bg),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item {
+                    Text(
+                        L10n.tr(lang, "হাদিস গ্রন্থ", "Hadith Collections"),
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = font,
+                        color = appColors.text,
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
+                    )
+                    Text(
+                        L10n.tr(lang, "কুতুবুস সিত্তাহ — ছয়টি বিশুদ্ধ হাদিস গ্রন্থ", "Kutub al-Sittah — The Six Canonical Hadith Books"),
+                        fontSize = 13.sp,
+                        fontFamily = font,
+                        color = appColors.textSecondary,
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
+                    )
+
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp),
+                        placeholder = {
+                            Text(
+                                L10n.tr(lang, "গ্রন্থ বা লেখকের নাম খুঁজুন...", "Search book or author..."),
+                                fontSize = 13.sp,
+                                fontFamily = font
+                            )
+                        },
+                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = appColors.textSecondary) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Filled.Close, contentDescription = L10n.tr(lang, "মুছুন", "Clear"), tint = appColors.textSecondary)
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = appColors.primary,
+                            unfocusedBorderColor = appColors.border,
+                            focusedContainerColor = appColors.surface,
+                            unfocusedContainerColor = appColors.surface
+                        ),
+                        singleLine = true
+                    )
+                }
+
+                if (featured.isNotEmpty() && searchQuery.isBlank()) {
+                    item {
+                        val h = featured.first()
+                        val featuredNarrator = if (lang != Lang.BN && h.narratorEn.isNotBlank()) h.narratorEn else h.narratorBn
+                        val featuredText = if (lang != Lang.BN && h.en.isNotBlank()) h.en else h.bn
+                        val featuredRef = if (lang != Lang.BN && h.referenceEn.isNotBlank()) h.referenceEn else h.referenceBn
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = appColors.primary.copy(alpha = 0.08f))
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .background(appColors.primary.copy(0.15f), RoundedCornerShape(6.dp))
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            L10n.tr(lang, "আজকের হাদিস", "Hadith of the Day"),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFamily = font,
+                                            color = appColors.primary
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                if (h.ar.isNotBlank()) {
+                                    Text(
+                                        h.ar,
+                                        fontSize = 19.sp,
+                                        fontFamily = Amiri,
+                                        color = appColors.primary,
+                                        textAlign = TextAlign.Right,
+                                        style = TextStyle(textDirection = TextDirection.Rtl),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        lineHeight = 32.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                                if (featuredNarrator.isNotBlank()) {
+                                    Text(
+                                        featuredNarrator,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFamily = font,
+                                        color = appColors.textSecondary
+                                    )
+                                }
+                                Text(featuredText, fontSize = 13.sp, fontFamily = font, color = appColors.text, lineHeight = 20.sp)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(featuredRef, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
+                            }
+                        }
+                    }
+                }
+
+                items(filteredBooks) { book ->
+                    HadithBookCard(book = book, onClick = { selectedBook = book })
+                }
             }
         }
     }
@@ -307,7 +333,7 @@ fun HadithBookScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (lang == Lang.EN) book.nameEn else book.nameBn, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
+                Text(if (lang == Lang.BN) book.nameBn else book.nameEn, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
             }
         }
 
@@ -324,7 +350,7 @@ fun HadithBookScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            if (lang == Lang.EN) "${book.nameEn} (${book.gradeEn})" else (book.descriptionBn.ifBlank { book.description }),
+                            if (lang == Lang.BN) (book.descriptionBn.ifBlank { book.description }) else "${book.nameEn} (${book.gradeEn})",
                             fontSize = 13.sp,
                             fontFamily = font,
                             color = appColors.text,
@@ -332,9 +358,9 @@ fun HadithBookScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BookChip(if (lang == Lang.EN) "${book.totalHadiths} Hadiths" else "${book.totalHadithsBn} হাদিস", appColors, font)
-                            BookChip(if (lang == Lang.EN) "${book.totalChapters} Chapters" else "${book.totalChaptersBn} অধ্যায়", appColors, font)
-                            BookChip(if (lang == Lang.EN) book.gradeEn else book.gradeBn, appColors, font)
+                            BookChip(if (lang == Lang.BN) "${book.totalHadithsBn} হাদিস" else "${book.totalHadiths} Hadiths", appColors, font)
+                            BookChip(if (lang == Lang.BN) "${book.totalChaptersBn} অধ্যায়" else "${book.totalChapters} Chapters", appColors, font)
+                            BookChip(if (lang == Lang.BN) book.gradeBn else book.gradeEn, appColors, font)
                         }
                     }
                 }
@@ -472,7 +498,7 @@ fun HadithBookScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                if (lang == Lang.EN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
+                                if (lang != Lang.BN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 fontFamily = font,
@@ -558,14 +584,14 @@ fun ChapterHadithsScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    if (lang == Lang.EN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
+                    if (lang != Lang.BN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = font,
                     color = appColors.text
                 )
                 Text(
-                    if (lang == Lang.EN) "${book.nameEn} • Chapter ${chapter.chapterNo}" else "${book.nameBn} • অধ্যায় ${chapter.chapterNo}",
+                    if (lang == Lang.BN) "${book.nameBn} • অধ্যায় ${chapter.chapterNo}" else "${book.nameEn} • Chapter ${chapter.chapterNo}",
                     fontSize = 11.sp,
                     fontFamily = font,
                     color = appColors.textSecondary
@@ -650,10 +676,10 @@ fun HadithCard(
     val font = uiFont(lang)
     var copied by remember { mutableStateOf(false) }
 
-    val narrator = if (lang == Lang.EN && item.narratorEn.isNotBlank()) item.narratorEn else item.narratorBn
-    val body = if (lang == Lang.EN && item.en.isNotBlank()) item.en else item.bn.ifBlank { item.en }
-    val ref = if (lang == Lang.EN && item.referenceEn.isNotBlank()) item.referenceEn else item.referenceBn
-    val bookName = if (lang == Lang.EN) item.bookNameEn else item.bookNameBn
+    val narrator = if (lang != Lang.BN && item.narratorEn.isNotBlank()) item.narratorEn else item.narratorBn
+    val body = if (lang != Lang.BN && item.en.isNotBlank()) item.en else item.bn.ifBlank { item.en }
+    val ref = if (lang != Lang.BN && item.referenceEn.isNotBlank()) item.referenceEn else item.referenceBn
+    val bookName = if (lang == Lang.BN) item.bookNameBn else item.bookNameEn
 
     Card(
         modifier = Modifier.fillMaxWidth(),

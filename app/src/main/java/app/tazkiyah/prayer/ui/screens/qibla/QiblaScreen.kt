@@ -151,7 +151,7 @@ fun QiblaScreen(district: District?, onBack: () -> Unit) {
                     Column {
                         Text(L10n.tr(lang, "বর্তমান অবস্থান", "Current Location"), fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
                         Text(
-                            if (lang == Lang.EN) (district?.nameEn ?: "Dhaka") else (district?.nameBn ?: "ঢাকা"),
+                            if (lang == Lang.BN) (district?.nameBn ?: "ঢাকা") else (district?.nameEn ?: "Dhaka"),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = font,

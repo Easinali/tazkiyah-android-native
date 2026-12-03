@@ -112,7 +112,7 @@ fun SurahDetailScreen(
             val finalVerses: List<Verse>
             var notice: String? = null
 
-            if (lang == Lang.EN) {
+            if (lang != Lang.BN) {
                 if (surah.number == 1) {
                     finalVerses = bundled.mapIndexed { idx, v ->
                         v.copy(en = FATIHA_EN.getOrElse(idx) { v.bn })
@@ -164,23 +164,25 @@ fun SurahDetailScreen(
                     )
                 }
 
-                val typeLabel = if (lang == Lang.EN) {
+                val typeLabel = if (lang == Lang.BN) {
+                    surah.type
+                } else {
                     if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
-                } else surah.type
+                }
 
                 Column {
                     Text(
-                        text = if (lang == Lang.EN) surah.nameEn else surah.nameBn,
+                        text = if (lang == Lang.BN) surah.nameBn else surah.nameEn,
                         color = colors.text,
                         fontFamily = font,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
                     Text(
-                        text = if (lang == Lang.EN) {
-                            "${surah.nameBn} • $typeLabel • ${surah.totalAyah} Ayahs"
-                        } else {
+                        text = if (lang == Lang.BN) {
                             "${surah.nameEn} • $typeLabel • ${surah.totalAyahBn} আয়াত"
+                        } else {
+                            "${surah.nameBn} • $typeLabel • ${surah.totalAyah} Ayahs"
                         },
                         color = colors.textSecondary,
                         fontFamily = font,
@@ -360,9 +362,11 @@ fun SurahDetailScreen(
 
     if (showInfoDialog) {
         val extra = QuranVerseRepository.extraInfo[surah.number]
-        val typeLabel = if (lang == Lang.EN) {
+        val typeLabel = if (lang == Lang.BN) {
+            surah.type
+        } else {
             if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
-        } else surah.type
+        }
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
             confirmButton = {
@@ -372,7 +376,7 @@ fun SurahDetailScreen(
             },
             title = {
                 Text(
-                    text = if (lang == Lang.EN) "About ${surah.nameEn}" else "${surah.nameBn}-এর পরিচিতি",
+                    text = if (lang == Lang.BN) "${surah.nameBn}-এর পরিচিতি" else "About ${surah.nameEn}",
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     color = colors.text
@@ -421,8 +425,8 @@ fun VerseCard(
     val colors = LocalAppColors.current
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
-    val transText = if (lang == Lang.EN && verse.en.isNotBlank()) verse.en else verse.bn
-    val transFont = if (lang == Lang.EN && verse.en.isNotBlank()) uiFont(Lang.EN) else uiFont(Lang.BN)
+    val transText = if (lang != Lang.BN && verse.en.isNotBlank()) verse.en else verse.bn
+    val transFont = if (lang != Lang.BN && verse.en.isNotBlank()) uiFont(lang) else uiFont(Lang.BN)
 
     Column(
         modifier = modifier
@@ -445,7 +449,7 @@ fun VerseCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (lang == Lang.EN) "${verse.num}" else SolarCalculationEngine.toBnNumber(verse.num),
+                    text = if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(verse.num) else "${verse.num}",
                     color = colors.primary,
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
@@ -456,7 +460,7 @@ fun VerseCard(
             Row {
                 IconButton(
                     onClick = {
-                        val surahRef = if (lang == Lang.EN) "${surah.nameEn}: ${verse.num}" else "সূরা ${surah.nameBn}: ${verse.num}"
+                        val surahRef = if (lang == Lang.BN) "সূরা ${surah.nameBn}: ${verse.num}" else "${surah.nameEn}: ${verse.num}"
                         val text = "${verse.ar}\n\n$transText\n\n[$surahRef]"
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("verse", text))
@@ -469,7 +473,7 @@ fun VerseCard(
 
                 IconButton(
                     onClick = {
-                        val surahRef = if (lang == Lang.EN) "Surah ${surah.nameEn}: Ayah ${verse.num}" else "সূরা ${surah.nameBn} (${surah.nameEn}): আয়াত ${verse.num}"
+                        val surahRef = if (lang == Lang.BN) "সূরা ${surah.nameBn} (${surah.nameEn}): আয়াত ${verse.num}" else "Surah ${surah.nameEn}: Ayah ${verse.num}"
                         val text = "${verse.ar}\n\n$transText\n\n[$surahRef]\n\nTazkiyah App"
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"

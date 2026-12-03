@@ -198,9 +198,11 @@ fun SurahListItem(
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
 
-    val typeText = if (lang == Lang.EN) {
+    val typeText = if (lang == Lang.BN) {
+        surah.type
+    } else {
         if (surah.type.contains("মাক্কী")) "Makki" else "Madani"
-    } else surah.type
+    }
 
     Row(
         modifier = modifier
@@ -226,7 +228,7 @@ fun SurahListItem(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (lang == Lang.EN) "${surah.number}" else surah.numberBn,
+                    text = if (lang == Lang.BN) surah.numberBn else "${surah.number}",
                     color = colors.primary,
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
@@ -240,7 +242,7 @@ fun SurahListItem(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = if (lang == Lang.EN) surah.nameEn else surah.nameBn,
+                        text = if (lang == Lang.BN) surah.nameBn else surah.nameEn,
                         color = colors.text,
                         fontFamily = font,
                         fontWeight = FontWeight.Bold,
@@ -255,10 +257,10 @@ fun SurahListItem(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = if (lang == Lang.EN) {
-                        "${surah.nameBn} • ${surah.totalAyah} Ayahs"
-                    } else {
+                    text = if (lang == Lang.BN) {
                         "${surah.meaning} • ${surah.totalAyahBn} আয়াত"
+                    } else {
+                        "${surah.nameBn} • ${surah.totalAyah} Ayahs"
                     },
                     color = colors.textSecondary,
                     fontFamily = font,

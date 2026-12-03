@@ -86,19 +86,19 @@ fun MonthlyCalendarScreen(
             cal.set(currentYear, currentMonth, day)
             val schedule = SolarCalculationEngine.calculatePrayerTimes(cal, district)
             val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1
-            val dayName = if (lang == Lang.EN) weekdaysEn.getOrElse(dayOfWeek) { "" } else weekdaysBn.getOrElse(dayOfWeek) { "" }
+            val dayName = if (lang == Lang.BN) weekdaysBn.getOrElse(dayOfWeek) { "" } else weekdaysEn.getOrElse(dayOfWeek) { "" }
             val isToday = isCurrentRealMonth && todayCal.get(Calendar.DAY_OF_MONTH) == day
 
             list.add(
                 DayPrayerRow(
                     day = day,
                     weekday = dayName,
-                    fajr = if (lang == Lang.EN) schedule.prayers.getOrNull(0)?.time12En ?: "" else schedule.prayers.getOrNull(0)?.time12Bn ?: "",
-                    sunrise = if (lang == Lang.EN) schedule.sunrise.time12En else schedule.sunrise.time12Bn,
-                    dhuhr = if (lang == Lang.EN) schedule.prayers.getOrNull(1)?.time12En ?: "" else schedule.prayers.getOrNull(1)?.time12Bn ?: "",
-                    asr = if (lang == Lang.EN) schedule.prayers.getOrNull(2)?.time12En ?: "" else schedule.prayers.getOrNull(2)?.time12Bn ?: "",
-                    maghrib = if (lang == Lang.EN) schedule.prayers.getOrNull(3)?.time12En ?: "" else schedule.prayers.getOrNull(3)?.time12Bn ?: "",
-                    isha = if (lang == Lang.EN) schedule.prayers.getOrNull(4)?.time12En ?: "" else schedule.prayers.getOrNull(4)?.time12Bn ?: "",
+                    fajr = if (lang == Lang.BN) schedule.prayers.getOrNull(0)?.time12Bn ?: "" else schedule.prayers.getOrNull(0)?.time12En ?: "",
+                    sunrise = if (lang == Lang.BN) schedule.sunrise.time12Bn else schedule.sunrise.time12En,
+                    dhuhr = if (lang == Lang.BN) schedule.prayers.getOrNull(1)?.time12Bn ?: "" else schedule.prayers.getOrNull(1)?.time12En ?: "",
+                    asr = if (lang == Lang.BN) schedule.prayers.getOrNull(2)?.time12Bn ?: "" else schedule.prayers.getOrNull(2)?.time12En ?: "",
+                    maghrib = if (lang == Lang.BN) schedule.prayers.getOrNull(3)?.time12Bn ?: "" else schedule.prayers.getOrNull(3)?.time12En ?: "",
+                    isha = if (lang == Lang.BN) schedule.prayers.getOrNull(4)?.time12Bn ?: "" else schedule.prayers.getOrNull(4)?.time12En ?: "",
                     isToday = isToday
                 )
             )
@@ -114,11 +114,11 @@ fun MonthlyCalendarScreen(
     }
 
     fun printScheduleToPdf() {
-        val monthName = if (lang == Lang.EN) monthsEn.getOrElse(currentMonth) { "" } else monthsBn.getOrElse(currentMonth) { "" }
-        val title = if (lang == Lang.EN) {
-            "Tazkiyah — ${district.nameEn} ($monthName $currentYear)"
-        } else {
+        val monthName = if (lang == Lang.BN) monthsBn.getOrElse(currentMonth) { "" } else monthsEn.getOrElse(currentMonth) { "" }
+        val title = if (lang == Lang.BN) {
             "তাযকিয়াহ — ${district.nameBn} জেলা ($monthName $currentYear)"
+        } else {
+            "Tazkiyah — ${district.nameEn} ($monthName $currentYear)"
         }
         val html = buildPrintableHtml(title, monthRows, lang)
 
@@ -152,7 +152,7 @@ fun MonthlyCalendarScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text(L10n.tr(lang, "মাসিক নামাজের সময়সূচী", "Monthly Prayer Schedule"), fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
                 Text(
-                    if (lang == Lang.EN) "${district.nameEn} District" else "${district.nameBn} জেলা",
+                    if (lang == Lang.BN) "${district.nameBn} জেলা" else "${district.nameEn} District",
                     fontSize = 12.sp,
                     fontFamily = font,
                     color = appColors.primary
@@ -174,10 +174,10 @@ fun MonthlyCalendarScreen(
             IconButton(onClick = { navigateMonth(-1) }) {
                 Icon(Icons.Filled.ChevronLeft, "Prev Month", tint = appColors.text)
             }
-            val monthTitle = if (lang == Lang.EN) {
-                "${monthsEn.getOrElse(currentMonth) { "" }} $currentYear"
-            } else {
+            val monthTitle = if (lang == Lang.BN) {
                 "${monthsBn.getOrElse(currentMonth) { "" }} ${SolarCalculationEngine.toBnNumber(currentYear)}"
+            } else {
+                "${monthsEn.getOrElse(currentMonth) { "" }} $currentYear"
             }
             Text(
                 monthTitle,
@@ -226,7 +226,7 @@ fun MonthlyCalendarScreen(
                 ) {
                     Column(modifier = Modifier.weight(0.14f)) {
                         Text(
-                            if (lang == Lang.EN) "${row.day}" else SolarCalculationEngine.toBnNumber(row.day),
+                            if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(row.day) else "${row.day}",
                             fontSize = 12.sp,
                             fontWeight = if (row.isToday) FontWeight.Bold else FontWeight.Normal,
                             fontFamily = font,

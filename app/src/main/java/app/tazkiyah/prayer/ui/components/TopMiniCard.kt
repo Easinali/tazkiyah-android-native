@@ -74,20 +74,20 @@ fun TopMiniCard(
 
             Column {
                 Text(
-                    text = if (lang == Lang.EN) dateInfo.englishDateEn else dateInfo.englishDateBn,
+                    text = if (lang == Lang.BN) dateInfo.englishDateBn else dateInfo.englishDateEn,
                     color = colors.text,
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
                 Text(
-                    text = if (lang == Lang.EN) dateInfo.banglaEn else dateInfo.bangla,
+                    text = if (lang == Lang.BN) dateInfo.bangla else dateInfo.banglaEn,
                     color = colors.textSecondary,
                     fontFamily = font,
                     fontSize = 11.sp
                 )
                 Text(
-                    text = if (lang == Lang.EN) dateInfo.hijriEn else dateInfo.hijri,
+                    text = if (lang == Lang.BN) dateInfo.hijri else dateInfo.hijriEn,
                     color = colors.primary,
                     fontFamily = font,
                     fontWeight = FontWeight.Medium,
@@ -115,7 +115,7 @@ fun TopMiniCard(
                 modifier = Modifier.size(14.dp)
             )
             Text(
-                text = if (lang == Lang.EN) district.nameEn else district.nameBn,
+                text = if (lang == Lang.BN) district.nameBn else district.nameEn,
                 color = colors.text,
                 fontFamily = font,
                 fontWeight = FontWeight.SemiBold,

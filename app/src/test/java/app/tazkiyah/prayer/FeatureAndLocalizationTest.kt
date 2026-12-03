@@ -1,6 +1,7 @@
 package app.tazkiyah.prayer
 
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
+import app.tazkiyah.prayer.data.local.AppStrings
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.repository.DistrictsRepository
@@ -87,6 +88,13 @@ class FeatureAndLocalizationTest {
         assertTrue(dateInfo.hijri.isNotBlank() && dateInfo.hijriEn.isNotBlank())
         assertEquals("English", L10n.tr(Lang.EN, "বাংলা", "English"))
         assertEquals("বাংলা", L10n.tr(Lang.BN, "বাংলা", "English"))
+        assertEquals(5, Lang.entries.size)
+        assertEquals("होम", L10n.tr(Lang.HI, "হোম", "Home"))
+        assertEquals("ہوم", L10n.tr(Lang.UR, "হোম", "Home"))
+        assertEquals("خانه", L10n.tr(Lang.FA, "হোম", "Home"))
+        assertEquals("फ़ज्र", AppStrings.prayerName("fajr", Lang.HI, "ফজর", "Fajr"))
+        assertEquals("فجر", AppStrings.prayerName("fajr", Lang.UR, "ফজর", "Fajr"))
+        assertEquals("فجر", AppStrings.prayerName("fajr", Lang.FA, "ফজর", "Fajr"))
 
         val ramadan = SolarCalculationEngine.getRamadanCountdown(cal)
         assertTrue(ramadan.targetHijriYear >= 1448)

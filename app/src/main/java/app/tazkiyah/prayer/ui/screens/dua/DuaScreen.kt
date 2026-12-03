@@ -6,6 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -52,66 +59,85 @@ fun DuaScreen() {
     val categories = remember { DuasRepository.getCategories(context) }
     val allDuas = remember { DuasRepository.getAllDuas(context) }
 
-    if (selectedDua != null) {
-        DuaDetailScreen(
-            dua = selectedDua!!,
-            onBack = { selectedDua = null }
-        )
-    } else if (selectedCategory != null) {
-        val duas = remember(selectedCategory!!.id, allDuas) {
-            allDuas.filter { it.category == selectedCategory!!.id }
-        }
-        DuaCategoryScreen(
-            category = selectedCategory!!,
-            duas = duas,
-            onBack = { selectedCategory = null },
-            onSelectDua = { selectedDua = it }
-        )
-    } else {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(appColors.bg),
-            contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item {
-                Text(
-                    L10n.tr(lang, "দৈনন্দিন দু'আ", "Daily Duas & Dhikr"),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = font,
-                    color = appColors.text,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-                )
-                val totalStr = if (lang == Lang.EN) "${allDuas.size}" else SolarCalculationEngine.toBnNumber(allDuas.size)
-                Text(
-                    L10n.tr(
-                        lang,
-                        "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক ${totalStr}টি দু'আ ও যিকির",
-                        "$totalStr authentic supplications from Hisnul Muslim, Quran & Sunnah"
-                    ),
-                    fontSize = 13.sp,
-                    fontFamily = font,
-                    color = appColors.textSecondary,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
-                )
+    val viewLevel = when {
+        selectedDua != null -> 2
+        selectedCategory != null -> 1
+        else -> 0
+    }
+
+    AnimatedContent(
+        targetState = Triple(viewLevel, selectedCategory?.id, selectedDua?.id),
+        transitionSpec = {
+            val forward = targetState.first >= initialState.first
+            (fadeIn(tween(220)) + slideInHorizontally(tween(240)) { w ->
+                if (forward) w / 10 else -w / 10
+            }) togetherWith (fadeOut(tween(170)) + slideOutHorizontally(tween(200)) { w ->
+                if (forward) -w / 12 else w / 12
+            })
+        },
+        label = "dua_nav"
+    ) { (level, _, _) ->
+        if (level == 2 && selectedDua != null) {
+            DuaDetailScreen(
+                dua = selectedDua!!,
+                onBack = { selectedDua = null }
+            )
+        } else if (level == 1 && selectedCategory != null) {
+            val duas = remember(selectedCategory!!.id, allDuas) {
+                allDuas.filter { it.category == selectedCategory!!.id }
             }
-            if (categories.isEmpty()) {
+            DuaCategoryScreen(
+                category = selectedCategory!!,
+                duas = duas,
+                onBack = { selectedCategory = null },
+                onSelectDua = { selectedDua = it }
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(appColors.bg),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 item {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = appColors.primary)
-                    }
-                }
-            } else {
-                itemsIndexed(categories) { index, category ->
-                    val countInCat = allDuas.count { it.category == category.id }
-                    DuaCategoryCard(
-                        number = index + 1,
-                        category = category,
-                        duaCount = countInCat,
-                        onClick = { selectedCategory = category }
+                    Text(
+                        L10n.tr(lang, "দৈনন্দিন দু'আ", "Daily Duas & Dhikr"),
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = font,
+                        color = appColors.text,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                     )
+                    val totalStr = if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(allDuas.size) else "${allDuas.size}"
+                    Text(
+                        L10n.tr(
+                            lang,
+                            "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক ${totalStr}টি দু'আ ও যিকির",
+                            "$totalStr authentic supplications from Hisnul Muslim, Quran & Sunnah"
+                        ),
+                        fontSize = 13.sp,
+                        fontFamily = font,
+                        color = appColors.textSecondary,
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
+                    )
+                }
+                if (categories.isEmpty()) {
+                    item {
+                        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = appColors.primary)
+                        }
+                    }
+                } else {
+                    itemsIndexed(categories) { index, category ->
+                        val countInCat = allDuas.count { it.category == category.id }
+                        DuaCategoryCard(
+                            number = index + 1,
+                            category = category,
+                            duaCount = countInCat,
+                            onClick = { selectedCategory = category }
+                        )
+                    }
                 }
             }
         }
@@ -129,10 +155,10 @@ fun DuaCategoryCard(
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
 
-    val numStr = if (lang == Lang.EN) "$number" else SolarCalculationEngine.toBnNumber(number)
-    val countStr = if (lang == Lang.EN) "$duaCount Duas" else "${SolarCalculationEngine.toBnNumber(duaCount)}টি দু'আ"
-    val title = if (lang == Lang.EN) category.nameEn else category.nameBn
-    val desc = if (lang == Lang.EN) category.descEn else category.descBn
+    val numStr = if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(number) else "$number"
+    val countStr = if (lang == Lang.BN) "${SolarCalculationEngine.toBnNumber(duaCount)}টি দু'আ" else "$duaCount Duas"
+    val title = if (lang == Lang.BN) category.nameBn else category.nameEn
+    val desc = if (lang == Lang.BN) category.descBn else category.descEn
 
     Card(
         modifier = Modifier
@@ -241,16 +267,16 @@ fun DuaCategoryScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    if (lang == Lang.EN) category.nameEn else category.nameBn,
+                    if (lang == Lang.BN) category.nameBn else category.nameEn,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = font,
                     color = appColors.text
                 )
                 Text(
-                    if (lang == Lang.EN) category.nameAr else category.descBn,
+                    if (lang == Lang.BN) category.descBn else category.nameAr,
                     fontSize = 12.sp,
-                    fontFamily = if (lang == Lang.EN) Amiri else font,
+                    fontFamily = if (lang == Lang.BN) font else Amiri,
                     color = appColors.textSecondary,
                     maxLines = 1
                 )
@@ -261,9 +287,9 @@ fun DuaCategoryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             itemsIndexed(duas) { index, dua ->
-                val numLabel = if (lang == Lang.EN) "${index + 1}" else SolarCalculationEngine.toBnNumber(index + 1)
-                val title = if (lang == Lang.EN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
-                val translation = if (lang == Lang.EN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
+                val numLabel = if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(index + 1) else "${index + 1}"
+                val title = if (lang != Lang.BN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
+                val translation = if (lang != Lang.BN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable { onSelectDua(dua) },
                     shape = RoundedCornerShape(14.dp),
@@ -338,11 +364,11 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
     val context = LocalContext.current
     BackHandler { onBack() }
 
-    val title = if (lang == Lang.EN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
-    val subTitle = if (lang == Lang.EN) dua.titleBn else dua.titleEn
-    val transliteration = if (lang == Lang.EN && dua.transliterationEn.isNotBlank()) dua.transliterationEn else dua.transliteration
-    val translation = if (lang == Lang.EN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
-    val reference = if (lang == Lang.EN && dua.referenceEn.isNotBlank()) dua.referenceEn else dua.reference
+    val title = if (lang != Lang.BN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
+    val subTitle = if (lang == Lang.BN) dua.titleEn else dua.titleBn
+    val transliteration = if (lang != Lang.BN && dua.transliterationEn.isNotBlank()) dua.transliterationEn else dua.transliteration
+    val translation = if (lang != Lang.BN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
+    val reference = if (lang != Lang.BN && dua.referenceEn.isNotBlank()) dua.referenceEn else dua.reference
 
     Column(
         modifier = Modifier
@@ -368,7 +394,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                     color = appColors.text,
                     lineHeight = 22.sp
                 )
-                Text(subTitle, fontSize = 12.sp, fontFamily = uiFont(if (lang == Lang.EN) Lang.BN else Lang.EN), color = appColors.textSecondary)
+                Text(subTitle, fontSize = 12.sp, fontFamily = uiFont(if (lang == Lang.BN) Lang.EN else Lang.BN), color = appColors.textSecondary)
             }
             IconButton(onClick = {
                 val text = "$title\n\n${dua.arabic}\n\n${L10n.tr(lang, "উচ্চারণ", "Transliteration")}: $transliteration\n\n${L10n.tr(lang, "অর্থ", "Translation")}: $translation\n\n${L10n.tr(lang, "সূত্র", "Reference")}: $reference\n\nTazkiyah App"

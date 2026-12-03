@@ -7,6 +7,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -100,120 +109,147 @@ class MainActivity : ComponentActivity() {
                         .safeDrawingPadding(),
                     color = appColors.bg
                 ) {
-                    when {
-                        modal == ModalDestination.DISTRICT -> {
-                            DistrictSelectorModal(
-                                currentDistrict = uiState.district,
-                                onSelect = { district -> homeViewModel.selectDistrict(district) },
-                                onDismiss = { modal = ModalDestination.NONE }
-                            )
-                        }
-                        modal == ModalDestination.QIBLA -> {
-                            QiblaScreen(
-                                district = uiState.district,
-                                onBack = { modal = ModalDestination.NONE }
-                            )
-                        }
-                        modal == ModalDestination.TASBIH -> {
-                            TasbihScreen(
-                                onBack = { modal = ModalDestination.NONE }
-                            )
-                        }
-                        modal == ModalDestination.SURAH_DETAIL && selectedSurah != null -> {
-                            SurahDetailScreen(
-                                surah = selectedSurah!!,
-                                onBack = {
-                                    selectedSurah = null
-                                    modal = ModalDestination.NONE
-                                }
-                            )
-                        }
-                        modal == ModalDestination.MONTHLY_CALENDAR -> {
-                            MonthlyCalendarScreen(
-                                district = uiState.district,
-                                onBack = { modal = ModalDestination.NONE }
-                            )
-                        }
-                        modal == ModalDestination.SETTINGS -> {
-                            SettingsModal(
-                                currentTheme = uiState.themeMode,
-                                onThemeChange = { newTheme ->
-                                    homeViewModel.setTheme(newTheme)
-                                },
-                                currentLanguage = uiState.language,
-                                onLanguageChange = { lang ->
-                                    homeViewModel.setLanguage(lang)
-                                },
-                                onDismiss = { modal = ModalDestination.NONE }
-                            )
-                        }
-                        modal == ModalDestination.NOTIFICATIONS -> {
-                            NotificationModal(
-                                inspiration = uiState.inspiration,
-                                nextPrayerInfo = uiState.nextPrayerInfo,
-                                district = uiState.district,
-                                onDismiss = { modal = ModalDestination.NONE }
-                            )
-                        }
-                        else -> {
-                            // Main tab scaffold
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                Scaffold(
-                                    modifier = Modifier.fillMaxSize(),
-                                    containerColor = appColors.bg,
-                                    bottomBar = {
-                                        BottomNavigationBar(
-                                            currentTab = currentTab,
-                                            language = uiState.language,
-                                            onTabSelected = { tab ->
-                                                // Push the current tab onto the back stack so back returns here.
-                                                if (tab != currentTab) {
-                                                    tabBackStack.add(currentTab)
-                                                }
-                                                currentTab = tab
-                                            }
-                                        )
+                    AnimatedContent(
+                        targetState = modal,
+                        transitionSpec = {
+                            if (targetState != ModalDestination.NONE) {
+                                (fadeIn(tween(240)) + slideInVertically(tween(260)) { it / 14 }) togetherWith
+                                    fadeOut(tween(180))
+                            } else {
+                                fadeIn(tween(220)) togetherWith
+                                    (fadeOut(tween(200)) + slideOutVertically(tween(220)) { it / 14 })
+                            }
+                        },
+                        label = "modal_transition"
+                    ) { activeModal ->
+                        when {
+                            activeModal == ModalDestination.DISTRICT -> {
+                                DistrictSelectorModal(
+                                    currentDistrict = uiState.district,
+                                    onSelect = { district -> homeViewModel.selectDistrict(district) },
+                                    onDismiss = { modal = ModalDestination.NONE }
+                                )
+                            }
+                            activeModal == ModalDestination.QIBLA -> {
+                                QiblaScreen(
+                                    district = uiState.district,
+                                    onBack = { modal = ModalDestination.NONE }
+                                )
+                            }
+                            activeModal == ModalDestination.TASBIH -> {
+                                TasbihScreen(
+                                    onBack = { modal = ModalDestination.NONE }
+                                )
+                            }
+                            activeModal == ModalDestination.SURAH_DETAIL && selectedSurah != null -> {
+                                SurahDetailScreen(
+                                    surah = selectedSurah!!,
+                                    onBack = {
+                                        selectedSurah = null
+                                        modal = ModalDestination.NONE
                                     }
-                                ) { innerPadding ->
-                                    Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                                        when (currentTab) {
-                                            AppTab.HOME -> HomeScreen(
-                                                viewModel = homeViewModel,
+                                )
+                            }
+                            activeModal == ModalDestination.MONTHLY_CALENDAR -> {
+                                MonthlyCalendarScreen(
+                                    district = uiState.district,
+                                    onBack = { modal = ModalDestination.NONE }
+                                )
+                            }
+                            activeModal == ModalDestination.SETTINGS -> {
+                                SettingsModal(
+                                    currentTheme = uiState.themeMode,
+                                    onThemeChange = { newTheme ->
+                                        homeViewModel.setTheme(newTheme)
+                                    },
+                                    currentLanguage = uiState.language,
+                                    onLanguageChange = { lang ->
+                                        homeViewModel.setLanguage(lang)
+                                    },
+                                    onDismiss = { modal = ModalDestination.NONE }
+                                )
+                            }
+                            activeModal == ModalDestination.NOTIFICATIONS -> {
+                                NotificationModal(
+                                    inspiration = uiState.inspiration,
+                                    nextPrayerInfo = uiState.nextPrayerInfo,
+                                    district = uiState.district,
+                                    onDismiss = { modal = ModalDestination.NONE }
+                                )
+                            }
+                            else -> {
+                                // Main tab scaffold
+                                Box(modifier = Modifier.fillMaxSize()) {
+                                    Scaffold(
+                                        modifier = Modifier.fillMaxSize(),
+                                        containerColor = appColors.bg,
+                                        bottomBar = {
+                                            BottomNavigationBar(
+                                                currentTab = currentTab,
                                                 language = uiState.language,
-                                                onDistrictClick = { modal = ModalDestination.DISTRICT },
-                                                onCalendarClick = { modal = ModalDestination.MONTHLY_CALENDAR },
-                                                onNotificationsClick = { modal = ModalDestination.NOTIFICATIONS },
-                                                onQiblaClick = { modal = ModalDestination.QIBLA },
-                                                onMosqueClick = { currentTab = AppTab.MOSQUE },
-                                                onTasbihClick = { modal = ModalDestination.TASBIH },
-                                                onMenuClick = { showSidebar = true },
-                                                onLanguageChange = { lang ->
-                                                    homeViewModel.setLanguage(lang)
+                                                onTabSelected = { tab ->
+                                                    // Push the current tab onto the back stack so back returns here.
+                                                    if (tab != currentTab) {
+                                                        tabBackStack.add(currentTab)
+                                                    }
+                                                    currentTab = tab
                                                 }
-                                            )
-                                            AppTab.QURAN -> QuranScreen(
-                                                onSurahClick = { surah ->
-                                                    selectedSurah = surah
-                                                    modal = ModalDestination.SURAH_DETAIL
-                                                }
-                                            )
-                                            AppTab.HADITH -> HadithScreen()
-                                            AppTab.DUA -> DuaScreen()
-                                            AppTab.MOSQUE -> MosqueScreen(
-                                                district = uiState.district,
-                                                onOpenDistrictModal = { modal = ModalDestination.DISTRICT }
                                             )
                                         }
+                                    ) { innerPadding ->
+                                        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                                            AnimatedContent(
+                                                targetState = currentTab,
+                                                transitionSpec = {
+                                                    val forward = targetState.ordinal >= initialState.ordinal
+                                                    (fadeIn(tween(220)) + slideInHorizontally(tween(240)) { w ->
+                                                        if (forward) w / 10 else -w / 10
+                                                    }) togetherWith (fadeOut(tween(170)) + slideOutHorizontally(tween(200)) { w ->
+                                                        if (forward) -w / 12 else w / 12
+                                                    })
+                                                },
+                                                label = "tab_transition"
+                                            ) { tab ->
+                                                when (tab) {
+                                                    AppTab.HOME -> HomeScreen(
+                                                        viewModel = homeViewModel,
+                                                        language = uiState.language,
+                                                        onDistrictClick = { modal = ModalDestination.DISTRICT },
+                                                        onCalendarClick = { modal = ModalDestination.MONTHLY_CALENDAR },
+                                                        onNotificationsClick = { modal = ModalDestination.NOTIFICATIONS },
+                                                        onQiblaClick = { modal = ModalDestination.QIBLA },
+                                                        onMosqueClick = { currentTab = AppTab.MOSQUE },
+                                                        onTasbihClick = { modal = ModalDestination.TASBIH },
+                                                        onMenuClick = { showSidebar = true },
+                                                        onLanguageChange = { lang ->
+                                                            homeViewModel.setLanguage(lang)
+                                                        }
+                                                    )
+                                                    AppTab.QURAN -> QuranScreen(
+                                                        onSurahClick = { surah ->
+                                                            selectedSurah = surah
+                                                            modal = ModalDestination.SURAH_DETAIL
+                                                        }
+                                                    )
+                                                    AppTab.HADITH -> HadithScreen()
+                                                    AppTab.DUA -> DuaScreen()
+                                                    AppTab.MOSQUE -> MosqueScreen(
+                                                        district = uiState.district,
+                                                        onOpenDistrictModal = { modal = ModalDestination.DISTRICT }
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
-                                }
 
-                                // Sidebar Drawer Overlay
-                                SidebarDrawer(
-                                    isOpen = showSidebar,
-                                    onClose = { showSidebar = false },
-                                    onOpenSettings = { modal = ModalDestination.SETTINGS },
-                                    onOpenCalendar = { modal = ModalDestination.MONTHLY_CALENDAR }
-                                )
+                                    // Sidebar Drawer Overlay
+                                    SidebarDrawer(
+                                        isOpen = showSidebar,
+                                        onClose = { showSidebar = false },
+                                        onOpenSettings = { modal = ModalDestination.SETTINGS },
+                                        onOpenCalendar = { modal = ModalDestination.MONTHLY_CALENDAR }
+                                    )
+                                }
                             }
                         }
                     }

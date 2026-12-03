@@ -9,16 +9,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,32 +135,68 @@ fun HomeScreen(
                     )
                 }
 
-                // Language toggle (shows active language & toggles BN <-> EN across entire app)
-                val nextLang = if (language == Lang.BN) Lang.EN else Lang.BN
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(colors.primaryLight)
-                        .border(1.dp, colors.primary.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
-                        .clickable { onLanguageChange(nextLang) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Language,
-                        contentDescription = L10n.tr(language, "ভাষা", "Language"),
-                        tint = colors.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (language == Lang.BN) "বাংলা" else "EN",
-                        color = colors.primary,
-                        fontFamily = font,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
-                    )
+                // Language selector (BN, EN, HI, UR, FA)
+                var showLangMenu by remember { mutableStateOf(false) }
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(colors.primaryLight)
+                            .border(1.dp, colors.primary.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                            .clickable { showLangMenu = true }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Language,
+                            contentDescription = L10n.tr(language, "ভাষা", "Language"),
+                            tint = colors.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = language.shortBadge,
+                            color = colors.primary,
+                            fontFamily = font,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showLangMenu,
+                        onDismissRequest = { showLangMenu = false },
+                        containerColor = colors.surface
+                    ) {
+                        Lang.entries.forEach { langOption ->
+                            val isSelected = langOption == language
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = langOption.nativeName,
+                                        color = if (isSelected) colors.primary else colors.text,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 14.sp
+                                    )
+                                },
+                                trailingIcon = {
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Check,
+                                            contentDescription = null,
+                                            tint = colors.primary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    showLangMenu = false
+                                    onLanguageChange(langOption)
+                                }
+                            )
+                        }
+                    }
                 }
 
                 // Notification Bell Button (Daily Ayah, Hadith & Prayer Adhan alerts)
@@ -225,7 +267,7 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
-                    val distName = if (language == Lang.EN) state.district.nameEn else state.district.nameBn
+                    val distName = if (language == Lang.BN) state.district.nameBn else state.district.nameEn
                     Text(
                         text = L10n.tr(
                             language,

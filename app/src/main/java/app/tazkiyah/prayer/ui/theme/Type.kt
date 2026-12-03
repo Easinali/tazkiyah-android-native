@@ -21,7 +21,7 @@ val Amiri = FontFamily(
     Font(R.font.amiri_bold, FontWeight.Bold)
 )
 
-fun uiFont(lang: Lang): FontFamily = if (lang == Lang.EN) FontFamily.SansSerif else HindSiliguri
+fun uiFont(lang: Lang): FontFamily = if (lang == Lang.BN) HindSiliguri else FontFamily.SansSerif
 
 val TazkiyahTypography = Typography(
     headlineLarge = TextStyle(
