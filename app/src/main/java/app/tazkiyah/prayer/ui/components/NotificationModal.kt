@@ -180,7 +180,7 @@ fun NotificationModal(
                         fontFamily = Amiri,
                         fontSize = 20.sp,
                         color = appColors.text,
-                        textAlign = TextAlign.End,
+                        textAlign = TextAlign.Right,
                         style = TextStyle(textDirection = TextDirection.Rtl),
                         lineHeight = 34.sp,
                         modifier = Modifier

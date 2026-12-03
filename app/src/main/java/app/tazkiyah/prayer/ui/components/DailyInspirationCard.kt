@@ -104,7 +104,7 @@ fun DailyInspirationCard(
                 color = colors.text,
                 fontSize = 19.sp,
                 fontFamily = Amiri,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Right,
                 style = TextStyle(textDirection = TextDirection.Rtl),
                 lineHeight = 32.sp,
                 modifier = Modifier.fillMaxWidth()

@@ -10,7 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.Dua
@@ -48,6 +50,7 @@ fun DuaScreen() {
     var selectedDua by remember { mutableStateOf<Dua?>(null) }
 
     val categories = remember { DuasRepository.getCategories(context) }
+    val allDuas = remember { DuasRepository.getAllDuas(context) }
 
     if (selectedDua != null) {
         DuaDetailScreen(
@@ -55,8 +58,8 @@ fun DuaScreen() {
             onBack = { selectedDua = null }
         )
     } else if (selectedCategory != null) {
-        val duas = remember(selectedCategory!!.id) {
-            DuasRepository.getDuasForCategory(context, selectedCategory!!.id)
+        val duas = remember(selectedCategory!!.id, allDuas) {
+            allDuas.filter { it.category == selectedCategory!!.id }
         }
         DuaCategoryScreen(
             category = selectedCategory!!,
@@ -81,8 +84,13 @@ fun DuaScreen() {
                     color = appColors.text,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                 )
+                val totalStr = if (lang == Lang.EN) "${allDuas.size}" else SolarCalculationEngine.toBnNumber(allDuas.size)
                 Text(
-                    L10n.tr(lang, "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক দু'আ ও যিকির", "Authentic supplications from Hisnul Muslim, Quran & Sunnah"),
+                    L10n.tr(
+                        lang,
+                        "হিসনুল মুসলিম ও কুরআন-সুন্নাহ ভিত্তিক $totalStrটি দু'আ ও যিকির",
+                        "$totalStr authentic supplications from Hisnul Muslim, Quran & Sunnah"
+                    ),
                     fontSize = 13.sp,
                     fontFamily = font,
                     color = appColors.textSecondary,
@@ -96,9 +104,12 @@ fun DuaScreen() {
                     }
                 }
             } else {
-                items(categories) { category ->
+                itemsIndexed(categories) { index, category ->
+                    val countInCat = allDuas.count { it.category == category.id }
                     DuaCategoryCard(
+                        number = index + 1,
                         category = category,
+                        duaCount = countInCat,
                         onClick = { selectedCategory = category }
                     )
                 }
@@ -108,13 +119,19 @@ fun DuaScreen() {
 }
 
 @Composable
-fun DuaCategoryCard(category: DuaCategory, onClick: () -> Unit) {
+fun DuaCategoryCard(
+    number: Int,
+    category: DuaCategory,
+    duaCount: Int,
+    onClick: () -> Unit
+) {
     val appColors = LocalAppColors.current
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
 
+    val numStr = if (lang == Lang.EN) "$number" else SolarCalculationEngine.toBnNumber(number)
+    val countStr = if (lang == Lang.EN) "$duaCount Duas" else "${SolarCalculationEngine.toBnNumber(duaCount)}টি দু'আ"
     val title = if (lang == Lang.EN) category.nameEn else category.nameBn
-    val subTitle = if (lang == Lang.EN) category.nameAr else category.nameEn
     val desc = if (lang == Lang.EN) category.descEn else category.descBn
 
     Card(
@@ -129,20 +146,50 @@ fun DuaCategoryCard(category: DuaCategory, onClick: () -> Unit) {
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(appColors.primaryLight),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = title,
-                    fontSize = 16.sp,
+                    text = numStr,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = font,
-                    color = appColors.text
-                )
-                Text(
-                    text = subTitle,
-                    fontSize = 12.sp,
-                    fontFamily = if (lang == Lang.EN) Amiri else font,
                     color = appColors.primary
                 )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = title,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = font,
+                        color = appColors.text,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(appColors.primaryLight)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = countStr,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = font,
+                            color = appColors.primary
+                        )
+                    }
+                }
                 if (desc.isNotBlank()) {
                     Text(
                         text = desc,
@@ -154,6 +201,7 @@ fun DuaCategoryCard(category: DuaCategory, onClick: () -> Unit) {
                     )
                 }
             }
+            Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
@@ -200,10 +248,11 @@ fun DuaCategoryScreen(
                     color = appColors.text
                 )
                 Text(
-                    if (lang == Lang.EN) category.nameAr else category.nameEn,
+                    if (lang == Lang.EN) category.nameAr else category.descBn,
                     fontSize = 12.sp,
                     fontFamily = if (lang == Lang.EN) Amiri else font,
-                    color = appColors.textSecondary
+                    color = appColors.textSecondary,
+                    maxLines = 1
                 )
             }
         }
@@ -211,7 +260,8 @@ fun DuaCategoryScreen(
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(duas) { dua ->
+            itemsIndexed(duas) { index, dua ->
+                val numLabel = if (lang == Lang.EN) "${index + 1}" else SolarCalculationEngine.toBnNumber(index + 1)
                 val title = if (lang == Lang.EN && dua.titleEn.isNotBlank()) dua.titleEn else dua.titleBn
                 val translation = if (lang == Lang.EN && dua.translationEn.isNotBlank()) dua.translationEn else dua.translation
                 Card(
@@ -221,20 +271,42 @@ fun DuaCategoryScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            title,
-                            fontSize = 15.sp,
-                            fontFamily = font,
-                            fontWeight = FontWeight.SemiBold,
-                            color = appColors.text
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(appColors.primaryLight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = numLabel,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = font,
+                                    color = appColors.primary
+                                )
+                            }
+                            Text(
+                                title,
+                                fontSize = 15.sp,
+                                fontFamily = font,
+                                fontWeight = FontWeight.SemiBold,
+                                color = appColors.text,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         if (translation.isNotBlank()) {
                             Text(
                                 translation,
                                 fontSize = 12.sp,
                                 color = appColors.textSecondary,
                                 fontFamily = font,
-                                lineHeight = 18.sp
+                                lineHeight = 18.sp,
+                                modifier = Modifier.padding(top = 6.dp)
                             )
                         }
                         if (dua.arabic.isNotBlank()) {
@@ -243,7 +315,7 @@ fun DuaCategoryScreen(
                                 fontSize = 20.sp,
                                 fontFamily = Amiri,
                                 color = appColors.primary,
-                                textAlign = TextAlign.End,
+                                textAlign = TextAlign.Right,
                                 style = TextStyle(textDirection = TextDirection.Rtl),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -329,7 +401,7 @@ fun DuaDetailScreen(dua: Dua, onBack: () -> Unit) {
                             fontSize = 26.sp,
                             fontFamily = Amiri,
                             color = appColors.primary,
-                            textAlign = TextAlign.End,
+                            textAlign = TextAlign.Right,
                             style = TextStyle(textDirection = TextDirection.Rtl),
                             modifier = Modifier
                                 .fillMaxWidth()

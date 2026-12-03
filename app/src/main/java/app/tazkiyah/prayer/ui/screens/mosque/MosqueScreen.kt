@@ -5,9 +5,15 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Bundle
+import android.os.Looper
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -55,6 +61,7 @@ import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
 import app.tazkiyah.prayer.ui.theme.uiFont
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 
 enum class MosqueFilter { ALL, WOMEN, WUDU, PARKING, WHEELCHAIR }
 
@@ -90,6 +97,7 @@ fun MosqueScreen(
     var isLocating by remember { mutableStateOf(false) }
     var locationStatus by remember { mutableStateOf<String?>(null) }
     var locationError by remember { mutableStateOf<String?>(null) }
+    var gpsDisabledWarning by remember { mutableStateOf(false) }
     val isOnline = remember(searchQuery, userCoords) { isNetworkConnected(context) }
 
     fun loadMosques() {
@@ -104,56 +112,132 @@ fun MosqueScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        loadMosques()
+    @SuppressLint("MissingPermission")
+    fun fallbackLocationManager() {
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        if (lm == null) {
+            isLocating = false
+            locationStatus = null
+            locationError = L10n.tr(lang, "লোকেশন সার্ভিস পাওয়া যায়নি — জেলার অবস্থান ব্যবহৃত হচ্ছে।", "Location service unavailable — using district coordinates.")
+            return
+        }
+
+        val gpsOn = runCatching { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false)
+        val netOn = runCatching { lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)
+        if (!gpsOn && !netOn) {
+            isLocating = false
+            gpsDisabledWarning = true
+            locationStatus = null
+            locationError = L10n.tr(
+                lang,
+                "ডিভাইসের লোকেশন (GPS) বন্ধ আছে — চালু করতে নিচের বাটনে চাপুন।",
+                "Device GPS/Location is turned off — tap below to enable."
+            )
+            return
+        }
+
+        gpsDisabledWarning = false
+        val bestLast = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            .mapNotNull { provider -> runCatching { lm.getLastKnownLocation(provider) }.getOrNull() }
+            .maxByOrNull { it.time }
+
+        if (bestLast != null) {
+            isLocating = false
+            userCoords = bestLast.latitude to bestLast.longitude
+            locationStatus = L10n.tr(lang, "জিপিএস অবস্থান সনাক্ত হয়েছে", "GPS location active")
+            return
+        }
+
+        val provider = if (gpsOn) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                isLocating = false
+                userCoords = location.latitude to location.longitude
+                locationStatus = L10n.tr(lang, "লাইভ জিপিএস অবস্থান সনাক্ত হয়েছে", "Live GPS location active")
+                runCatching { lm.removeUpdates(this) }
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+        }
+
+        try {
+            @Suppress("DEPRECATION")
+            lm.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+        } catch (_: Exception) {
+            isLocating = false
+            locationStatus = null
+            locationError = L10n.tr(
+                lang,
+                "জিপিএস সিগন্যাল পাওয়া যায়নি — জেলার অবস্থান ব্যবহৃত হচ্ছে।",
+                "GPS signal unavailable — using selected district coordinates."
+            )
+        }
     }
 
     @SuppressLint("MissingPermission")
     fun fetchGpsLocation() {
         isLocating = true
         locationError = null
+        gpsDisabledWarning = false
         locationStatus = L10n.tr(lang, "জিপিএস অবস্থান সংগ্রহ করা হচ্ছে...", "Fetching live GPS location...")
-        val client = LocationServices.getFusedLocationProviderClient(context)
-        client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-            .addOnSuccessListener { loc ->
-                isLocating = false
-                if (loc != null) {
-                    userCoords = loc.latitude to loc.longitude
-                    locationStatus = L10n.tr(lang, "লাইভ জিপিএস অবস্থান সনাক্ত হয়েছে", "Live GPS location active")
-                } else {
-                    client.lastLocation
-                        .addOnSuccessListener { lastLoc ->
-                            if (lastLoc != null) {
-                                userCoords = lastLoc.latitude to lastLoc.longitude
-                                locationStatus = L10n.tr(lang, "সংরক্ষিত জিপিএস অবস্থান সনাক্ত হয়েছে", "GPS location detected")
-                            } else {
-                                locationStatus = null
-                                locationError = L10n.tr(
-                                    lang,
-                                    "জিপিএস সিগন্যাল পাওয়া যায়নি — জেলার অবস্থান ব্যবহৃত হচ্ছে।",
-                                    "GPS unavailable — using selected district location."
-                                )
+
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        val anyProviderOn = lm != null && (
+            runCatching { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false) ||
+                runCatching { lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)
+            )
+        if (!anyProviderOn) {
+            isLocating = false
+            gpsDisabledWarning = true
+            locationStatus = null
+            locationError = L10n.tr(
+                lang,
+                "ডিভাইসের লোকেশন (GPS) বন্ধ আছে — চালু করতে নিচের বাটনে চাপুন।",
+                "Device GPS/Location is turned off — tap below to enable."
+            )
+            return
+        }
+
+        try {
+            val client = LocationServices.getFusedLocationProviderClient(context)
+            client.lastLocation
+                .addOnSuccessListener { cached ->
+                    if (cached != null) {
+                        userCoords = cached.latitude to cached.longitude
+                        locationStatus = L10n.tr(lang, "জিপিএস অবস্থান সনাক্ত হয়েছে", "GPS location active")
+                    }
+                    val cts = CancellationTokenSource()
+                    client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.token)
+                        .addOnSuccessListener { loc ->
+                            isLocating = false
+                            if (loc != null) {
+                                userCoords = loc.latitude to loc.longitude
+                                locationStatus = L10n.tr(lang, "লাইভ জিপিএস অবস্থান সনাক্ত হয়েছে", "Live GPS location active")
+                            } else if (userCoords == null) {
+                                fallbackLocationManager()
                             }
                         }
                         .addOnFailureListener {
-                            locationStatus = null
-                            locationError = L10n.tr(
-                                lang,
-                                "লোকেশন পাওয়া যায়নি — জেলার অবস্থান ব্যবহৃত হচ্ছে।",
-                                "Location unavailable — using district coordinates."
-                            )
+                            if (userCoords == null) fallbackLocationManager() else isLocating = false
                         }
                 }
-            }
-            .addOnFailureListener {
-                isLocating = false
-                locationStatus = null
-                locationError = L10n.tr(
-                    lang,
-                    "জিপিএস ব্যর্থ হয়েছে — জেলার অবস্থান ব্যবহৃত হচ্ছে।",
-                    "GPS failed — using district location as fallback."
-                )
-            }
+                .addOnFailureListener {
+                    fallbackLocationManager()
+                }
+        } catch (_: Exception) {
+            fallbackLocationManager()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        loadMosques()
+        val hasFine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (hasFine || hasCoarse) {
+            fetchGpsLocation()
+        }
     }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
@@ -417,6 +501,24 @@ fun MosqueScreen(
                             }
                             if (locationError != null) {
                                 Text(locationError!!, fontSize = 11.sp, fontFamily = font, color = Color(0xFFFDE68A))
+                            }
+                            if (gpsDisabledWarning) {
+                                TextButton(
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        L10n.tr(lang, "⚙ ডিভাইস লোকেশন (GPS) চালু করুন", "⚙ Turn On Device Location (GPS)"),
+                                        fontSize = 11.sp,
+                                        fontFamily = font,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFFDE68A)
+                                    )
+                                }
                             }
                             if (!isOnline) {
                                 Text(

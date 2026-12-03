@@ -170,7 +170,7 @@ fun HadithScreen() {
                                     fontSize = 19.sp,
                                     fontFamily = Amiri,
                                     color = appColors.primary,
-                                    textAlign = TextAlign.End,
+                                    textAlign = TextAlign.Right,
                                     style = TextStyle(textDirection = TextDirection.Rtl),
                                     modifier = Modifier.fillMaxWidth(),
                                     lineHeight = 32.sp
@@ -244,12 +244,6 @@ fun HadithBookCard(book: HadithBook, onClick: () -> Unit) {
                     fontFamily = font,
                     color = appColors.text
                 )
-                Text(
-                    if (lang == Lang.EN) book.nameAr else book.nameEn,
-                    fontSize = 12.sp,
-                    fontFamily = if (lang == Lang.EN) Amiri else font,
-                    color = appColors.primary
-                )
                 if (lang == Lang.BN) {
                     Text(book.authorBn, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary, modifier = Modifier.padding(top = 2.dp))
                 }
@@ -314,7 +308,6 @@ fun HadithBookScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(if (lang == Lang.EN) book.nameEn else book.nameBn, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
-                Text(if (lang == Lang.EN) book.nameAr else book.nameEn, fontSize = 12.sp, fontFamily = if (lang == Lang.EN) Amiri else font, color = appColors.textSecondary)
             }
         }
 
@@ -486,9 +479,6 @@ fun HadithBookScreen(
                                 color = appColors.text,
                                 lineHeight = 19.sp
                             )
-                            if (lang == Lang.BN && chapter.nameEn.isNotBlank()) {
-                                Text(chapter.nameEn, fontSize = 11.sp, color = appColors.textSecondary)
-                            }
                             if (chapter.hadithRange.isNotBlank()) {
                                 Text(
                                     L10n.tr(lang, "হাদিস: ${chapter.hadithRange}", "Hadiths: ${chapter.hadithRange}"),
@@ -730,7 +720,7 @@ fun HadithCard(
                     fontSize = arabicSize.sp,
                     fontFamily = Amiri,
                     color = appColors.primary,
-                    textAlign = TextAlign.End,
+                    textAlign = TextAlign.Right,
                     style = TextStyle(textDirection = TextDirection.Rtl),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     lineHeight = (arabicSize * 1.6f).sp

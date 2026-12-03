@@ -297,7 +297,8 @@ fun SurahDetailScreen(
                     fontFamily = Amiri,
                     color = colors.primary,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(textDirection = TextDirection.Rtl)
                 )
             }
         }
@@ -490,7 +491,7 @@ fun VerseCard(
             color = colors.text,
             fontSize = arabicSize.sp,
             fontFamily = Amiri,
-            textAlign = TextAlign.End,
+            textAlign = TextAlign.Right,
             style = TextStyle(textDirection = TextDirection.Rtl),
             lineHeight = (arabicSize * 1.65f).sp,
             modifier = Modifier.fillMaxWidth()

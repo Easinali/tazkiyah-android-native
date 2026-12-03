@@ -29,7 +29,7 @@ class FeatureAndLocalizationTest {
         val duasArray = JSONObject(duasFile.readText(Charsets.UTF_8)).getJSONArray("duas")
         val enObj = JSONObject(enFile.readText(Charsets.UTF_8))
 
-        assertTrue("English Dua JSON must have at least 110 entries", enObj.length() >= 110)
+        assertTrue("English Dua JSON must have at least 125 entries", enObj.length() >= 125)
         for (i in 0 until duasArray.length()) {
             val id = duasArray.getJSONObject(i).getString("id")
             assertTrue("Missing English translation for dua $id", enObj.has(id))
@@ -41,7 +41,7 @@ class FeatureAndLocalizationTest {
     @Test
     fun testMosqueSearchAndBilingualDistanceFormatting() {
         val mosques = MosquesRepository.getMosques(null)
-        assertTrue("Verified default mosques must be loaded", mosques.size >= 5)
+        assertTrue("Verified default mosques must be loaded (12)", mosques.size >= 12)
 
         val baitulResults = mosques.filter { MosquesRepository.matchesSearch(it, "Baitul") }
         assertEquals(1, baitulResults.size)
@@ -53,8 +53,8 @@ class FeatureAndLocalizationTest {
         val areaResults = mosques.filter { MosquesRepository.matchesSearch(it, "ধানমন্ডি") }
         assertTrue(areaResults.any { it.areaBn.contains("ধানমন্ডি") })
 
-        val outsideDhakaResults = mosques.filter { MosquesRepository.matchesSearch(it, "Sylhet Mosque") }
-        assertTrue(outsideDhakaResults.isEmpty())
+        val sylhetResults = mosques.filter { MosquesRepository.matchesSearch(it, "Sylhet Mosque") }
+        assertTrue(sylhetResults.any { it.areaEn.contains("Sylhet") })
 
         val emptyResults = mosques.filter { MosquesRepository.matchesSearch(it, "NonExistentMosqueXYZ") }
         assertTrue(emptyResults.isEmpty())

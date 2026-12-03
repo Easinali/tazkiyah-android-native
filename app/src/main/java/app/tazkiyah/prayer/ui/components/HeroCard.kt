@@ -12,8 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.local.L10n
@@ -34,11 +37,23 @@ fun HeroCard(
     val current = nextPrayerInfo?.currentActivePrayer
     val next = nextPrayerInfo?.nextPrayer
 
+    // Deep-to-light diagonal gradient matching Salah_Timer HeroCard
+    val heroGradient = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFF0A3327),
+            colors.primaryDark,
+            colors.primary,
+            Color(0xFF228468)
+        ),
+        start = Offset(0f, 0f),
+        end = Offset(1000f, 1000f)
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(colors.primary)
+            .background(heroGradient)
             .padding(16.dp)
     ) {
         Row(
@@ -62,23 +77,25 @@ fun HeroCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color.White.copy(alpha = 0.15f))
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.End
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)
                     ) {
+                        Text(
+                            text = L10n.tr(lang, "চলমান ওয়াক্ত", "Current Waqt"),
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontFamily = font,
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.End
+                        )
                         Icon(
                             imageVector = Icons.Filled.Brightness5,
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.9f),
                             modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = L10n.tr(lang, "চলমান ওয়াক্ত", "Current Waqt"),
-                            color = Color.White.copy(alpha = 0.8f),
-                            fontFamily = font,
-                            fontSize = 11.sp
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
@@ -89,7 +106,8 @@ fun HeroCard(
                         color = Color.White,
                         fontFamily = font,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        textAlign = TextAlign.End
                     )
                 }
 
@@ -97,24 +115,26 @@ fun HeroCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.Black.copy(alpha = 0.2f))
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .background(Color.Black.copy(alpha = 0.22f))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.End
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)
                     ) {
+                        Text(
+                            text = L10n.tr(lang, "পরবর্তী ওয়াক্ত", "Next Waqt"),
+                            color = Color(0xFFFDE68A),
+                            fontFamily = font,
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.End
+                        )
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
                             tint = Color(0xFFFDE68A),
                             modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = L10n.tr(lang, "পরবর্তী ওয়াক্ত", "Next Waqt"),
-                            color = Color(0xFFFDE68A),
-                            fontFamily = font,
-                            fontSize = 11.sp
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
@@ -125,7 +145,8 @@ fun HeroCard(
                         color = Color.White,
                         fontFamily = font,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        textAlign = TextAlign.End
                     )
                 }
             }

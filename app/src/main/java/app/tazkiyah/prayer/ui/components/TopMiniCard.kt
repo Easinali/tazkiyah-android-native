@@ -81,9 +81,16 @@ fun TopMiniCard(
                     fontSize = 13.sp
                 )
                 Text(
-                    text = if (lang == Lang.EN) "${dateInfo.banglaEn} • ${dateInfo.hijriEn}" else "${dateInfo.bangla} • ${dateInfo.hijri}",
+                    text = if (lang == Lang.EN) dateInfo.banglaEn else dateInfo.bangla,
                     color = colors.textSecondary,
                     fontFamily = font,
+                    fontSize = 11.sp
+                )
+                Text(
+                    text = if (lang == Lang.EN) dateInfo.hijriEn else dateInfo.hijri,
+                    color = colors.primary,
+                    fontFamily = font,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 11.sp
                 )
             }

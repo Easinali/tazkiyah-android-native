@@ -117,7 +117,7 @@ fun RamadanCountdownCard(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CountdownBox(
                 value = fmtNum(ramadanInfo.daysRemaining),
@@ -127,7 +127,7 @@ fun RamadanCountdownCard(
             )
             CountdownBox(
                 value = fmtNum(ramadanInfo.hoursRemaining),
-                label = L10n.tr(lang, "ঘণ্টা", "Hours"),
+                label = L10n.tr(lang, "ঘণ্টা", "Hrs"),
                 font = font,
                 modifier = Modifier.weight(1f)
             )
@@ -162,25 +162,21 @@ private fun CountdownBox(
     font: androidx.compose.ui.text.font.FontFamily,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    Row(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(Color.White.copy(alpha = 0.14f))
-            .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = value,
+            text = "$value $label",
             color = Color.White,
             fontFamily = font,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp
-        )
-        Text(
-            text = label,
-            color = Color(0xFFFDE68A),
-            fontFamily = font,
-            fontSize = 11.sp
+            fontSize = 14.sp,
+            maxLines = 1
         )
     }
 }
