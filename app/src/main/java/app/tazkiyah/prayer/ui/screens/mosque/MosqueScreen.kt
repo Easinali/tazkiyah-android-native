@@ -45,12 +45,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.location.LocationHelper
 import app.tazkiyah.prayer.data.model.District
 import app.tazkiyah.prayer.data.model.JamaatTimes
 import app.tazkiyah.prayer.data.model.Mosque
@@ -62,6 +64,44 @@ import app.tazkiyah.prayer.ui.theme.uiFont
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+private fun openMosqueDirections(context: Context, mosque: Mosque, lang: Lang) {
+    val hasCoords = mosque.lat != 0.0 || mosque.lng != 0.0
+    val destLabel = Uri.encode("${mosque.nameEn.ifBlank { mosque.nameBn }}, ${mosque.areaEn.ifBlank { mosque.areaBn }}")
+    val dirUrl = if (hasCoords) {
+        "https://www.google.com/maps/dir/?api=1&destination=${mosque.lat},${mosque.lng}"
+    } else {
+        "https://www.google.com/maps/dir/?api=1&destination=$destLabel"
+    }
+
+    val candidates = buildList {
+        add(Intent(Intent.ACTION_VIEW, Uri.parse(dirUrl)).apply {
+            setPackage("com.google.android.apps.maps")
+        })
+        if (hasCoords) {
+            add(Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${mosque.lat},${mosque.lng}")))
+            add(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${mosque.lat},${mosque.lng}?q=${mosque.lat},${mosque.lng}(${Uri.encode(mosque.nameEn.ifBlank { mosque.nameBn })})")))
+        } else {
+            add(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$destLabel")))
+        }
+        add(Intent(Intent.ACTION_VIEW, Uri.parse(dirUrl)))
+    }
+
+    for (intent in candidates) {
+        try {
+            context.startActivity(intent)
+            return
+        } catch (_: Exception) {
+        }
+    }
+    Toast.makeText(
+        context,
+        L10n.tr(lang, "ম্যাপস অ্যাপ পাওয়া যায়নি", "Maps app unavailable"),
+        Toast.LENGTH_SHORT
+    ).show()
+}
 
 enum class MosqueFilter { ALL, WOMEN, WUDU, PARKING, WHEELCHAIR }
 
@@ -76,10 +116,10 @@ fun MosqueScreen(
     district: District = DistrictsRepository.defaultDistrict,
     onOpenDistrictModal: () -> Unit = {}
 ) {
-    val context = LocalContext.current
     val appColors = LocalAppColors.current
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
+    val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
     var selectedMosque by remember { mutableStateOf<Mosque?>(null) }
@@ -753,6 +793,7 @@ fun MosqueCard(
     val appColors = LocalAppColors.current
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
+    val context = LocalContext.current
     val name = if (lang != Lang.BN && mosque.nameEn.isNotBlank()) mosque.nameEn else mosque.nameBn
     val area = if (lang != Lang.BN && mosque.areaEn.isNotBlank()) mosque.areaEn else mosque.areaBn
     val jummah = if (lang == Lang.BN) mosque.jamaatTimes.jummah else SolarCalculationEngine.toEnDigits(mosque.jamaatTimes.jummah)
@@ -819,12 +860,32 @@ fun MosqueCard(
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = appColors.primary,
-                modifier = Modifier.size(18.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(appColors.primary.copy(alpha = 0.12f))
+                        .clickable { openMosqueDirections(context, mosque, lang) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Directions,
+                        contentDescription = L10n.tr(lang, "মানচিত্রে দিকনির্দেশনা", "Directions"),
+                        tint = appColors.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = appColors.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
@@ -957,24 +1018,7 @@ fun MosqueDetailScreen(
 
             item {
                 Button(
-                    onClick = {
-                        val uri = Uri.parse("geo:${mosque.lat},${mosque.lng}?q=${mosque.lat},${mosque.lng}(${Uri.encode(mosque.nameEn.ifBlank { mosque.nameBn })})")
-                        val intent = Intent(Intent.ACTION_VIEW, uri)
-                        try {
-                            context.startActivity(intent)
-                        } catch (_: Exception) {
-                            try {
-                                val webUri = Uri.parse("https://maps.google.com/?q=${mosque.lat},${mosque.lng}")
-                                context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
-                            } catch (_: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    L10n.tr(lang, "ম্যাপস অ্যাপ পাওয়া যায়নি", "Maps app unavailable"),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
-                    },
+                    onClick = { openMosqueDirections(context, mosque, lang) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -999,12 +1043,56 @@ fun AddMosqueModal(
     val appColors = LocalAppColors.current
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     BackHandler { onDismiss() }
 
     var nameBn by remember { mutableStateOf(mosqueToEdit?.nameBn ?: "") }
     var areaBn by remember { mutableStateOf(mosqueToEdit?.areaBn ?: "") }
     var type by remember { mutableStateOf(mosqueToEdit?.type ?: "জামে মসজিদ") }
     var capacity by remember { mutableStateOf(mosqueToEdit?.capacity ?: "১,০০০ মুসল্লি") }
+    var latText by remember { mutableStateOf(mosqueToEdit?.lat?.takeIf { it != 0.0 }?.toString() ?: "") }
+    var lngText by remember { mutableStateOf(mosqueToEdit?.lng?.takeIf { it != 0.0 }?.toString() ?: "") }
+    var isDetectingGps by remember { mutableStateOf(false) }
+
+    fun fetchCurrentGps() {
+        isDetectingGps = true
+        scope.launch {
+            val loc = LocationHelper.getCurrentLocation(context)
+            isDetectingGps = false
+            if (loc != null) {
+                latText = String.format(Locale.US, "%.5f", loc.latitude)
+                lngText = String.format(Locale.US, "%.5f", loc.longitude)
+                Toast.makeText(
+                    context,
+                    L10n.tr(lang, "জিপিএস লোকেশন পাওয়া গেছে", "GPS location detected"),
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    context,
+                    L10n.tr(lang, "জিপিএস লোকেশন পাওয়া যায়নি; হাতে লিখে দিন", "GPS unavailable; enter coordinates manually"),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    val gpsPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { perms ->
+        val granted = perms[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            perms[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            fetchCurrentGps()
+        } else {
+            Toast.makeText(
+                context,
+                L10n.tr(lang, "লোকেশন পারমিশন প্রয়োজন", "Location permission required"),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     var fajr by remember { mutableStateOf(mosqueToEdit?.jamaatTimes?.fajr ?: "৫:৩০") }
     var dhuhr by remember { mutableStateOf(mosqueToEdit?.jamaatTimes?.dhuhr ?: "১:১৫") }
@@ -1069,6 +1157,103 @@ fun AddMosqueModal(
                 singleLine = true
             )
 
+            // Mosque Coordinates (GPS or Manual)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = appColors.surface)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            L10n.tr(lang, "লোকেশন (জিপিএস / হাতে লিখুন)", "Location (GPS / Manual)"),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = font,
+                            color = appColors.primary
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                val fineGranted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                val coarseGranted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (fineGranted || coarseGranted) {
+                                    fetchCurrentGps()
+                                } else {
+                                    gpsPermissionLauncher.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        )
+                                    )
+                                }
+                            },
+                            enabled = !isDetectingGps,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            if (isDetectingGps) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = appColors.primary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.MyLocation,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                    tint = appColors.primary
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                L10n.tr(lang, "জিপিএস", "Use GPS"),
+                                fontSize = 11.sp,
+                                fontFamily = font,
+                                fontWeight = FontWeight.SemiBold,
+                                color = appColors.primary
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = latText,
+                            onValueChange = { latText = it },
+                            label = { Text(L10n.tr(lang, "অক্ষাংশ (Lat)", "Latitude"), fontSize = 11.sp, fontFamily = font) },
+                            placeholder = { Text("23.7297", fontSize = 12.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = lngText,
+                            onValueChange = { lngText = it },
+                            label = { Text(L10n.tr(lang, "দ্রাঘিমাংশ (Lng)", "Longitude"), fontSize = 11.sp, fontFamily = font) },
+                            placeholder = { Text("90.4125", fontSize = 12.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            singleLine = true
+                        )
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = capacity,
                 onValueChange = { capacity = it },
@@ -1116,15 +1301,17 @@ fun AddMosqueModal(
                 onClick = {
                     if (nameBn.isNotBlank() && areaBn.isNotBlank()) {
                         val newId = mosqueToEdit?.id ?: (System.currentTimeMillis() % 100000).toInt()
+                        val parsedLat = latText.trim().toDoubleOrNull() ?: (mosqueToEdit?.lat ?: 0.0)
+                        val parsedLng = lngText.trim().toDoubleOrNull() ?: (mosqueToEdit?.lng ?: 0.0)
                         val mosque = Mosque(
                             id = newId,
                             nameBn = nameBn.trim(),
                             nameEn = mosqueToEdit?.nameEn ?: nameBn.trim(),
                             areaBn = areaBn.trim(),
                             areaEn = mosqueToEdit?.areaEn ?: areaBn.trim(),
-                            distance = mosqueToEdit?.distance ?: "কাছেই",
-                            lat = mosqueToEdit?.lat ?: 23.7297,
-                            lng = mosqueToEdit?.lng ?: 90.4125,
+                            distance = mosqueToEdit?.distance ?: L10n.tr(lang, "কাছেই", "Nearby"),
+                            lat = parsedLat,
+                            lng = parsedLng,
                             capacity = capacity.trim().ifBlank { "১,০০০ মুসল্লি" },
                             type = type.trim().ifBlank { "জামে মসজিদ" },
                             hasWomenSpace = hasWomen,

@@ -4,12 +4,17 @@ import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
 
-enum class Lang(val code: String, val nativeName: String, val shortBadge: String) {
-    BN("bn", "বাংলা", "বাংলা"),
-    EN("en", "English", "EN"),
-    HI("hi", "हिन्दी", "हिन्दी"),
-    UR("ur", "اردو", "اردو"),
-    FA("fa", "فارسی", "فارسی")
+enum class Lang(
+    val code: String,
+    val nativeName: String,
+    val shortBadge: String,
+    val flag: String
+) {
+    BN("bn", "বাংলা", "বাংলা", "🇧🇩"),
+    EN("en", "English", "EN", "🇬🇧"),
+    HI("hi", "हिन्दी", "हिन्दी", "🇮🇳"),
+    UR("ur", "اردو", "اردو", "🇵🇰"),
+    FA("fa", "فارسی", "فارسی", "🇮🇷")
 }
 
 object LanguageManager {

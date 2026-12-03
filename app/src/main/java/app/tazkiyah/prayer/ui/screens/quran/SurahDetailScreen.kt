@@ -40,7 +40,9 @@ import app.tazkiyah.prayer.data.repository.QuranVerseRepository
 import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.QuranFont
 import app.tazkiyah.prayer.ui.theme.uiFont
+import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -81,6 +83,8 @@ fun SurahDetailScreen(
     var isPlaying by remember { mutableStateOf(false) }
     var isAudioBuffering by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
+    val prefs = remember { context.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE) }
+    var quranFont by remember { mutableStateOf(QuranFont.fromId(prefs.getString("quran_arabic_font", null))) }
 
     val mediaPlayer = remember {
         MediaPlayer().apply {
@@ -282,6 +286,50 @@ fun SurahDetailScreen(
             }
         }
 
+        // Arabic Quran Script / Font Selector (Amiri, IndoPak, Uthmani)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.surface)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = L10n.tr(lang, "আরবি ফন্ট:", "Script:"),
+                fontSize = 11.sp,
+                fontFamily = font,
+                color = colors.textSecondary,
+                fontWeight = FontWeight.Medium
+            )
+            QuranFont.entries.forEach { option ->
+                val selected = quranFont == option
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (selected) colors.primary else colors.surface2)
+                        .border(
+                            width = 1.dp,
+                            color = if (selected) colors.primary else colors.border,
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        .clickable {
+                            quranFont = option
+                            prefs.edit().putString("quran_arabic_font", option.id).apply()
+                        }
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = L10n.tr(lang, option.labelBn, option.labelEn),
+                        fontSize = 11.sp,
+                        fontFamily = font,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) Color.White else colors.text
+                    )
+                }
+            }
+        }
+
         if (surah.number != 9) {
             Box(
                 modifier = Modifier
@@ -296,7 +344,7 @@ fun SurahDetailScreen(
                 Text(
                     text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
                     fontSize = 22.sp,
-                    fontFamily = Amiri,
+                    fontFamily = quranFont.fontFamily,
                     color = colors.primary,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -352,6 +400,7 @@ fun SurahDetailScreen(
                             verse = verse,
                             surah = surah,
                             arabicSize = arabicFontSize,
+                            arabicFont = quranFont.fontFamily,
                             context = context
                         )
                     }
@@ -419,6 +468,7 @@ fun VerseCard(
     verse: Verse,
     surah: Surah,
     arabicSize: Float = 24f,
+    arabicFont: FontFamily = Amiri,
     context: Context,
     modifier: Modifier = Modifier
 ) {
@@ -494,7 +544,7 @@ fun VerseCard(
             text = verse.ar,
             color = colors.text,
             fontSize = arabicSize.sp,
-            fontFamily = Amiri,
+            fontFamily = arabicFont,
             textAlign = TextAlign.Right,
             style = TextStyle(textDirection = TextDirection.Rtl),
             lineHeight = (arabicSize * 1.65f).sp,

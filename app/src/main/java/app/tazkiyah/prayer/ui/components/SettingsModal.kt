@@ -141,7 +141,7 @@ fun SettingsModal(
 
                     Lang.entries.forEach { langOption ->
                         ThemeOptionRow(
-                            title = langOption.nativeName,
+                            title = "${langOption.flag}  ${langOption.nativeName}",
                             isSelected = currentLanguage == langOption,
                             icon = if (langOption == Lang.BN) Icons.AutoMirrored.Filled.MenuBook else Icons.Filled.Language,
                             onClick = { onLanguageChange(langOption) },

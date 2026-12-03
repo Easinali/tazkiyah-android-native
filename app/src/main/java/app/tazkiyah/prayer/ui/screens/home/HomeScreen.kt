@@ -156,7 +156,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = language.shortBadge,
+                            text = "${language.flag} ${language.shortBadge}",
                             color = colors.primary,
                             fontFamily = font,
                             fontWeight = FontWeight.Bold,
@@ -174,7 +174,7 @@ fun HomeScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = langOption.nativeName,
+                                        text = "${langOption.flag}  ${langOption.nativeName}",
                                         color = if (isSelected) colors.primary else colors.text,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         fontSize = 14.sp

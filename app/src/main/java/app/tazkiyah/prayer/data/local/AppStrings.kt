@@ -118,7 +118,11 @@ object AppStrings {
         "Login" to Multi("लॉगिन", "لاگ ان", "ورود"),
         "Developer Info" to Multi("डेवलपर जानकारी", "ڈویلپر کی معلومات", "اطلاعات توسعه‌دهنده"),
         "Monthly Prayer Calendar" to Multi("मासिक नमाज़ कैलेंडर", "ماہانہ نماز کیلنڈر", "تقویم ماهانه نماز"),
-        "App Settings & Theme" to Multi("सेटिंग्स और थीम", "سیٹنگز اور تھیم", "تنظیمات و تم")
+        "App Settings & Theme" to Multi("सेटिंग्स और थीम", "سیٹنگز اور تھیم", "تنظیمات و تم"),
+        "Script:" to Multi("फ़ॉन्ट:", "رسم الخط:", "خط:"),
+        "Amiri" to Multi("अमीरी", "امیری", "امیری"),
+        "IndoPak" to Multi("इंडोपाक", "انڈوپاک", "اندوپاک"),
+        "Uthmani" to Multi("उस्मानी", "عثمانی", "عثمانی")
     )
 
     fun forEn(enKey: String, lang: Lang): String? {

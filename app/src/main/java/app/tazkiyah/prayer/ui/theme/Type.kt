@@ -21,6 +21,31 @@ val Amiri = FontFamily(
     Font(R.font.amiri_bold, FontWeight.Bold)
 )
 
+val IndoPak = FontFamily(
+    Font(R.font.indopak_regular, FontWeight.Normal),
+    Font(R.font.indopak_regular, FontWeight.Bold)
+)
+
+val Uthmani = FontFamily(
+    Font(R.font.uthmani_regular, FontWeight.Normal),
+    Font(R.font.uthmani_regular, FontWeight.Bold)
+)
+
+enum class QuranFont(
+    val id: String,
+    val labelBn: String,
+    val labelEn: String,
+    val fontFamily: FontFamily
+) {
+    AMIRI("amiri", "আমিরি", "Amiri", Amiri),
+    INDOPAK("indopak", "ইন্দোপাক", "IndoPak", IndoPak),
+    UTHMANI("uthmani", "উসমানি", "Uthmani", Uthmani);
+
+    companion object {
+        fun fromId(id: String?): QuranFont = entries.find { it.id == id } ?: AMIRI
+    }
+}
+
 fun uiFont(lang: Lang): FontFamily = if (lang == Lang.BN) HindSiliguri else FontFamily.SansSerif
 
 val TazkiyahTypography = Typography(
