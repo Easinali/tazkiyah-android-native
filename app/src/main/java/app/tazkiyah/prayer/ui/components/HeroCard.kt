@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,16 +39,15 @@ fun HeroCard(
     val current = nextPrayerInfo?.currentActivePrayer
     val next = nextPrayerInfo?.nextPrayer
 
-    // Deep-to-light diagonal gradient matching Salah_Timer HeroCard
+    // Noticeably lighter diagonal gradient that adapts cleanly across all 3 themes
     val heroGradient = Brush.linearGradient(
         colors = listOf(
-            Color(0xFF0A3327),
-            colors.primaryDark,
-            colors.primary,
-            Color(0xFF228468)
+            lerp(colors.primaryDark, colors.primary, 0.45f),
+            lerp(colors.primary, Color.White, 0.14f),
+            lerp(colors.primary, Color.White, 0.30f)
         ),
         start = Offset(0f, 0f),
-        end = Offset(1000f, 1000f)
+        end = Offset(900f, 900f)
     )
 
     Box(

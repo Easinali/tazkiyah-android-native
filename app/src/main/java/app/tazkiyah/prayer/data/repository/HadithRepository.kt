@@ -148,7 +148,8 @@ object HadithRepository {
 
         try {
             val targetSection = chapter.sectionNo
-            val edition = if (lang == Lang.EN && book.engEdition.isNotBlank()) book.engEdition else book.apiEdition
+            val useEnglish = lang != Lang.BN && book.engEdition.isNotBlank()
+            val edition = if (useEnglish) book.engEdition else book.apiEdition
             val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/sections/$targetSection.min.json"
             val primaryJson = httpGet(primaryUrl) ?: throw Exception("Failed to download Hadiths")
             val primaryRoot = JSONObject(primaryJson)
@@ -171,11 +172,35 @@ object HadithRepository {
                 } catch (_: Exception) {}
             }
 
+            // If primary Bengali edition has blank entries, lazily fetch English fallback
+            var enFallbackMap: Map<Int, String>? = null
+            fun getEnFallback(): Map<Int, String> {
+                enFallbackMap?.let { return it }
+                val map = mutableMapOf<Int, String>()
+                if (!useEnglish && book.engEdition.isNotBlank()) {
+                    try {
+                        val enUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.engEdition}/sections/$targetSection.min.json"
+                        val enJson = httpGet(enUrl)
+                        if (enJson != null) {
+                            val enArray = JSONObject(enJson).optJSONArray("hadiths") ?: JSONArray()
+                            for (i in 0 until enArray.length()) {
+                                val eItem = enArray.getJSONObject(i)
+                                val num = eItem.optInt("hadithnumber", -1)
+                                val txt = eItem.optString("text", "").trim()
+                                if (num != -1 && txt.isNotBlank()) map[num] = txt
+                            }
+                        }
+                    } catch (_: Exception) {}
+                }
+                enFallbackMap = map
+                return map
+            }
+
             val resultList = mutableListOf<HadithItem>()
             for (i in 0 until hadithsArray.length()) {
                 val item = hadithsArray.getJSONObject(i)
                 val hadithNum = item.getInt("hadithnumber")
-                val rawText = item.optString("text", "")
+                val rawText = item.optString("text", "").trim()
 
                 var narratorBn = ""
                 var narratorEn = ""
@@ -194,9 +219,17 @@ object HadithRepository {
                     }
                 }
 
-                val arabicText = arMap[hadithNum] ?: ""
-                val grade = item.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.EN) "Sahih" else "সহীহ")
-                    ?: if (lang == Lang.EN) "Sahih" else "সহীহ"
+                val arabicText = (arMap[hadithNum] ?: "").trim()
+                val primaryBody = body.ifBlank { rawText }
+                val fallbackEn = if (primaryBody.isBlank() && lang == Lang.BN) getEnFallback()[hadithNum].orEmpty() else ""
+
+                // Skip completely empty placeholder entries (no Arabic and no translation)
+                if (arabicText.isBlank() && primaryBody.isBlank() && fallbackEn.isBlank()) {
+                    continue
+                }
+
+                val grade = item.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.BN) "সহীহ" else "Sahih")
+                    ?: if (lang == Lang.BN) "সহীহ" else "Sahih"
 
                 resultList.add(
                     HadithItem(
@@ -207,8 +240,8 @@ object HadithRepository {
                         narratorBn = narratorBn,
                         narratorEn = narratorEn,
                         ar = arabicText,
-                        bn = if (lang == Lang.BN) body.ifBlank { rawText } else "",
-                        en = if (lang == Lang.EN) body.ifBlank { rawText } else "",
+                        bn = if (lang == Lang.BN) primaryBody else "",
+                        en = if (lang != Lang.BN) primaryBody else fallbackEn,
                         grade = grade,
                         referenceBn = "${book.nameBn}: $hadithNum, অধ্যায়: ${chapter.chapterNo}",
                         referenceEn = "${book.nameEn}: $hadithNum, Chapter: ${chapter.chapterNo}"
@@ -243,7 +276,8 @@ object HadithRepository {
         if (local != null && (lang == Lang.BN || local.en.isNotBlank())) return@withContext Result.success(local)
 
         try {
-            val edition = if (lang == Lang.EN && book.engEdition.isNotBlank()) book.engEdition else book.apiEdition
+            val useEnglish = lang != Lang.BN && book.engEdition.isNotBlank()
+            val edition = if (useEnglish) book.engEdition else book.apiEdition
             val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/$hadithNumber.min.json"
             val primaryJson = httpGet(primaryUrl) ?: throw Exception("Failed to fetch hadith #$hadithNumber")
             val primaryRoot = JSONObject(primaryJson)
@@ -287,9 +321,9 @@ object HadithRepository {
                 narratorEn = narratorEn,
                 ar = arText,
                 bn = if (lang == Lang.BN) body.ifBlank { text } else "",
-                en = if (lang == Lang.EN) body.ifBlank { text } else "",
-                grade = hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.EN) "Sahih" else "সহীহ")
-                    ?: if (lang == Lang.EN) "Sahih" else "সহীহ",
+                en = if (lang != Lang.BN) body.ifBlank { text } else "",
+                grade = hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.BN) "সহীহ" else "Sahih")
+                    ?: if (lang == Lang.BN) "সহীহ" else "Sahih",
                 referenceBn = "${book.nameBn}: $hadithNumber",
                 referenceEn = "${book.nameEn}: $hadithNumber"
             )

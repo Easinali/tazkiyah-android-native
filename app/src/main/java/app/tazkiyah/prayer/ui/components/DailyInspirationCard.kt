@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +31,7 @@ import app.tazkiyah.prayer.data.model.DailyInspiration
 import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
+import app.tazkiyah.prayer.ui.theme.QuranFont
 import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
@@ -41,6 +43,11 @@ fun DailyInspirationCard(
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
     val context = LocalContext.current
+    val quranFont = remember(lang) {
+        val id = context.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE)
+            .getString("quran_arabic_font", null)
+        QuranFont.fromId(id)
+    }
 
     val ayahTrans = if (lang == Lang.BN) inspiration.ayah.bn else inspiration.ayah.en
     val ayahSurah = if (lang == Lang.BN) inspiration.ayah.surah else inspiration.ayah.surahEn
@@ -103,7 +110,7 @@ fun DailyInspirationCard(
                 text = inspiration.ayah.ar,
                 color = colors.text,
                 fontSize = 19.sp,
-                fontFamily = Amiri,
+                fontFamily = quranFont.fontFamily,
                 textAlign = TextAlign.Right,
                 style = TextStyle(textDirection = TextDirection.Rtl),
                 lineHeight = 32.sp,

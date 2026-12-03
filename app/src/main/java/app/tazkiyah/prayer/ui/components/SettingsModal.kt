@@ -1,5 +1,6 @@
 package app.tazkiyah.prayer.ui.components
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +26,7 @@ import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
+import app.tazkiyah.prayer.ui.theme.QuranFont
 import app.tazkiyah.prayer.ui.theme.uiFont
 
 @Composable
@@ -43,6 +45,8 @@ fun SettingsModal(
     var selectedMadhhabIsHanafi by remember { mutableStateOf(true) }
     var quranFontSize by remember { mutableFloatStateOf(24f) }
     var hijriOffset by remember { mutableIntStateOf(0) }
+    val prefs = remember { context.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE) }
+    var selectedQuranFont by remember { mutableStateOf(QuranFont.fromId(prefs.getString("quran_arabic_font", null))) }
 
     Column(
         modifier = Modifier
@@ -208,6 +212,48 @@ fun SettingsModal(
                         colors = SliderDefaults.colors(thumbColor = appColors.primary, activeTrackColor = appColors.primary),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        L10n.tr(currentLanguage, "কুরআন আরবি ফন্ট", "Quran Arabic Font"),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = font,
+                        color = appColors.text
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuranFont.entries.forEach { option ->
+                            val isSelected = selectedQuranFont == option
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isSelected) appColors.primary else appColors.surface2)
+                                    .border(
+                                        1.dp,
+                                        if (isSelected) appColors.primary else appColors.border,
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .clickable {
+                                        selectedQuranFont = option
+                                        prefs.edit().putString("quran_arabic_font", option.id).apply()
+                                    }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = L10n.tr(currentLanguage, option.labelBn, option.labelEn),
+                                    fontSize = 12.sp,
+                                    fontFamily = font,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) androidx.compose.ui.graphics.Color.White else appColors.text
+                                )
+                            }
+                        }
+                    }
                 }
             }
 

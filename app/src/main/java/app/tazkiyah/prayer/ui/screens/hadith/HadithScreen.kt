@@ -699,7 +699,7 @@ fun HadithCard(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        L10n.tr(lang, "হাদিস নং ${item.hadithNumber}", "Hadith #${item.hadithNumber}"),
+                        "${L10n.tr(lang, "হাদিস নং", "Hadith #")} ${item.hadithNumber}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = font,
