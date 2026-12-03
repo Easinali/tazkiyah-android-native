@@ -1057,25 +1057,35 @@ fun AddMosqueModal(
 
     fun fetchCurrentGps() {
         isDetectingGps = true
-        scope.launch {
-            val loc = LocationHelper.getCurrentLocation(context)
-            isDetectingGps = false
-            if (loc != null) {
-                latText = String.format(Locale.US, "%.5f", loc.latitude)
-                lngText = String.format(Locale.US, "%.5f", loc.longitude)
+        LocationHelper.fetchCurrentCoordinates(
+            context = context,
+            onSuccess = { lat, lng ->
+                isDetectingGps = false
+                latText = String.format(Locale.US, "%.5f", lat)
+                lngText = String.format(Locale.US, "%.5f", lng)
                 Toast.makeText(
                     context,
                     L10n.tr(lang, "জিপিএস লোকেশন পাওয়া গেছে", "GPS location detected"),
                     Toast.LENGTH_SHORT
                 ).show()
-            } else {
+            },
+            onGpsDisabled = {
+                isDetectingGps = false
+                Toast.makeText(
+                    context,
+                    L10n.tr(lang, "ডিভাইসের লোকেশন (GPS) চালু করুন", "Please enable device Location (GPS)"),
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            onFailure = {
+                isDetectingGps = false
                 Toast.makeText(
                     context,
                     L10n.tr(lang, "জিপিএস লোকেশন পাওয়া যায়নি; হাতে লিখে দিন", "GPS unavailable; enter coordinates manually"),
                     Toast.LENGTH_SHORT
                 ).show()
             }
-        }
+        )
     }
 
     val gpsPermissionLauncher = rememberLauncherForActivityResult(
