@@ -955,8 +955,10 @@ fun MosqueDetailScreen(
                     colors = CardDefaults.cardColors(containerColor = appColors.surface)
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        InfoRow(L10n.tr(lang, "মসজিদের ধরন", "Type"), mosque.type, appColors, font)
-                        InfoRow(L10n.tr(lang, "ধারণক্ষমতা", "Capacity"), formatTime(mosque.capacity), appColors, font)
+                        val displayType = if (lang == Lang.BN) mosque.type else mosque.type.replace("জামে মসজিদ", L10n.tr(lang, "জামে মসজিদ", "Jame Mosque"))
+                        val displayCap = if (lang == Lang.BN) mosque.capacity else formatTime(mosque.capacity).replace("মুসল্লি", L10n.tr(lang, "মুসল্লি", "worshippers"))
+                        InfoRow(L10n.tr(lang, "মসজিদের ধরন", "Type"), displayType, appColors, font)
+                        InfoRow(L10n.tr(lang, "ধারণক্ষমতা", "Capacity"), displayCap, appColors, font)
                         InfoRow(L10n.tr(lang, "এলাকা", "Area"), area, appColors, font)
                         InfoRow(L10n.tr(lang, "দূরত্ব", "Distance"), computedDistance, appColors, font)
                     }

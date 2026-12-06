@@ -39,15 +39,15 @@ fun HeroCard(
     val current = nextPrayerInfo?.currentActivePrayer
     val next = nextPrayerInfo?.nextPrayer
 
-    // Noticeably lighter diagonal gradient that adapts cleanly across all 3 themes
+    // High-contrast diagonal gradient (deep emerald/crimson to bright light tint)
     val heroGradient = Brush.linearGradient(
         colors = listOf(
-            lerp(colors.primaryDark, colors.primary, 0.45f),
-            lerp(colors.primary, Color.White, 0.14f),
-            lerp(colors.primary, Color.White, 0.30f)
+            lerp(colors.primaryDark, Color.Black, 0.28f),
+            colors.primary,
+            lerp(colors.primary, Color.White, 0.42f)
         ),
         start = Offset(0f, 0f),
-        end = Offset(900f, 900f)
+        end = Offset(950f, 850f)
     )
 
     Box(

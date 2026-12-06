@@ -264,7 +264,7 @@ fun HadithBookCard(book: HadithBook, onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    if (lang == Lang.EN) book.nameEn else book.nameBn,
+                    if (lang == Lang.BN) book.nameBn else L10n.tr(lang, book.nameBn, book.nameEn),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = font,
@@ -275,12 +275,12 @@ fun HadithBookCard(book: HadithBook, onClick: () -> Unit) {
                 }
                 Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BookChip(
-                        if (lang == Lang.EN) "${book.totalHadiths} Hadiths" else "${book.totalHadithsBn} হাদিস",
+                        if (lang == Lang.BN) "${book.totalHadithsBn} হাদিস" else "${book.totalHadiths} ${L10n.tr(lang, "হাদিস", "Hadiths")}",
                         appColors,
                         font
                     )
                     BookChip(
-                        if (lang == Lang.EN) "${book.totalChapters} Chapters" else "${book.totalChaptersBn} অধ্যায়",
+                        if (lang == Lang.BN) "${book.totalChaptersBn} অধ্যায়" else "${book.totalChapters} ${L10n.tr(lang, "অধ্যায়", "Chapters")}",
                         appColors,
                         font
                     )

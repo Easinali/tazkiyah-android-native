@@ -138,6 +138,12 @@ class FeatureAndLocalizationTest {
             assertTrue("Missing asset $name", file != null && file.exists())
             val content = file!!.readText(Charsets.UTF_8)
             assertFalse("Found U+FFFD replacement char in $name", content.contains('\uFFFD'))
+            if (name == "quran_bundled.json") {
+                val arr = org.json.JSONArray(content)
+                assertEquals(114, arr.length())
+                val surah2Ayah1 = arr.getJSONObject(1).getJSONArray("verses").getJSONObject(0).getString("ar")
+                assertFalse("Surah 2 Ayah 1 should not repeat Bismillah", surah2Ayah1.startsWith("بِسْمِ"))
+            }
         }
     }
 }
