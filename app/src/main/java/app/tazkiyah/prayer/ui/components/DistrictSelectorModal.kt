@@ -70,7 +70,7 @@ fun DistrictSelectorModal(
                     val name = if (lang == Lang.BN) nearest.nameBn else nearest.nameEn
                     Toast.makeText(
                         context,
-                        L10n.tr(lang, "জিপিএস লোকেশন: $name", "GPS Location: $name"),
+                        "${L10n.tr(lang, "জিপিএস লোকেশন:", "GPS Location:")} $name",
                         Toast.LENGTH_SHORT
                     ).show()
                     onSelect(nearest)

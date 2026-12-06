@@ -115,12 +115,8 @@ object NotificationHelper {
         if (!hasNotificationPermission(context)) return
         ensureChannels(context)
 
-        val title = L10n.tr(lang, "$prayerName সালাতের ওয়াক্ত শুরু হয়েছে!", "$prayerName Prayer Time Started!")
-        val body = L10n.tr(
-            lang,
-            "$districtName জেলায় এখন $prayerName সালাতের সময় ($timeStr)।",
-            "It is now $prayerName ($timeStr) in $districtName."
-        )
+        val title = "$prayerName ${L10n.tr(lang, "সালাতের ওয়াক্ত শুরু হয়েছে!", "Prayer Time Started!")}"
+        val body = "$districtName • $prayerName ($timeStr)"
 
         val tapIntent = PendingIntent.getActivity(
             context,

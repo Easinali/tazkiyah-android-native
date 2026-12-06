@@ -102,9 +102,16 @@ fun TazkiyahTheme(
         }
     }
 
+    val layoutDirection = if (language == Lang.UR || language == Lang.FA) {
+        androidx.compose.ui.unit.LayoutDirection.Rtl
+    } else {
+        androidx.compose.ui.unit.LayoutDirection.Ltr
+    }
+
     androidx.compose.runtime.CompositionLocalProvider(
         LocalAppColors provides customColors,
-        LocalAppLanguage provides language
+        LocalAppLanguage provides language,
+        androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection
     ) {
         MaterialTheme(
             typography = TazkiyahTypography,

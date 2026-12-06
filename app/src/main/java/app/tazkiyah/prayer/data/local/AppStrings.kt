@@ -296,8 +296,14 @@ object AppStrings {
         "Jummah:" to Multi("जुमा:", "جمعہ:", "جمعه:"),
         "Dhuhr:" to Multi("ज़ुहर:", "ظہر:", "ظهر:"),
         "Next Waqt:" to Multi("अगला वक़्त:", "اگلا وقت:", "وقت بعدی:"),
+        "GPS Location:" to Multi("GPS लोकेशन:", "GPS لوکیشن:", "موقعیت GPS:"),
+        "Browse Chapters" to Multi("अध्याय ब्राउज़ करें", "ابواب دیکھیں", "مرور ابواب"),
+        "Hadiths:" to Multi("हदीस:", "احادیث:", "احادیث:"),
+        "Prayer Time Started!" to Multi("नमाज़ का वक़्त शुरू हो गया!", "نماز کا وقت شروع ہو گیا!", "وقت نماز فرا رسید!"),
         "Offline mode: translation loads when online; showing Arabic & offline Bengali." to Multi("ऑफ़लाइन मोड: अनुवाद ऑनलाइन होने पर लोड होगा; अरबी और ऑफ़लाइन बंगाली दिखाई जा रही है।", "آف لائن موڈ: ترجمہ آن لائن ہونے پر لوڈ ہوگا؛ عربی اور آف لائن بنگالی دکھائی جا رہی ہے۔", "حالت آفلاین: ترجمه با اینترنت بارگذاری می‌شود؛ عربی و بنگالی آفلاین نمایش داده می‌شود.")
     )
+
+    fun allKeys(): Set<String> = map.keys
 
     fun forEn(enKey: String, lang: Lang): String? {
         val m = map[enKey] ?: return null

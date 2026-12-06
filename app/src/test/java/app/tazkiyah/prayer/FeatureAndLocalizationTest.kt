@@ -101,4 +101,43 @@ class FeatureAndLocalizationTest {
         assertTrue(ramadan.daysRemaining >= 0)
         assertTrue(ramadan.expectedDateBn.isNotBlank() && ramadan.expectedDateEn.isNotBlank())
     }
+
+    @Test
+    fun testFiveLanguageCompleteness() {
+        assertEquals(listOf("bn", "en", "hi", "ur", "fa"), Lang.entries.map { it.code })
+        val keys = AppStrings.allKeys()
+        assertTrue("Expected at least 120 localized keys", keys.size >= 120)
+        for (key in keys) {
+            for (lang in listOf(Lang.HI, Lang.UR, Lang.FA)) {
+                val translated = AppStrings.forEn(key, lang)
+                assertTrue("Missing $lang translation for '$key'", !translated.isNullOrBlank())
+            }
+        }
+        val prayers = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+        for (p in prayers) {
+            for (lang in Lang.entries) {
+                val label = AppStrings.prayerName(p.lowercase(), lang, p, p)
+                assertTrue("Blank prayer name for $p in $lang", label.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun testBundledAssetsUtf8Integrity() {
+        val assetNames = listOf(
+            "quran_bundled.json",
+            "hadiths_bundled.json",
+            "duas_bundled.json",
+            "dua_translations_en.json"
+        )
+        for (name in assetNames) {
+            val file = listOf(
+                File("app/src/main/assets/$name"),
+                File("src/main/assets/$name")
+            ).firstOrNull { it.exists() }
+            assertTrue("Missing asset $name", file != null && file.exists())
+            val content = file!!.readText(Charsets.UTF_8)
+            assertFalse("Found U+FFFD replacement char in $name", content.contains('\uFFFD'))
+        }
+    }
 }

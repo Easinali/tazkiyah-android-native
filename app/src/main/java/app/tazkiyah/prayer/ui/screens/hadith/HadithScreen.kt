@@ -460,7 +460,7 @@ fun HadithBookScreen(
 
             item {
                 Text(
-                    L10n.tr(lang, "সকল অধ্যায় ব্রাউজ করুন (${chapters.size}টি অধ্যায়)", "Browse Chapters (${chapters.size} Chapters)"),
+                    "${L10n.tr(lang, "সকল অধ্যায় ব্রাউজ করুন", "Browse Chapters")} (${chapters.size} ${L10n.tr(lang, "অধ্যায়", "Chapters")})",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = font,
@@ -507,7 +507,7 @@ fun HadithBookScreen(
                             )
                             if (chapter.hadithRange.isNotBlank()) {
                                 Text(
-                                    L10n.tr(lang, "হাদিস: ${chapter.hadithRange}", "Hadiths: ${chapter.hadithRange}"),
+                                    "${L10n.tr(lang, "হাদিস:", "Hadiths:")} ${chapter.hadithRange}",
                                     fontSize = 11.sp,
                                     fontFamily = font,
                                     color = appColors.primary

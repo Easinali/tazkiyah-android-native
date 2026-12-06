@@ -91,7 +91,11 @@ class MainActivity : ComponentActivity() {
                             (context as? android.app.Activity)?.finish()
                         } else {
                             lastBackPressTime = now
-                            val exitMsg = if (uiState.language == Lang.EN) "Press back again to exit" else "অ্যাপ বন্ধ করতে আবার ব্যাক চাপুন"
+                            val exitMsg = app.tazkiyah.prayer.data.local.L10n.tr(
+                                uiState.language,
+                                "অ্যাপ বন্ধ করতে আবার ব্যাক চাপুন",
+                                "Press back again to exit"
+                            )
                             Toast.makeText(context, exitMsg, Toast.LENGTH_SHORT).show()
                         }
                     }
