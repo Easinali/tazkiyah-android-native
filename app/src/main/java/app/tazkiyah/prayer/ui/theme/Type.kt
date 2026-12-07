@@ -46,7 +46,28 @@ enum class QuranFont(
     }
 }
 
-fun uiFont(lang: Lang): FontFamily = if (lang == Lang.BN) HindSiliguri else FontFamily.SansSerif
+val NotoSansDevanagari = FontFamily(
+    Font(R.font.noto_sans_devanagari_regular, FontWeight.Normal),
+    Font(R.font.noto_sans_devanagari_medium, FontWeight.Medium),
+    Font(R.font.noto_sans_devanagari_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_sans_devanagari_bold, FontWeight.Bold)
+)
+
+val NotoNastaliqUrdu = FontFamily(
+    Font(R.font.noto_nastaliq_urdu_regular, FontWeight.Normal),
+    Font(R.font.noto_nastaliq_urdu_medium, FontWeight.Medium),
+    Font(R.font.noto_nastaliq_urdu_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_nastaliq_urdu_bold, FontWeight.Bold)
+)
+
+// Each language gets a font that actually contains its script.
+fun uiFont(lang: Lang): FontFamily = when (lang) {
+    Lang.BN -> HindSiliguri
+    Lang.HI -> NotoSansDevanagari
+    Lang.UR -> NotoNastaliqUrdu
+    Lang.FA -> Amiri
+    Lang.EN -> FontFamily.SansSerif
+}
 
 val TazkiyahTypography = Typography(
     headlineLarge = TextStyle(
