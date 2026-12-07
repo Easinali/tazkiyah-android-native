@@ -273,6 +273,9 @@ private fun RowScope.TableCell(text: String, weight: Float, color: Color, font: 
     )
 }
 
+private fun String.htmlEscape(): String =
+    replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
 private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>, lang: Lang): String {
     val sb = StringBuilder()
     val subtitle = L10n.tr(lang, "প্রস্তুতকারক: তাযকিয়াহ (Tazkiyah) ইসলামিক অ্যাপ", "Prepared by: Tazkiyah Islamic Companion App")
@@ -282,7 +285,7 @@ private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>, lang: La
         <html>
         <head>
             <meta charset="utf-8"/>
-            <title>$title</title>
+            <title>${title.htmlEscape()}</title>
             <style>
                 body { font-family: sans-serif; margin: 20px; color: #193a33; }
                 h2 { text-align: center; color: #17654f; margin-bottom: 4px; }
@@ -295,7 +298,7 @@ private fun buildPrintableHtml(title: String, rows: List<DayPrayerRow>, lang: La
             </style>
         </head>
         <body>
-            <h2>$title</h2>
+            <h2>${title.htmlEscape()}</h2>
             <p>$subtitle</p>
             <table>
                 <thead>

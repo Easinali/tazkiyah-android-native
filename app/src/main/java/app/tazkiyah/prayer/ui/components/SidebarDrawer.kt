@@ -179,9 +179,9 @@ fun SidebarDrawer(
                             .background(appColors.primary),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (userAccount != null && userAccount!!.name.isNotBlank()) {
+                        if ((userAccount?.name ?: "").isNotBlank()) {
                             Text(
-                                userAccount!!.name.first().uppercase(),
+                                (userAccount?.name ?: "").first().uppercase(),
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 17.sp,
@@ -431,13 +431,13 @@ fun SidebarDrawer(
             text = {
                 if (userAccount != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("${L10n.tr(lang, "নাম:", "Name:")} ${userAccount!!.name}", fontFamily = font, fontSize = 13.sp, color = appColors.text)
-                        Text("${L10n.tr(lang, "পরিচিতি:", "ID:")} ${userAccount!!.identifier}", fontFamily = font, fontSize = 13.sp, color = appColors.textSecondary)
-                        Text("${L10n.tr(lang, "যোগদান:", "Joined:")} ${userAccount!!.joinedDate}", fontFamily = font, fontSize = 12.sp, color = appColors.textSecondary)
+                        Text("${L10n.tr(lang, "নাম:", "Name:")} ${userAccount?.name}", fontFamily = font, fontSize = 13.sp, color = appColors.text)
+                        Text("${L10n.tr(lang, "পরিচিতি:", "ID:")} ${userAccount?.identifier}", fontFamily = font, fontSize = 13.sp, color = appColors.textSecondary)
+                        Text("${L10n.tr(lang, "যোগদান:", "Joined:")} ${userAccount?.joinedDate}", fontFamily = font, fontSize = 12.sp, color = appColors.textSecondary)
                         Text(
                             L10n.tr(
                                 lang,
-                                "আপনার জেলা, ভাষা, থিম ও যুক্ত করা মসজিদগুলো ডিভাইসে সুরক্ষিতভাবে সংরক্ষিত আছে।",
+                                "আপনার জেলা, ভাষা, থিম ও যুক্ত করা মসজিদগুলো শুধু এই ডিভাইসেই সংরক্ষিত আছে।",
                                 "Your district, language, theme, and saved mosques are stored locally on your device."
                             ),
                             fontFamily = font,
@@ -446,7 +446,7 @@ fun SidebarDrawer(
                         )
                         OutlinedButton(
                             onClick = {
-                                val prefsSummary = buildBackupSummary(context, userAccount!!)
+                                val prefsSummary = buildBackupSummary(context, userAccount ?: return@OutlinedButton)
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, prefsSummary)

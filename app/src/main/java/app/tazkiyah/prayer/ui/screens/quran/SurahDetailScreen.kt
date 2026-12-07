@@ -87,7 +87,8 @@ fun SurahDetailScreen(
     val prefs = remember { context.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE) }
     var quranFont by remember { mutableStateOf(QuranFont.fromId(prefs.getString("quran_arabic_font", null))) }
 
-    val mediaPlayer = remember {
+    // Keyed on surah number: a released MediaPlayer must not be reused for the next surah.
+    val mediaPlayer = remember(surah.number) {
         MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
