@@ -5,36 +5,47 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.model.District
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
 import app.tazkiyah.prayer.ui.theme.uiFont
+import app.tazkiyah.prayer.ui.theme.uiLineHeight
+import java.util.Locale
 import kotlin.math.*
 
 @Composable
@@ -43,6 +54,7 @@ fun QiblaScreen(district: District?, onBack: () -> Unit) {
     val lang = LocalAppLanguage.current
     val font = uiFont(lang)
     val context = LocalContext.current
+    BackHandler { onBack() }
 
     var deviceHeading by remember { mutableFloatStateOf(0f) }
     var hasCompass by remember { mutableStateOf(false) }
@@ -102,31 +114,70 @@ fun QiblaScreen(district: District?, onBack: () -> Unit) {
         label = "needleAngle"
     )
 
+    val formattedBearing = remember(qiblaAngle, lang) {
+        val raw = String.format(Locale.US, "%.1f", qiblaAngle)
+        if (lang == Lang.BN) SolarCalculationEngine.toBnNumber(raw) else raw
+    }
+
+    val directionSubtitle = remember(qiblaAngle, lang) {
+        qiblaDirectionHint(qiblaAngle, lang)
+    }
+
+    val locationText = remember(district, lang) {
+        val city = if (lang == Lang.BN) (district?.nameBn ?: "ঢাকা") else (district?.nameEn ?: "Dhaka")
+        val country = L10n.tr(lang, "বাংলাদেশ", "Bangladesh")
+        "$city, $country"
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(appColors.bg)
     ) {
+        // Header matching reference screenshot
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(appColors.surface)
                 .padding(horizontal = 8.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = appColors.text)
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = L10n.tr(lang, "পিছনে", "Back"),
+                    tint = appColors.text
+                )
             }
-            Text(
-                L10n.tr(lang, "কিবলা কম্পাস", "Qibla Compass"),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = font,
-                color = appColors.text,
-                modifier = Modifier.weight(1f)
-            )
-            if (isAligned) {
-                Text(L10n.tr(lang, "✓ সংযুক্ত!", "✓ Aligned!"), fontSize = 13.sp, fontFamily = font, color = appColors.primary, fontWeight = FontWeight.Bold)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = L10n.tr(lang, "কিবলা", "Qibla"),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.text
+                )
+                Text(
+                    text = L10n.tr(lang, "কাবার দিকে মুখ করুন", "Face towards the Kaaba"),
+                    fontSize = 12.sp,
+                    fontFamily = font,
+                    color = appColors.textSecondary
+                )
+            }
+            IconButton(
+                onClick = {
+                    manualOffset = 0f
+                    Toast.makeText(
+                        context,
+                        L10n.tr(lang, "কম্পাস ক্যালিব্রেশন রিসেট করা হয়েছে", "Compass calibration reset"),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = L10n.tr(lang, "রিসেট", "Reset"),
+                    tint = appColors.textSecondary
+                )
             }
         }
 
@@ -134,108 +185,204 @@ fun QiblaScreen(district: District?, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = appColors.surface)
+            // Centered Location Line
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(L10n.tr(lang, "বর্তমান অবস্থান", "Current Location"), fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text(
-                            if (lang == Lang.BN) (district?.nameBn ?: "ঢাকা") else (district?.nameEn ?: "Dhaka"),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = font,
-                            color = appColors.text
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(L10n.tr(lang, "কিবলার দিক", "Qibla Bearing"), fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text("${qiblaAngle.toInt()}°", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.primary)
-                    }
-                }
+                Icon(
+                    imageVector = Icons.Filled.LocationOn,
+                    contentDescription = null,
+                    tint = appColors.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = locationText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = font,
+                    color = appColors.primary
+                )
             }
 
+            // Minimalist Circular Compass Dial with Two-Tone Needle
             Box(
-                modifier = Modifier
-                    .size(300.dp)
-                    .background(appColors.surface, CircleShape),
+                modifier = Modifier.size(268.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Canvas(modifier = Modifier.size(280.dp)) {
-                    drawCompassRose(this, appColors.primary, appColors.textSecondary)
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawReferenceCompassDial(
+                        drawScope = this,
+                        primaryColor = appColors.primary,
+                        surfaceColor = appColors.surface,
+                        secondaryColor = appColors.textSecondary
+                    )
                     rotate(animatedAngle) {
-                        drawLine(
-                            color = Color(0xFF17654F),
-                            start = Offset(size.width / 2, size.height / 2),
-                            end = Offset(size.width / 2, size.height * 0.12f),
-                            strokeWidth = 8f
-                        )
-                        drawLine(
-                            color = Color.Gray,
-                            start = Offset(size.width / 2, size.height / 2),
-                            end = Offset(size.width / 2, size.height * 0.88f),
-                            strokeWidth = 6f
-                        )
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val frontTipY = size.height * 0.14f
+                        val backTipY = size.height * 0.86f
+                        val halfWidth = size.width * 0.068f
+                        val shoulderY = cy - size.height * 0.045f
+                        val backShoulderY = cy + size.height * 0.045f
+
+                        // Front pointer (Qibla direction)
+                        val frontPath = Path().apply {
+                            moveTo(cx, frontTipY)
+                            lineTo(cx + halfWidth, backShoulderY)
+                            lineTo(cx, cy + size.height * 0.015f)
+                            lineTo(cx - halfWidth, backShoulderY)
+                            close()
+                        }
+                        drawPath(frontPath, color = appColors.primary)
+
+                        // Tail pointer
+                        val tailPath = Path().apply {
+                            moveTo(cx, backTipY)
+                            lineTo(cx + halfWidth * 0.65f, shoulderY)
+                            lineTo(cx, cy)
+                            lineTo(cx - halfWidth * 0.65f, shoulderY)
+                            close()
+                        }
+                        drawPath(tailPath, color = appColors.primary.copy(alpha = 0.22f))
                     }
-                    drawCircle(Color(0xFFFFA500), radius = 14f, center = Offset(size.width / 2, size.height / 2))
-                    drawCircle(Color.White, radius = 7f, center = Offset(size.width / 2, size.height / 2))
+
+                    // Center pivot dot
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    drawCircle(color = appColors.primary, radius = 14.dp.toPx(), center = center)
+                    drawCircle(color = appColors.surface, radius = 9.dp.toPx(), center = center)
                 }
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 8.dp)
-                        .background(appColors.primary.copy(0.1f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                // Cardinal Directions inside the ring
+                val nLabel = L10n.tr(lang, "উ", "N")
+                val eLabel = L10n.tr(lang, "পূ", "E")
+                val sLabel = L10n.tr(lang, "দ", "S")
+                val wLabel = L10n.tr(lang, "প", "W")
+
+                Text(
+                    text = nLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.textSecondary,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 34.dp)
+                )
+                Text(
+                    text = eLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.textSecondary,
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 36.dp)
+                )
+                Text(
+                    text = sLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.textSecondary,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp)
+                )
+                Text(
+                    text = wLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.textSecondary,
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 36.dp)
+                )
+            }
+
+            // Bearing Readout
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = L10n.tr(lang, "কিবলার দিক", "Qibla Direction"),
+                    fontSize = 13.sp,
+                    fontFamily = font,
+                    color = appColors.textSecondary
+                )
+                Text(
+                    text = "${formattedBearing}°",
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = font,
+                    color = appColors.primary
+                )
+                Text(
+                    text = if (isAligned) L10n.tr(lang, "✓ কিবলার দিকেই মুখ করা হয়েছে!", "✓ Facing Qibla!") else directionSubtitle,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = font,
+                    color = if (isAligned) appColors.primary else appColors.text,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            // Instruction Card (soft primary tint matching reference)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(appColors.primary.copy(alpha = 0.08f))
+                    .border(1.dp, appColors.primary.copy(alpha = 0.14f), RoundedCornerShape(16.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(L10n.tr(lang, "🕋 কিবলা", "🕋 Qibla"), fontSize = 11.sp, fontFamily = font, color = appColors.primary, fontWeight = FontWeight.Bold)
+                    Icon(
+                        imageVector = Icons.Filled.Explore,
+                        contentDescription = null,
+                        tint = appColors.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = L10n.tr(lang, "ফোনটি সমতল করে ধরুন", "Hold your phone flat"),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = font,
+                        color = appColors.text
+                    )
                 }
+                Text(
+                    text = L10n.tr(
+                        lang,
+                        "চুম্বক ও ধাতব বস্তু থেকে দূরে রাখুন।\nদিক ঠিক করতে ফোনটি কয়েকবার ৮-এর মতো ঘুরিয়ে নিন।",
+                        "Keep away from magnets and metal objects.\nMove your phone in a figure-8 motion to calibrate."
+                    ),
+                    fontSize = 12.sp,
+                    fontFamily = font,
+                    lineHeight = uiLineHeight(lang, 12f),
+                    color = appColors.textSecondary
+                )
             }
 
             if (!hasCompass) {
-                Card(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = appColors.surface)
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        L10n.tr(
+                        text = L10n.tr(
                             lang,
-                            "⚠️ কম্পাস সেন্সর সক্রিয় হচ্ছে... ডিভাইসটি আস্তে আস্তে ঘোরান।",
-                            "⚠️ Activating compass sensor... Slowly rotate your device."
+                            "নমুনা কম্পাস • ডিভাইসে ক্যালিব্রেশন প্রয়োজন",
+                            "Sample compass • Device calibration needed"
                         ),
-                        fontSize = 13.sp,
+                        fontSize = 11.sp,
                         fontFamily = font,
                         color = appColors.textSecondary,
-                        modifier = Modifier.padding(14.dp),
                         textAlign = TextAlign.Center
                     )
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = appColors.surface)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(L10n.tr(lang, "ম্যানুয়াল ক্যালিব্রেশন", "Manual Calibration"), fontSize = 12.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text("${activeHeading.toInt()}°", fontSize = 12.sp, fontFamily = font, color = appColors.primary, fontWeight = FontWeight.Bold)
-                    }
                     Slider(
                         value = manualOffset,
                         onValueChange = { manualOffset = it },
@@ -243,34 +390,31 @@ fun QiblaScreen(district: District?, onBack: () -> Unit) {
                         colors = SliderDefaults.colors(thumbColor = appColors.primary, activeTrackColor = appColors.primary),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(L10n.tr(lang, "0° (উ)", "0° (N)"), fontSize = 10.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text(L10n.tr(lang, "90° (পূ)", "90° (E)"), fontSize = 10.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text(L10n.tr(lang, "180° (দ)", "180° (S)"), fontSize = 10.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text(L10n.tr(lang, "270° (প)", "270° (W)"), fontSize = 10.sp, fontFamily = font, color = appColors.textSecondary)
-                    }
                 }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = appColors.surface2)
-            ) {
+            } else {
                 Text(
-                    L10n.tr(
-                        lang,
-                        "📡 সেন্সর ব্যবহার করে দিক নির্ণয় করা হচ্ছে। কাছে লোহা বা চুম্বক থাকলে নির্ভুলতা কমে যেতে পারে। ম্যানুয়াল স্লাইডার দিয়ে ক্যালিব্রেট করুন।",
-                        "📡 Using device sensors to detect direction. Keep away from metal or magnets for accuracy, or use the manual calibration slider."
-                    ),
+                    text = L10n.tr(lang, "✓ ডিভাইস কম্পাস সেন্সর সক্রিয়", "✓ Device compass sensor active"),
                     fontSize = 11.sp,
                     fontFamily = font,
                     color = appColors.textSecondary,
-                    modifier = Modifier.padding(12.dp),
-                    lineHeight = 16.sp
+                    textAlign = TextAlign.Center
                 )
             }
         }
+    }
+}
+
+private fun qiblaDirectionHint(angle: Float, lang: Lang): String {
+    return when {
+        angle in 247.5f..292.5f && angle > 270f -> L10n.tr(lang, "পশ্চিম থেকে সামান্য উত্তরে", "Slightly North of West")
+        angle in 247.5f..292.5f && angle < 270f -> L10n.tr(lang, "পশ্চিম থেকে সামান্য দক্ষিণে", "Slightly South of West")
+        angle in 292.5f..337.5f -> L10n.tr(lang, "উত্তর-পশ্চিম দিকে", "Towards North-West")
+        angle in 202.5f..247.5f -> L10n.tr(lang, "দক্ষিণ-পশ্চিম দিকে", "Towards South-West")
+        angle in 22.5f..67.5f -> L10n.tr(lang, "উত্তর-পূর্ব দিকে", "Towards North-East")
+        angle in 67.5f..112.5f -> L10n.tr(lang, "পূর্ব দিকে", "Towards East")
+        angle in 112.5f..157.5f -> L10n.tr(lang, "দক্ষিণ-পূর্ব দিকে", "Towards South-East")
+        angle in 157.5f..202.5f -> L10n.tr(lang, "দক্ষিণ দিকে", "Towards South")
+        else -> L10n.tr(lang, "উত্তর দিকে", "Towards North")
     }
 }
 
@@ -285,27 +429,60 @@ private fun calculateQiblaAngle(lat: Double, lng: Double): Float {
     return ((qibla + 360) % 360).toFloat()
 }
 
-private fun drawCompassRose(drawScope: DrawScope, primaryColor: Color, secondaryColor: Color) {
-    val cx = drawScope.size.width / 2
-    val cy = drawScope.size.height / 2
-    val radius = drawScope.size.width / 2 - 4f
+private fun drawReferenceCompassDial(
+    drawScope: DrawScope,
+    primaryColor: Color,
+    surfaceColor: Color,
+    secondaryColor: Color
+) {
+    val cx = drawScope.size.width / 2f
+    val cy = drawScope.size.height / 2f
+    val outerRadius = drawScope.size.width / 2f - 4f
+    val innerRadius = outerRadius * 0.80f
 
+    // Soft mint-tinted outer ring
     drawScope.drawCircle(
-        color = secondaryColor.copy(alpha = 0.1f),
-        radius = radius,
+        color = primaryColor.copy(alpha = 0.08f),
+        radius = outerRadius,
+        center = Offset(cx, cy)
+    )
+    drawScope.drawCircle(
+        color = primaryColor.copy(alpha = 0.22f),
+        radius = outerRadius,
         center = Offset(cx, cy),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f)
+        style = Stroke(width = 3f)
     )
 
-    for (i in 0 until 12) {
-        val angle = Math.toRadians((i * 30 - 90).toDouble())
-        val outerR = radius - 4f
-        val innerR = radius - (if (i % 3 == 0) 20f else 12f)
+    // Clean inner circle
+    drawScope.drawCircle(
+        color = surfaceColor,
+        radius = innerRadius,
+        center = Offset(cx, cy)
+    )
+    drawScope.drawCircle(
+        color = primaryColor.copy(alpha = 0.14f),
+        radius = innerRadius,
+        center = Offset(cx, cy),
+        style = Stroke(width = 2f)
+    )
+
+    // 24 radial tick marks around the perimeter
+    for (i in 0 until 24) {
+        val deg = i * 15.0 - 90.0
+        val rad = Math.toRadians(deg)
+        val isCardinal = i % 6 == 0
+        val isMedium = i % 2 == 0
+        val tickOuter = outerRadius - 6f
+        val tickInner = outerRadius - when {
+            isCardinal -> 24f
+            isMedium -> 18f
+            else -> 12f
+        }
         drawScope.drawLine(
-            color = secondaryColor.copy(alpha = 0.4f),
-            start = Offset((cx + innerR * cos(angle)).toFloat(), (cy + innerR * sin(angle)).toFloat()),
-            end = Offset((cx + outerR * cos(angle)).toFloat(), (cy + outerR * sin(angle)).toFloat()),
-            strokeWidth = if (i % 3 == 0) 3f else 1.5f
+            color = secondaryColor.copy(alpha = if (isCardinal) 0.55f else 0.28f),
+            start = Offset((cx + tickInner * cos(rad)).toFloat(), (cy + tickInner * sin(rad)).toFloat()),
+            end = Offset((cx + tickOuter * cos(rad)).toFloat(), (cy + tickOuter * sin(rad)).toFloat()),
+            strokeWidth = if (isCardinal) 3.5f else 2f
         )
     }
 }

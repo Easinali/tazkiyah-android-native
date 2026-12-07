@@ -340,7 +340,7 @@ fun SurahDetailScreen(
             }
         }
 
-        if (surah.number != 9) {
+        if (surah.number != 1 && surah.number != 9) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
