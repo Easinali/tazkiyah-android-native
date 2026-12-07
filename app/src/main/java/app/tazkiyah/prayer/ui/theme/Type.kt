@@ -69,6 +69,20 @@ fun uiFont(lang: Lang): FontFamily = when (lang) {
     Lang.EN -> FontFamily.SansSerif
 }
 
+// A fixed lineHeight that looks right for Bengali/English clips Urdu Nastaliq
+// script, whose letterforms stack and slope well above and below the baseline
+// (its own font metrics call for roughly 2.5x the type size, vs ~1.5x for
+// Hind Siliguri). Any paragraph that switches font with uiFont(lang) should
+// size its lineHeight with this helper instead of a plain ".sp" constant.
+fun uiLineHeight(lang: Lang, fontSizeSp: Float): androidx.compose.ui.unit.TextUnit {
+    val ratio = when (lang) {
+        Lang.UR -> 2.2f
+        Lang.FA -> 1.9f
+        else -> 1.5f
+    }
+    return (fontSizeSp * ratio).sp
+}
+
 val TazkiyahTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = HindSiliguri,

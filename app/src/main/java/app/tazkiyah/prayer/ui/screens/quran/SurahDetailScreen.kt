@@ -43,6 +43,7 @@ import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
 import app.tazkiyah.prayer.ui.theme.QuranFont
 import app.tazkiyah.prayer.ui.theme.uiFont
+import app.tazkiyah.prayer.ui.theme.uiLineHeight
 import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -567,7 +568,7 @@ fun VerseCard(
             color = colors.textSecondary,
             fontFamily = transFont,
             fontSize = 14.sp,
-            lineHeight = 22.sp
+            lineHeight = uiLineHeight(lang, 14f)
         )
     }
 }

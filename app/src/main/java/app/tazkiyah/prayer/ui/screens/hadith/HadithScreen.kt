@@ -49,7 +49,19 @@ import app.tazkiyah.prayer.ui.theme.Amiri
 import app.tazkiyah.prayer.ui.theme.LocalAppColors
 import app.tazkiyah.prayer.ui.theme.LocalAppLanguage
 import app.tazkiyah.prayer.ui.theme.uiFont
+import app.tazkiyah.prayer.ui.theme.uiLineHeight
+import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.launch
+
+// Hadith data currently has only Bengali and English text — no Hindi, Urdu or
+// Persian translation yet. When those three languages fall back to the
+// English sentence, showing it in the Urdu Nastaliq / Hindi Devanagari
+// display font looks stylistically mismatched, so the English fallback text
+// uses a neutral font instead. This only affects hadith content itself
+// (narrator, body, reference, chapter/book names); UI labels that do have
+// real translations keep using uiFont(lang).
+private fun hadithContentFont(lang: Lang, font: FontFamily): FontFamily =
+    if (lang == Lang.HI || lang == Lang.UR || lang == Lang.FA) FontFamily.SansSerif else font
 
 @Composable
 fun HadithScreen() {
@@ -207,11 +219,11 @@ fun HadithScreen() {
                                         featuredNarrator,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        fontFamily = font,
+                                        fontFamily = hadithContentFont(lang, font),
                                         color = appColors.textSecondary
                                     )
                                 }
-                                Text(featuredText, fontSize = 13.sp, fontFamily = font, color = appColors.text, lineHeight = 20.sp)
+                                Text(featuredText, fontSize = 13.sp, fontFamily = hadithContentFont(lang, font), color = appColors.text, lineHeight = uiLineHeight(lang, 13f))
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(featuredRef, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
                             }
@@ -352,9 +364,9 @@ fun HadithBookScreen(
                         Text(
                             if (lang == Lang.BN) (book.descriptionBn.ifBlank { book.description }) else "${book.nameEn} (${book.gradeEn})",
                             fontSize = 13.sp,
-                            fontFamily = font,
+                            fontFamily = hadithContentFont(lang, font),
                             color = appColors.text,
-                            lineHeight = 20.sp
+                            lineHeight = uiLineHeight(lang, 13f)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -501,9 +513,9 @@ fun HadithBookScreen(
                                 if (lang != Lang.BN && chapter.nameEn.isNotBlank()) chapter.nameEn else chapter.nameBn,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                fontFamily = font,
+                                fontFamily = hadithContentFont(lang, font),
                                 color = appColors.text,
-                                lineHeight = 19.sp
+                                lineHeight = uiLineHeight(lang, 14f)
                             )
                             if (chapter.hadithRange.isNotBlank()) {
                                 Text(
@@ -758,17 +770,17 @@ fun HadithCard(
                     narrator,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = font,
+                    fontFamily = hadithContentFont(lang, font),
                     color = appColors.textSecondary,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
 
-            Text(body, fontSize = 14.sp, fontFamily = font, color = appColors.text, lineHeight = 21.sp)
+            Text(body, fontSize = 14.sp, fontFamily = hadithContentFont(lang, font), color = appColors.text, lineHeight = uiLineHeight(lang, 14f))
 
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(ref, fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary)
+                Text(ref, fontSize = 11.sp, fontFamily = hadithContentFont(lang, font), color = appColors.textSecondary)
                 Text(item.grade, fontSize = 11.sp, fontFamily = font, fontWeight = FontWeight.Bold, color = appColors.primary)
             }
         }
