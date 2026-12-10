@@ -48,4 +48,32 @@ class QuranDataIntegrityTest {
             assertTrue("Last verse Bengali must not be blank in Surah ${surah.nameBn}", lastVerse.getString("bn").isNotBlank())
         }
     }
+
+    @Test
+    fun testFatihaHasSevenAyahsWithBismillahAsAyahOne() {
+        val file1 = File("src/main/assets/quran_bundled.json")
+        val file2 = File("app/src/main/assets/quran_bundled.json")
+        val assetFile = if (file1.exists()) file1 else file2
+        assertTrue("Bundled Quran JSON asset must exist", assetFile.exists())
+        val jsonArray = JSONArray(assetFile.readText(Charsets.UTF_8))
+
+        val fatiha = jsonArray.getJSONObject(0)
+        assertEquals(1, fatiha.getInt("number"))
+        assertEquals(7, fatiha.getInt("totalAyah"))
+        val verses = fatiha.getJSONArray("verses")
+        assertEquals(7, verses.length())
+        // Ayah 1 is Bismillah, Ayah 2 starts with Alhamdu — this is what
+        // SurahDetailScreen must display (it used to drop Ayah 1, showing 6).
+        assertTrue(verses.getJSONObject(0).getString("ar").contains("بِسْمِ"))
+        assertEquals(1, verses.getJSONObject(0).getInt("num"))
+        assertTrue(verses.getJSONObject(1).getString("ar").contains("ٱلْحَمْدُ"))
+        assertEquals(2, verses.getJSONObject(1).getInt("num"))
+        assertEquals(7, verses.getJSONObject(6).getInt("num"))
+
+        // No other surah stores Bismillah as a numbered verse: Surah 2
+        // starts with Alif-Lam-Mim, Surah 9 has no Bismillah at all.
+        assertTrue(jsonArray.getJSONObject(1).getJSONArray("verses").getJSONObject(0).getString("ar").contains("الٓمٓ"))
+        assertEquals(129, jsonArray.getJSONObject(8).getJSONArray("verses").length())
+        assertEquals(4, jsonArray.getJSONObject(111).getJSONArray("verses").length())
+    }
 }
