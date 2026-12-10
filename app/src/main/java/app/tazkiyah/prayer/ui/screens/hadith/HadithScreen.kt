@@ -63,6 +63,15 @@ import kotlinx.coroutines.launch
 private fun hadithContentFont(lang: Lang, font: FontFamily): FontFamily =
     if (lang == Lang.HI || lang == Lang.UR || lang == Lang.FA) FontFamily.SansSerif else font
 
+// The source API has Bengali, English and Urdu hadith text only (no Hindi or Persian).
+// A hadith whose text really is Urdu must use the Urdu (Nastaliq) font; any other text
+// shown under Hindi/Urdu/Persian is English and keeps the neutral font.
+private fun hadithTextLang(lang: Lang, textLang: String): Lang = when {
+    lang == Lang.BN -> Lang.BN
+    lang == Lang.UR && textLang == "ur" -> Lang.UR
+    else -> Lang.EN
+}
+
 @Composable
 fun HadithScreen() {
     val context = LocalContext.current
@@ -770,13 +779,14 @@ fun HadithCard(
                     narrator,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = hadithContentFont(lang, font),
+                    fontFamily = uiFont(hadithTextLang(lang, item.textLang)),
                     color = appColors.textSecondary,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
 
-            Text(body, fontSize = 14.sp, fontFamily = hadithContentFont(lang, font), color = appColors.text, lineHeight = uiLineHeight(lang, 14f))
+            val bodyLang = hadithTextLang(lang, item.textLang)
+            Text(body, fontSize = 14.sp, fontFamily = uiFont(bodyLang), color = appColors.text, lineHeight = uiLineHeight(bodyLang, 14f))
 
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

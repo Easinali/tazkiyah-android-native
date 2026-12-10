@@ -80,11 +80,14 @@ fun MonthlyCalendarScreen(
     val isCurrentRealMonth = todayCal.get(Calendar.YEAR) == currentYear && todayCal.get(Calendar.MONTH) == currentMonth
 
     val monthRows = remember(currentYear, currentMonth, district.id, lang) {
+        val calcMethod = app.tazkiyah.prayer.data.calculation.PrayerCalcMethod.fromId(
+            context.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE).getString("prayer_calc_method", null)
+        )
         val list = mutableListOf<DayPrayerRow>()
         val cal = Calendar.getInstance()
         for (day in 1..daysInMonth) {
             cal.set(currentYear, currentMonth, day)
-            val schedule = SolarCalculationEngine.calculatePrayerTimes(cal, district)
+            val schedule = SolarCalculationEngine.calculatePrayerTimes(cal, district, method = calcMethod)
             val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1
             val dayName = if (lang == Lang.BN) weekdaysBn.getOrElse(dayOfWeek) { "" } else weekdaysEn.getOrElse(dayOfWeek) { "" }
             val isToday = isCurrentRealMonth && todayCal.get(Calendar.DAY_OF_MONTH) == day

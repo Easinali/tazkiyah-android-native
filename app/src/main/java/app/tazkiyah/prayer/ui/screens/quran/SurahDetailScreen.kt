@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
+import app.tazkiyah.prayer.data.local.QuranProgressStore
 import app.tazkiyah.prayer.data.model.Surah
 import app.tazkiyah.prayer.data.model.Verse
 import app.tazkiyah.prayer.data.repository.QuranVerseRepository
@@ -68,6 +70,7 @@ private val FATIHA_EN = listOf(
 fun SurahDetailScreen(
     surah: Surah,
     onBack: () -> Unit,
+    initialAyah: Int = 1,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
@@ -76,6 +79,11 @@ fun SurahDetailScreen(
     val context = LocalContext.current
 
     BackHandler { onBack() }
+
+    val listState = rememberLazyListState()
+    var didInitialScroll by remember(surah.number) { mutableStateOf(false) }
+    // Reading the version makes bookmark / pin icons refresh after each toggle.
+    val progressVersion = QuranProgressStore.version
 
     var verses by remember { mutableStateOf<List<Verse>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -106,6 +114,26 @@ fun SurahDetailScreen(
                 if (mediaPlayer.isPlaying) mediaPlayer.stop()
                 mediaPlayer.release()
             } catch (_: Exception) {}
+        }
+    }
+
+    // Jump to the requested ayah (Continue reading / pinned / bookmark) once the verses are loaded.
+    LaunchedEffect(isLoading, verses.size) {
+        if (!isLoading && verses.isNotEmpty() && !didInitialScroll) {
+            if (initialAyah > 1) {
+                listState.scrollToItem((initialAyah - 1).coerceIn(0, verses.size - 1))
+            }
+            didInitialScroll = true
+        }
+    }
+
+    // Remember where the reader is: the first visible ayah becomes "last read".
+    val firstVisibleIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+    LaunchedEffect(firstVisibleIndex, didInitialScroll) {
+        if (didInitialScroll) {
+            verses.getOrNull(firstVisibleIndex)?.let { v ->
+                QuranProgressStore.setLastRead(context, QuranProgressStore.Position(surah.number, v.num))
+            }
         }
     }
 
@@ -401,17 +429,26 @@ fun SurahDetailScreen(
             }
             else -> {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, top = 6.dp, end = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(verses) { verse ->
+                        val position = QuranProgressStore.Position(surah.number, verse.num)
+                        // progressVersion is read so this row recomposes after a toggle.
+                        val bookmarked = progressVersion >= 0 && QuranProgressStore.isBookmarked(context, position)
+                        val pinned = progressVersion >= 0 && QuranProgressStore.isPinned(context, position)
                         VerseCard(
                             verse = verse,
                             surah = surah,
                             arabicSize = arabicFontSize,
                             arabicFont = quranFont.fontFamily,
-                            context = context
+                            context = context,
+                            isBookmarked = bookmarked,
+                            isPinned = pinned,
+                            onToggleBookmark = { QuranProgressStore.toggleBookmark(context, position) },
+                            onTogglePin = { QuranProgressStore.togglePinned(context, position) }
                         )
                     }
                 }
@@ -480,6 +517,10 @@ fun VerseCard(
     arabicSize: Float = 24f,
     arabicFont: FontFamily = Amiri,
     context: Context,
+    isBookmarked: Boolean = false,
+    isPinned: Boolean = false,
+    onToggleBookmark: () -> Unit = {},
+    onTogglePin: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppColors.current
@@ -518,6 +559,24 @@ fun VerseCard(
             }
 
             Row {
+                IconButton(onClick = onTogglePin, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        Icons.Filled.PushPin,
+                        contentDescription = L10n.tr(lang, "পিন করুন", "Pin"),
+                        tint = if (isPinned) colors.primary else colors.textSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
+                IconButton(onClick = onToggleBookmark, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                        contentDescription = L10n.tr(lang, "বুকমার্ক", "Bookmark"),
+                        tint = if (isBookmarked) colors.primary else colors.textSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
                 IconButton(
                     onClick = {
                         val surahRef = if (lang == Lang.BN) "সূরা ${surah.nameBn}: ${verse.num}" else "${surah.nameEn}: ${verse.num}"

@@ -57,6 +57,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Keep the whole Hadith library available offline: downloads run in the background
+        // (Wi-Fi only unless the user allows mobile data in Settings) and resume if interrupted.
+        app.tazkiyah.prayer.data.work.HadithPreloadWorker.schedule(applicationContext)
         enableEdgeToEdge()
         setContent {
             val homeViewModel: HomeViewModel = viewModel()
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
             val tabBackStack = remember { mutableStateListOf<AppTab>() }
             var modal by remember { mutableStateOf(ModalDestination.NONE) }
             var selectedSurah by remember { mutableStateOf<Surah?>(null) }
+            var selectedAyah by remember { mutableIntStateOf(1) }
             var showSidebar by remember { mutableStateOf(false) }
             var lastBackPressTime by remember { mutableLongStateOf(0L) }
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -148,6 +153,7 @@ class MainActivity : ComponentActivity() {
                             activeModal == ModalDestination.SURAH_DETAIL && selectedSurah != null -> {
                                 SurahDetailScreen(
                                     surah = selectedSurah!!,
+                                    initialAyah = selectedAyah,
                                     onBack = {
                                         selectedSurah = null
                                         modal = ModalDestination.NONE
@@ -169,6 +175,14 @@ class MainActivity : ComponentActivity() {
                                     currentLanguage = uiState.language,
                                     onLanguageChange = { lang ->
                                         homeViewModel.setLanguage(lang)
+                                    },
+                                    currentMadhhab = uiState.madhhab,
+                                    onMadhhabChange = { madhhab ->
+                                        homeViewModel.setMadhhab(madhhab)
+                                    },
+                                    currentCalcMethod = uiState.calcMethod,
+                                    onCalcMethodChange = { method ->
+                                        homeViewModel.setCalcMethod(method)
                                     },
                                     onDismiss = { modal = ModalDestination.NONE }
                                 )
@@ -232,6 +246,12 @@ class MainActivity : ComponentActivity() {
                                                     AppTab.QURAN -> QuranScreen(
                                                         onSurahClick = { surah ->
                                                             selectedSurah = surah
+                                                            selectedAyah = 1
+                                                            modal = ModalDestination.SURAH_DETAIL
+                                                        },
+                                                        onPositionClick = { surah, ayah ->
+                                                            selectedSurah = surah
+                                                            selectedAyah = ayah
                                                             modal = ModalDestination.SURAH_DETAIL
                                                         }
                                                     )

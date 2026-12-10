@@ -74,6 +74,7 @@ data class RamadanCountdownInfo(
     val daysRemaining: Int,
     val hoursRemaining: Int,
     val minutesRemaining: Int,
+    val secondsRemaining: Int = 0,
     val targetHijriYear: Int,
     val expectedDateBn: String,
     val expectedDateEn: String

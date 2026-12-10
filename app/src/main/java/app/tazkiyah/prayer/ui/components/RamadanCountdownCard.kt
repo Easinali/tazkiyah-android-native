@@ -117,7 +117,7 @@ fun RamadanCountdownCard(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             CountdownBox(
                 value = fmtNum(ramadanInfo.daysRemaining),
@@ -134,6 +134,12 @@ fun RamadanCountdownCard(
             CountdownBox(
                 value = fmtNum(ramadanInfo.minutesRemaining),
                 label = L10n.tr(lang, "মিনিট", "Mins"),
+                font = font,
+                modifier = Modifier.weight(1f)
+            )
+            CountdownBox(
+                value = fmtNum(ramadanInfo.secondsRemaining),
+                label = L10n.tr(lang, "সেকেন্ড", "Secs"),
                 font = font,
                 modifier = Modifier.weight(1f)
             )
@@ -158,20 +164,30 @@ private fun CountdownBox(
     font: androidx.compose.ui.text.font.FontFamily,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    // Four boxes (days/hours/minutes/seconds) need a bit less padding and a
+    // smaller type size than the old three-box row so labels like "সেকেন্ড"
+    // still fit on one line on narrow screens.
+    Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(Color.White.copy(alpha = 0.14f))
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 2.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "$value $label",
+            text = value,
             color = Color.White,
             fontFamily = font,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
+            maxLines = 1
+        )
+        Text(
+            text = label,
+            color = Color.White.copy(alpha = 0.85f),
+            fontFamily = font,
+            fontWeight = FontWeight.Medium,
+            fontSize = 10.sp,
             maxLines = 1
         )
     }

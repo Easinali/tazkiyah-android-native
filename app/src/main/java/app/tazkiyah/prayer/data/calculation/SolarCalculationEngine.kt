@@ -4,6 +4,22 @@ import app.tazkiyah.prayer.data.model.*
 import java.util.*
 import kotlin.math.*
 
+// Both methods use the same Fajr/Isha solar angles (18°/18°, the angle set
+// published by the University of Islamic Sciences, Karachi) — that part of
+// the calculation does not change. "Islamic Foundation Bangladesh" additionally
+// applies the per-district correction-table minutes (District.offset) that
+// Bangladesh's government Islamic Foundation publishes in its official prayer
+// timetable to match local moon-sighting/committee adjustments; "Karachi"
+// applies none of those corrections, giving the plain astronomical result.
+enum class PrayerCalcMethod(val id: String) {
+    KARACHI("karachi"),
+    ISLAMIC_FOUNDATION_BD("ifb");
+
+    companion object {
+        fun fromId(id: String?): PrayerCalcMethod = entries.find { it.id == id } ?: ISLAMIC_FOUNDATION_BD
+    }
+}
+
 object SolarCalculationEngine {
 
     private val bnDigits = charArrayOf('০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯')
@@ -86,7 +102,8 @@ object SolarCalculationEngine {
         district: District,
         madhhab: String = "hanafi",
         fajrAngle: Double = 18.0,
-        ishaAngle: Double = 18.0
+        ishaAngle: Double = 18.0,
+        method: PrayerCalcMethod = PrayerCalcMethod.ISLAMIC_FOUNDATION_BD
     ): DayPrayerSchedule {
         val year = calendar.get(Calendar.YEAR)
         val month = calendar.get(Calendar.MONTH) + 1
@@ -136,7 +153,7 @@ object SolarCalculationEngine {
         var maghribMin = noon + sunriseHA + 2.0
         var ishaMin = noon + ishaHA
 
-        if (district.isBangladesh && district.offset != 0) {
+        if (method == PrayerCalcMethod.ISLAMIC_FOUNDATION_BD && district.isBangladesh && district.offset != 0) {
             val offset = district.offset.toDouble()
             fajrMin += offset
             sunriseMin += offset
@@ -502,21 +519,51 @@ object SolarCalculationEngine {
             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
         )
 
-        val hour = now.get(Calendar.HOUR_OF_DAY)
-        val min = now.get(Calendar.MINUTE)
-        val hoursLeftToday = (23 - hour).coerceAtLeast(0)
-        val minsLeftToday = (59 - min).coerceAtLeast(0)
+        // Real elapsed-time countdown (not just "hours left in today"): find the
+        // Gregorian midnight of the target Hijri date, then split the exact
+        // millisecond gap to "now" into days/hours/minutes/seconds so the UI
+        // can tick a true D:H:M:S clock instead of resetting hours/minutes
+        // every midnight regardless of how many days remain.
+        fun millisUntil(targetJd: Long): Long {
+            val (gY, gM, gD) = julianDayToGregorian(targetJd)
+            val target = (now.clone() as Calendar).apply {
+                set(Calendar.YEAR, gY)
+                set(Calendar.MONTH, gM - 1)
+                set(Calendar.DAY_OF_MONTH, gD)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            return (target.timeInMillis - now.timeInMillis).coerceAtLeast(0L)
+        }
+
+        fun splitMillis(totalMs: Long): Triple<Int, Int, Int> {
+            val totalSec = totalMs / 1000L
+            val h = ((totalSec % 86400L) / 3600L).toInt()
+            val m = ((totalSec % 3600L) / 60L).toInt()
+            val s = (totalSec % 60L).toInt()
+            return Triple(h, m, s)
+        }
 
         if (hMonth == 9) {
             val (gY, gM, gD) = julianDayToGregorian(hijriToJulianDay(hYear, 9, 1))
             val dateBn = "${toBnNumber(gD)} ${englishMonthsBn[(gM - 1).coerceIn(0, 11)]} ${toBnNumber(gY)}"
             val dateEn = "$gD ${englishMonthsEn[(gM - 1).coerceIn(0, 11)]} $gY"
+
+            // Currently in Ramadan: count down to Shawwal 1 (Eid-ul-Fitr).
+            val shawwalJd = hijriToJulianDay(hYear, 10, 1)
+            val msLeft = millisUntil(shawwalJd)
+            val daysLeft = (msLeft / 86400000L).toInt()
+            val (hoursLeft, minsLeft, secsLeft) = splitMillis(msLeft)
+
             return RamadanCountdownInfo(
                 isRamadanNow = true,
                 currentRamadanDay = hDay,
-                daysRemaining = (30 - hDay).coerceAtLeast(0),
-                hoursRemaining = hoursLeftToday,
-                minutesRemaining = minsLeftToday,
+                daysRemaining = daysLeft,
+                hoursRemaining = hoursLeft,
+                minutesRemaining = minsLeft,
+                secondsRemaining = secsLeft,
                 targetHijriYear = hYear,
                 expectedDateBn = dateBn,
                 expectedDateEn = dateEn
@@ -525,17 +572,21 @@ object SolarCalculationEngine {
 
         val targetYear = if (hMonth < 9) hYear else hYear + 1
         val ramadanStartJd = hijriToJulianDay(targetYear, 9, 1)
-        val daysDiff = (ramadanStartJd - todayJd - 1).toInt().coerceAtLeast(0)
         val (gY, gM, gD) = julianDayToGregorian(ramadanStartJd)
         val dateBn = "${toBnNumber(gD)} ${englishMonthsBn[(gM - 1).coerceIn(0, 11)]} ${toBnNumber(gY)}"
         val dateEn = "$gD ${englishMonthsEn[(gM - 1).coerceIn(0, 11)]} $gY"
 
+        val msLeft = millisUntil(ramadanStartJd)
+        val daysLeft = (msLeft / 86400000L).toInt()
+        val (hoursLeft, minsLeft, secsLeft) = splitMillis(msLeft)
+
         return RamadanCountdownInfo(
             isRamadanNow = false,
             currentRamadanDay = 0,
-            daysRemaining = daysDiff,
-            hoursRemaining = hoursLeftToday,
-            minutesRemaining = minsLeftToday,
+            daysRemaining = daysLeft,
+            hoursRemaining = hoursLeft,
+            minutesRemaining = minsLeft,
+            secondsRemaining = secsLeft,
             targetHijriYear = targetYear,
             expectedDateBn = dateBn,
             expectedDateEn = dateEn

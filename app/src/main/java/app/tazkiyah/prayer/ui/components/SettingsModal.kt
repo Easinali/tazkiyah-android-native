@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tazkiyah.prayer.data.calculation.PrayerCalcMethod
 import app.tazkiyah.prayer.data.local.L10n
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.ui.theme.AppThemeMode
@@ -35,6 +36,10 @@ fun SettingsModal(
     onThemeChange: (AppThemeMode) -> Unit,
     currentLanguage: Lang,
     onLanguageChange: (Lang) -> Unit,
+    currentMadhhab: String,
+    onMadhhabChange: (String) -> Unit,
+    currentCalcMethod: PrayerCalcMethod,
+    onCalcMethodChange: (PrayerCalcMethod) -> Unit,
     onDismiss: () -> Unit
 ) {
     val appColors = LocalAppColors.current
@@ -42,7 +47,6 @@ fun SettingsModal(
     val context = LocalContext.current
 
     var selectedTheme by remember(currentTheme) { mutableStateOf(currentTheme) }
-    var selectedMadhhabIsHanafi by remember { mutableStateOf(true) }
     var quranFontSize by remember { mutableFloatStateOf(24f) }
     var hijriOffset by remember { mutableIntStateOf(0) }
     val prefs = remember { context.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE) }
@@ -162,31 +166,112 @@ fun SettingsModal(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = appColors.surface)
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(L10n.tr(currentLanguage, "মাযহাব ও হিসাব পদ্ধতি", "Madhhab & Calculation Method"), fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selectedMadhhabIsHanafi = !selectedMadhhabIsHanafi }
-                            .padding(vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(L10n.tr(currentLanguage, "আসরের ওয়াক্তের মাযহাব:", "Asr Madhhab:"), fontSize = 13.sp, fontFamily = font, color = appColors.textSecondary)
-                        Text(
-                            if (selectedMadhhabIsHanafi) L10n.tr(currentLanguage, "হানাফী (Hanafi)", "Hanafi")
-                            else L10n.tr(currentLanguage, "শাফেয়ী / সাধারণ", "Shafi'i / Standard"),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = font,
-                            color = appColors.primary
+
+                    Text(L10n.tr(currentLanguage, "আসরের ওয়াক্তের মাযহাব:", "Asr Madhhab:"), fontSize = 12.sp, fontFamily = font, color = appColors.textSecondary)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ThemeOptionRow(
+                            title = L10n.tr(currentLanguage, "হানাফী", "Hanafi"),
+                            isSelected = currentMadhhab == "hanafi",
+                            icon = Icons.Filled.Mosque,
+                            onClick = { onMadhhabChange("hanafi") },
+                            appColors = appColors,
+                            font = font,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ThemeOptionRow(
+                            title = L10n.tr(currentLanguage, "শাফেয়ী / সাধারণ", "Shafi'i / Standard"),
+                            isSelected = currentMadhhab != "hanafi",
+                            icon = Icons.Filled.Mosque,
+                            onClick = { onMadhhabChange("shafi") },
+                            appColors = appColors,
+                            font = font,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Text(L10n.tr(currentLanguage, "হিসাব পদ্ধতি:", "Calculation Method:"), fontSize = 12.sp, fontFamily = font, color = appColors.textSecondary)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ThemeOptionRow(
+                            title = L10n.tr(currentLanguage, "করাচি পদ্ধতি", "Karachi"),
+                            isSelected = currentCalcMethod == PrayerCalcMethod.KARACHI,
+                            icon = Icons.Filled.CalendarToday,
+                            onClick = { onCalcMethodChange(PrayerCalcMethod.KARACHI) },
+                            appColors = appColors,
+                            font = font,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ThemeOptionRow(
+                            title = L10n.tr(currentLanguage, "ইসলামি ফাউন্ডেশন বাংলাদেশ", "Islamic Foundation BD"),
+                            isSelected = currentCalcMethod == PrayerCalcMethod.ISLAMIC_FOUNDATION_BD,
+                            icon = Icons.Filled.CalendarToday,
+                            onClick = { onCalcMethodChange(PrayerCalcMethod.ISLAMIC_FOUNDATION_BD) },
+                            appColors = appColors,
+                            font = font,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                     Text(
-                        L10n.tr(currentLanguage, "হিসাব পদ্ধতি: করাচি / ইসলামিক ফাউন্ডেশন বাংলাদেশ", "Calculation Method: Karachi / Islamic Foundation Bangladesh"),
-                        fontSize = 12.sp,
+                        L10n.tr(
+                            currentLanguage,
+                            "দুটি পদ্ধতিই একই সৌর কোণ ব্যবহার করে; পার্থক্য শুধু ইসলামি ফাউন্ডেশন বাংলাদেশের জেলাভিত্তিক সংশোধনী প্রয়োগে।",
+                            "Both use the same solar angles; the difference is whether the Islamic Foundation Bangladesh per-district correction minutes are applied."
+                        ),
+                        fontSize = 11.sp,
                         fontFamily = font,
                         color = appColors.textSecondary
+                    )
+                }
+            }
+
+            // Hadith offline download: which networks may be used
+            var hadithAnyNetwork by remember {
+                mutableStateOf(app.tazkiyah.prayer.data.work.HadithPreloadWorker.isAnyNetworkAllowed(context))
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = appColors.surface)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        L10n.tr(currentLanguage, "হাদিস অফলাইন ডাউনলোড", "Hadith offline download"),
+                        fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = font, color = appColors.text
+                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ThemeOptionRow(
+                            title = L10n.tr(currentLanguage, "শুধু ওয়াই-ফাই", "Wi-Fi only"),
+                            isSelected = !hadithAnyNetwork,
+                            icon = Icons.Filled.CalendarToday,
+                            onClick = {
+                                hadithAnyNetwork = false
+                                app.tazkiyah.prayer.data.work.HadithPreloadWorker.setAnyNetworkAllowed(context, false)
+                            },
+                            appColors = appColors,
+                            font = font,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ThemeOptionRow(
+                            title = L10n.tr(currentLanguage, "মোবাইল ডেটাসহ", "Including mobile data"),
+                            isSelected = hadithAnyNetwork,
+                            icon = Icons.Filled.CalendarToday,
+                            onClick = {
+                                hadithAnyNetwork = true
+                                app.tazkiyah.prayer.data.work.HadithPreloadWorker.setAnyNetworkAllowed(context, true)
+                            },
+                            appColors = appColors,
+                            font = font,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Text(
+                        L10n.tr(
+                            currentLanguage,
+                            "ইন্টারনেট থাকলে ব্যাকগ্রাউন্ডে সব হাদিস ডাউনলোড হয়ে ফোনে থাকে, তাই পরে অফলাইনেও পড়া যায়। ডেটা বেশি লাগতে পারে, তাই ডিফল্ট শুধু ওয়াই-ফাই।",
+                            "With internet, all hadith are downloaded in the background and kept on the phone for offline reading. This can use a lot of data, so the default is Wi-Fi only."
+                        ),
+                        fontSize = 11.sp, fontFamily = font, color = appColors.textSecondary
                     )
                 }
             }
@@ -321,10 +406,11 @@ private fun ThemeOptionRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
     appColors: app.tazkiyah.prayer.ui.theme.CustomColors,
-    font: androidx.compose.ui.text.font.FontFamily
+    font: androidx.compose.ui.text.font.FontFamily,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(if (isSelected) appColors.primary.copy(alpha = 0.12f) else appColors.surface2)

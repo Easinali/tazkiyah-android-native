@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.tazkiyah.prayer.data.calculation.PrayerCalcMethod
 import app.tazkiyah.prayer.data.calculation.SolarCalculationEngine
 import app.tazkiyah.prayer.data.local.Lang
 import app.tazkiyah.prayer.data.local.LanguageManager
@@ -38,7 +39,9 @@ data class HomeUiState(
     val inspiration: DailyInspiration = InspirationsRepository.getTodayInspiration(Calendar.getInstance()),
     val ramadanCountdown: RamadanCountdownInfo = SolarCalculationEngine.getRamadanCountdown(Calendar.getInstance()),
     val themeMode: AppThemeMode = AppThemeMode.LIGHT,
-    val language: Lang = Lang.BN
+    val language: Lang = Lang.BN,
+    val calcMethod: PrayerCalcMethod = PrayerCalcMethod.ISLAMIC_FOUNDATION_BD,
+    val madhhab: String = "hanafi"
 )
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
@@ -50,7 +53,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val initialDistrict = DistrictsRepository.districts.find { it.id == savedDistrictId }
             ?: DistrictsRepository.defaultDistrict
         val now = Calendar.getInstance()
-        val initialSchedule = SolarCalculationEngine.calculatePrayerTimes(now, initialDistrict)
+        val initialMethod = PrayerCalcMethod.fromId(prefs.getString("prayer_calc_method", null))
+        val initialMadhhab = prefs.getString("prayer_madhhab", "hanafi") ?: "hanafi"
+        val initialSchedule = SolarCalculationEngine.calculatePrayerTimes(now, initialDistrict, madhhab = initialMadhhab, method = initialMethod)
         val initialTheme = when (prefs.getString("app_theme", AppThemeMode.LIGHT.name)) {
             AppThemeMode.DARK.name -> AppThemeMode.DARK
             AppThemeMode.NIGHT_RED.name -> AppThemeMode.NIGHT_RED
@@ -65,7 +70,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             inspiration = InspirationsRepository.getTodayInspiration(now),
             ramadanCountdown = SolarCalculationEngine.getRamadanCountdown(now),
             themeMode = initialTheme,
-            language = LanguageManager.getLang(application)
+            language = LanguageManager.getLang(application),
+            calcMethod = initialMethod,
+            madhhab = initialMadhhab
         )
     })
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -91,7 +98,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun selectDistrict(district: District) {
         prefs.edit().putString("selected_district_id", district.id).apply()
         _uiState.update { state ->
-            val newSchedule = SolarCalculationEngine.calculatePrayerTimes(state.selectedDate, district)
+            val newSchedule = SolarCalculationEngine.calculatePrayerTimes(state.selectedDate, district, madhhab = state.madhhab, method = state.calcMethod)
             val newNext = SolarCalculationEngine.getNextPrayer(newSchedule.prayers, state.now)
             state.copy(
                 district = district,
@@ -106,7 +113,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val nextCal = (state.selectedDate.clone() as Calendar).apply {
                 add(Calendar.DAY_OF_MONTH, daysOffset)
             }
-            val newSchedule = SolarCalculationEngine.calculatePrayerTimes(nextCal, state.district)
+            val newSchedule = SolarCalculationEngine.calculatePrayerTimes(nextCal, state.district, madhhab = state.madhhab, method = state.calcMethod)
             val newDateInfo = SolarCalculationEngine.getIslamicAndBanglaDate(nextCal)
             val newInspiration = InspirationsRepository.getTodayInspiration(nextCal)
             state.copy(
@@ -114,6 +121,32 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 schedule = newSchedule,
                 dateInfo = newDateInfo,
                 inspiration = newInspiration
+            )
+        }
+    }
+
+    fun setCalcMethod(method: PrayerCalcMethod) {
+        prefs.edit().putString("prayer_calc_method", method.id).apply()
+        _uiState.update { state ->
+            val newSchedule = SolarCalculationEngine.calculatePrayerTimes(state.selectedDate, state.district, madhhab = state.madhhab, method = method)
+            val newNext = SolarCalculationEngine.getNextPrayer(newSchedule.prayers, state.now)
+            state.copy(
+                calcMethod = method,
+                schedule = newSchedule,
+                nextPrayerInfo = newNext
+            )
+        }
+    }
+
+    fun setMadhhab(madhhab: String) {
+        prefs.edit().putString("prayer_madhhab", madhhab).apply()
+        _uiState.update { state ->
+            val newSchedule = SolarCalculationEngine.calculatePrayerTimes(state.selectedDate, state.district, madhhab = madhhab, method = state.calcMethod)
+            val newNext = SolarCalculationEngine.getNextPrayer(newSchedule.prayers, state.now)
+            state.copy(
+                madhhab = madhhab,
+                schedule = newSchedule,
+                nextPrayerInfo = newNext
             )
         }
     }

@@ -57,6 +57,15 @@ object NotificationHelper {
             .edit().putBoolean(KEY_ADHAN_AUDIO, enabled).apply()
     }
 
+    // The real app logo (colour artwork) is shown as the large icon inside the
+    // notification; the status bar itself gets the monochrome ic_notification.
+    private fun appLogoBitmap(context: Context): android.graphics.Bitmap? = try {
+        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+        android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.app_logo, opts)
+    } catch (_: Exception) {
+        null
+    }
+
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -97,7 +106,9 @@ object NotificationHelper {
         )
 
         val notif = NotificationCompat.Builder(context, CHANNEL_DAILY)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
+            .setLargeIcon(appLogoBitmap(context))
             .setContentTitle(title)
             .setContentText(ayahStr)
             .setStyle(NotificationCompat.BigTextStyle().bigText(fullBody))
@@ -126,7 +137,9 @@ object NotificationHelper {
         )
 
         val notif = NotificationCompat.Builder(context, CHANNEL_PRAYER)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
+            .setLargeIcon(appLogoBitmap(context))
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tapIntent)
@@ -178,7 +191,10 @@ class DailyAndWaqtAlertWorker(
             .getString("selected_district_id", null)
         val district = DistrictsRepository.districts.find { it.id == savedDistrictId }
             ?: DistrictsRepository.defaultDistrict
-        val schedule = SolarCalculationEngine.calculatePrayerTimes(now, district)
+        val calcMethod = app.tazkiyah.prayer.data.calculation.PrayerCalcMethod.fromId(
+            applicationContext.getSharedPreferences("tazkiyah_prefs", Context.MODE_PRIVATE).getString("prayer_calc_method", null)
+        )
+        val schedule = SolarCalculationEngine.calculatePrayerTimes(now, district, method = calcMethod)
         val curMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
         for (p in schedule.prayers) {
             if (curMin in p.rawMinutes..(p.rawMinutes + 14)) {

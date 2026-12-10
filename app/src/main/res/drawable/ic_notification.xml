@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Status-bar / notification small icon.
+    Android keeps only the alpha channel of a notification small icon and
+    paints it flat, so this must be a plain white silhouette on transparent.
+    Reusing the launcher foreground here showed an unrelated crescent-and-star
+    instead of the Tazkiyah mark. This is a simplified silhouette of the real
+    logo (app_logo.png): a crescent above a mosque dome/arch.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Crescent: circle A minus circle B (B lies fully inside A) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M6,8 A6,6 0 1,0 18,8 A6,6 0 1,0 6,8 Z M9,7.5 A4,4 0 1,0 17,7.5 A4,4 0 1,0 9,7.5 Z" />
+
+    <!-- Dome / arch -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,16 C8.5,16 5,18.5 5,21 L5,21.5 C5,22.3 5.7,23 6.5,23 L17.5,23 C18.3,23 19,22.3 19,21.5 L19,21 C19,18.5 15.5,16 12,16 Z" />
+</vector>

@@ -10,6 +10,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.File
+import java.security.MessageDigest
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
@@ -155,9 +157,11 @@ object HadithRepository {
                 else -> book.apiEdition
             }
             val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/sections/$targetSection.min.json"
-            var primaryJson = httpGet(primaryUrl)
+            var primaryJson = httpGetCached(context, primaryUrl)
+            var textLangCode = when (lang) { Lang.BN -> "bn"; Lang.UR -> "ur"; else -> "en" }
             if (primaryJson == null && lang == Lang.UR && book.engEdition.isNotBlank()) {
-                primaryJson = httpGet("https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.engEdition}/sections/$targetSection.min.json")
+                textLangCode = "en"
+                primaryJson = httpGetCached(context, "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.engEdition}/sections/$targetSection.min.json")
             }
             if (primaryJson == null) throw Exception("Failed to download Hadiths")
             val primaryRoot = JSONObject(primaryJson)
@@ -168,7 +172,7 @@ object HadithRepository {
             if (book.araEdition.isNotBlank()) {
                 try {
                     val arUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.araEdition}/sections/$targetSection.min.json"
-                    val arJson = httpGet(arUrl)
+                    val arJson = httpGetCached(context, arUrl)
                     if (arJson != null) {
                         val arArray = JSONObject(arJson).optJSONArray("hadiths") ?: JSONArray()
                         for (i in 0 until arArray.length()) {
@@ -188,7 +192,7 @@ object HadithRepository {
                 if (lang == Lang.BN && book.engEdition.isNotBlank()) {
                     try {
                         val enUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.engEdition}/sections/$targetSection.min.json"
-                        val enJson = httpGet(enUrl)
+                        val enJson = httpGetCached(context, enUrl)
                         if (enJson != null) {
                             val enArray = JSONObject(enJson).optJSONArray("hadiths") ?: JSONArray()
                             for (i in 0 until enArray.length()) {
@@ -252,7 +256,8 @@ object HadithRepository {
                         en = if (lang != Lang.BN) primaryBody else fallbackEn,
                         grade = grade,
                         referenceBn = "${book.nameBn}: $hadithNum, অধ্যায়: ${chapter.chapterNo}",
-                        referenceEn = "${book.nameEn}: $hadithNum, Chapter: ${chapter.chapterNo}"
+                        referenceEn = "${book.nameEn}: $hadithNum, Chapter: ${chapter.chapterNo}",
+                        textLang = textLangCode
                     )
                 )
             }
@@ -287,7 +292,7 @@ object HadithRepository {
             val useEnglish = lang != Lang.BN && book.engEdition.isNotBlank()
             val edition = if (useEnglish) book.engEdition else book.apiEdition
             val primaryUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/$hadithNumber.min.json"
-            val primaryJson = httpGet(primaryUrl) ?: throw Exception("Failed to fetch hadith #$hadithNumber")
+            val primaryJson = httpGetCached(context, primaryUrl) ?: throw Exception("Failed to fetch hadith #$hadithNumber")
             val primaryRoot = JSONObject(primaryJson)
             val hObj = primaryRoot.optJSONArray("hadiths")?.optJSONObject(0) ?: primaryRoot
 
@@ -295,7 +300,7 @@ object HadithRepository {
             if (book.araEdition.isNotBlank()) {
                 try {
                     val arUrl = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.araEdition}/$hadithNumber.min.json"
-                    val arJson = httpGet(arUrl)
+                    val arJson = httpGetCached(context, arUrl)
                     if (arJson != null) {
                         val arRoot = JSONObject(arJson)
                         arText = arRoot.optJSONArray("hadiths")?.optJSONObject(0)?.optString("text", "") ?: arRoot.optString("text", "")
@@ -333,7 +338,8 @@ object HadithRepository {
                 grade = hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.BN) "সহীহ" else "Sahih")
                     ?: if (lang == Lang.BN) "সহীহ" else "Sahih",
                 referenceBn = "${book.nameBn}: $hadithNumber",
-                referenceEn = "${book.nameEn}: $hadithNumber"
+                referenceEn = "${book.nameEn}: $hadithNumber",
+                textLang = if (lang == Lang.BN) "bn" else "en"
             )
             Result.success(item)
         } catch (e: Exception) {
@@ -341,16 +347,105 @@ object HadithRepository {
         }
     }
 
-    private fun httpGet(urlStr: String): String? {
+    // ---- Offline cache -------------------------------------------------
+    // Hadith texts never change, so every downloaded section file is kept on disk
+    // and reused forever. This is what makes chapters readable offline and what
+    // the background preload (HadithPreloadWorker) fills in.
+
+    private fun cacheFile(context: Context, url: String): File {
+        val dir = File(context.filesDir, "hadith_cache").apply { mkdirs() }
+        val key = MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+        return File(dir, key)
+    }
+
+    private fun httpGetCached(context: Context, urlStr: String): String? {
+        val file = cacheFile(context, urlStr)
+        val miss = File(file.path + ".miss")
+        if (file.exists() && file.length() > 0) {
+            try {
+                return file.readText(Charsets.UTF_8)
+            } catch (_: Exception) {
+                file.delete()
+            }
+        }
+        if (miss.exists()) return null
+
+        val (code, body) = httpFetch(urlStr)
+        if (body != null) {
+            // Never cache a truncated download: it must parse as JSON.
+            val valid = try { JSONObject(body); true } catch (_: Exception) { false }
+            if (!valid) return null
+            try {
+                val tmp = File(file.path + ".tmp")
+                tmp.writeText(body, Charsets.UTF_8)
+                if (!tmp.renameTo(file)) tmp.delete()
+            } catch (_: Exception) {}
+            return body
+        }
+        // A 404 means this edition/section does not exist (e.g. no Urdu edition): remember
+        // that so it is not requested again on every visit.
+        if (code == 404) {
+            try { miss.writeText("404") } catch (_: Exception) {}
+        }
+        return null
+    }
+
+    // True when the file is already on disk (checked without reading it) or downloads now.
+    private fun ensureCached(context: Context, url: String): Boolean {
+        val f = cacheFile(context, url)
+        if (f.exists() && f.length() > 0) return true
+        return httpGetCached(context, url) != null
+    }
+
+    fun cachedBytes(context: Context): Long =
+        File(context.filesDir, "hadith_cache").listFiles()?.sumOf { it.length() } ?: 0L
+
+    private fun primaryEdition(book: HadithBook, lang: Lang): String = when {
+        lang == Lang.BN -> book.apiEdition
+        lang == Lang.UR -> "urd-${book.id}"
+        book.engEdition.isNotBlank() -> book.engEdition
+        else -> book.apiEdition
+    }
+
+    private fun sectionUrl(edition: String, section: Int) =
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition/sections/$section.min.json"
+
+    /**
+     * Downloads (or confirms already cached) the section files one chapter needs for
+     * [lang] plus its Arabic text. Returns false only when the primary text could not
+     * be obtained because the network failed.
+     */
+    suspend fun prefetchChapter(
+        context: Context,
+        book: HadithBook,
+        chapter: HadithChapter,
+        lang: Lang
+    ): Boolean = withContext(Dispatchers.IO) {
+        val section = chapter.sectionNo
+        val primaryUrl = sectionUrl(primaryEdition(book, lang), section)
+        var ok = ensureCached(context, primaryUrl)
+        // "Cannot be fetched" and "does not exist" must be told apart: a 404 leaves a .miss marker.
+        val primaryMissing = File(cacheFile(context, primaryUrl).path + ".miss").exists()
+        if (!ok && lang == Lang.UR && book.engEdition.isNotBlank()) {
+            ok = ensureCached(context, sectionUrl(book.engEdition, section))
+        }
+        if (book.araEdition.isNotBlank()) {
+            ensureCached(context, sectionUrl(book.araEdition, section))
+        }
+        ok || primaryMissing
+    }
+
+    private fun httpFetch(urlStr: String): Pair<Int, String?> {
         var connection: HttpURLConnection? = null
         return try {
             val url = URL(urlStr)
             connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
             connection.connectTimeout = 8000
-            connection.readTimeout = 8000
+            connection.readTimeout = 15000
             connection.setRequestProperty("User-Agent", "Tazkiyah-Android")
-            if (connection.responseCode in 200..299) {
+            val code = connection.responseCode
+            if (code in 200..299) {
                 val reader = BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8))
                 val sb = java.lang.StringBuilder()
                 var line: String?
@@ -358,12 +453,12 @@ object HadithRepository {
                     sb.append(line)
                 }
                 reader.close()
-                sb.toString()
+                code to sb.toString()
             } else {
-                null
+                code to null
             }
         } catch (e: Exception) {
-            null
+            0 to null
         } finally {
             connection?.disconnect()
         }

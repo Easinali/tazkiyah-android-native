@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accent tint for the notification small icon; matches the logo's green. -->
+    <color name="notification_accent">#0E6B5C</color>
+</resources>

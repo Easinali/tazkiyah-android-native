@@ -48,5 +48,8 @@ data class HadithItem(
     val en: String = "",
     val grade: String = "সহীহ",
     val referenceBn: String = "",
-    val referenceEn: String = ""
+    val referenceEn: String = "",
+    // Language the hadith text itself is actually written in: "bn", "ur" or "en".
+    // Used to pick a font that matches the script of the text, not just the UI language.
+    val textLang: String = ""
 )
