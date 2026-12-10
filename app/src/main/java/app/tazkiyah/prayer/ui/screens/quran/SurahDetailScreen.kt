@@ -172,11 +172,11 @@ fun SurahDetailScreen(
                 finalVerses = bundled
             }
 
-            val displayVerses = if (surah.number == 1 && finalVerses.isNotEmpty() && finalVerses.first().ar.contains("بِسْمِ")) {
-                finalVerses.drop(1).mapIndexed { idx, v -> v.copy(num = idx + 1) }
-            } else {
-                finalVerses
-            }
+            // Surah Al-Fatiha: Bismillah IS Ayah 1, so it must be shown as
+            // verse 1 (total 7). Do NOT drop it. In every other surah the
+            // bundled verses do not contain Bismillah as a verse — it is
+            // shown separately as the header below (except Surah 9).
+            val displayVerses = finalVerses
 
             withContext(Dispatchers.Main) {
                 verses = displayVerses
@@ -374,7 +374,9 @@ fun SurahDetailScreen(
             }
         }
 
-        if (surah.number != 9) {
+        // Bismillah header for all surahs except At-Tawbah (9, no Bismillah)
+        // and Al-Fatiha (1, where Bismillah is already Ayah 1 in the list).
+        if (surah.number != 9 && surah.number != 1) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
