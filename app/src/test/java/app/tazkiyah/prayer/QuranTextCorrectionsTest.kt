@@ -26,7 +26,9 @@ class QuranTextCorrectionsTest {
         loadSurahs().getJSONObject(surah - 1).getJSONArray("verses").getJSONObject(ayah - 1).getString("ar")
 
     // Letters only, so the check ignores which diacritic convention the file uses.
-    private fun letters(text: String) = text.filter { it in '\u0621'..'\u064A' || it == '\u0671' }
+    private fun letters(text: String) = text
+        .filter { it in '\u0621'..'\u064A' || it == '\u0671' }
+        .replace('\u0622', '\u0627')
 
     @Test
     fun ayahOneOfSurahsOtherThanFatihaDoesNotStartWithBismillah() {
