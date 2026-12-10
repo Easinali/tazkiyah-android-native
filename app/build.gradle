@@ -4,14 +4,25 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// Release signing: optional, from keystore.properties at project root.
+// Copy keystore.properties.template -> keystore.properties and fill it in.
+// The file is gitignored and must NEVER be committed. Without it the
+// release build still succeeds (unsigned bundle, for CI verification).
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
 android {
     namespace 'app.tazkiyah.prayer'
-    compileSdk 35
+    // Play Store (from 31 Aug 2026) requires new apps to target API 36.
+    compileSdk 36
 
     defaultConfig {
         applicationId "app.tazkiyah.prayer"
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode 1
         versionName "1.0.0"
 
@@ -21,8 +32,20 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
