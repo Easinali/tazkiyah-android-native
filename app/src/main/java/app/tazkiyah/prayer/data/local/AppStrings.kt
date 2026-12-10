@@ -342,7 +342,7 @@ object AppStrings {
         "Towards East" to Multi("पूर्व की ओर", "مشرق کی طرف", "به سمت شرق"),
         "Towards South-East" to Multi("दक्षिण-पूर्व की ओर", "جنوب مشرق کی طرف", "به سمت جنوب شرقی"),
         "Towards South" to Multi("दक्षिण की ओर", "جنوب کی طرف", "به سمت جنوب"),
-        "Towards North" to Multi("उत्तर की ओर", "شمال کی طرف", "به سمت شمال")
+        "Towards North" to Multi("उत्तर की ओर", "شمال کی طرف", "به سمت شمال"),
         "Continue reading" to Multi("पढ़ना जारी रखें", "پڑھنا جاری رکھیں", "ادامه مطالعه"),
         "Pinned" to Multi("पिन किया हुआ", "پن کیا ہوا", "سنجاق‌شده"),
         "Bookmarks" to Multi("बुकमार्क", "بُک مارکس", "نشانک‌ها"),
