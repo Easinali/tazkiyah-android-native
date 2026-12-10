@@ -233,15 +233,17 @@ object HadithRepository {
 
                 val arabicText = (arMap[hadithNum] ?: "").trim()
                 val primaryBody = body.ifBlank { rawText }
-                val fallbackEn = if (primaryBody.isBlank() && lang == Lang.BN) getEnFallback()[hadithNum].orEmpty() else ""
 
-                // Skip completely empty placeholder entries (no Arabic and no translation)
-                if (arabicText.isBlank() && primaryBody.isBlank() && fallbackEn.isBlank()) {
+                // In Bengali mode, never mix untranslated English cross-reference entries into Bengali chapters.
+                if (lang == Lang.BN && primaryBody.isBlank()) {
+                    continue
+                }
+                if (arabicText.isBlank() && primaryBody.isBlank()) {
                     continue
                 }
 
-                val grade = item.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.BN) "সহীহ" else "Sahih")
-                    ?: if (lang == Lang.BN) "সহীহ" else "Sahih"
+                val rawGrade = item.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", "") ?: ""
+                val grade = localizeGrade(rawGrade, lang)
 
                 resultList.add(
                     HadithItem(
@@ -253,7 +255,7 @@ object HadithRepository {
                         narratorEn = narratorEn,
                         ar = arabicText,
                         bn = if (lang == Lang.BN) primaryBody else "",
-                        en = if (lang != Lang.BN) primaryBody else fallbackEn,
+                        en = if (lang != Lang.BN) primaryBody else "",
                         grade = grade,
                         referenceBn = "${book.nameBn}: $hadithNum, অধ্যায়: ${chapter.chapterNo}",
                         referenceEn = "${book.nameEn}: $hadithNum, Chapter: ${chapter.chapterNo}",
@@ -335,8 +337,10 @@ object HadithRepository {
                 ar = arText,
                 bn = if (lang == Lang.BN) body.ifBlank { text } else "",
                 en = if (lang != Lang.BN) body.ifBlank { text } else "",
-                grade = hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", if (lang == Lang.BN) "সহীহ" else "Sahih")
-                    ?: if (lang == Lang.BN) "সহীহ" else "Sahih",
+                grade = localizeGrade(
+                    hObj.optJSONArray("grades")?.optJSONObject(0)?.optString("grade", "") ?: "",
+                    lang
+                ),
                 referenceBn = "${book.nameBn}: $hadithNumber",
                 referenceEn = "${book.nameEn}: $hadithNumber",
                 textLang = if (lang == Lang.BN) "bn" else "en"
@@ -344,6 +348,28 @@ object HadithRepository {
             Result.success(item)
         } catch (e: Exception) {
             if (local != null) Result.success(local) else Result.failure(e)
+        }
+    }
+
+    private fun localizeGrade(rawGrade: String, lang: Lang): String {
+        val trimmed = rawGrade.trim()
+        if (lang != Lang.BN) return trimmed.ifBlank { "Sahih" }
+        if (trimmed.isBlank()) return "সহীহ"
+        return when (trimmed.lowercase()) {
+            "sahih" -> "সহীহ"
+            "sahih - bukhari and muslim" -> "সহীহ (বুখারী ও মুসলিম)"
+            "isnad sahih" -> "সহীহ সনদ"
+            "sahih lighairihi" -> "সহীহ লিগাইরিহি"
+            "hasan" -> "হাসান"
+            "hasan sahih" -> "হাসান সহীহ"
+            "hasan lighairihi" -> "হাসান লিগাইরিহি"
+            "daif", "da'if" -> "যঈফ"
+            "daif jiddan", "da'if jiddan" -> "অত্যন্ত যঈফ"
+            "mawdu", "maudu" -> "মাওযূ"
+            else -> if (trimmed.contains("Sahih", ignoreCase = true)) "সহীহ"
+            else if (trimmed.contains("Hasan", ignoreCase = true)) "হাসান"
+            else if (trimmed.contains("Daif", ignoreCase = true) || trimmed.contains("Da'if", ignoreCase = true)) "যঈফ"
+            else trimmed
         }
     }
 

@@ -172,8 +172,14 @@ fun SurahDetailScreen(
                 finalVerses = bundled
             }
 
+            val displayVerses = if (surah.number == 1 && finalVerses.isNotEmpty() && finalVerses.first().ar.contains("بِسْمِ")) {
+                finalVerses.drop(1).mapIndexed { idx, v -> v.copy(num = idx + 1) }
+            } else {
+                finalVerses
+            }
+
             withContext(Dispatchers.Main) {
-                verses = finalVerses
+                verses = displayVerses
                 englishNotice = notice
                 isLoading = false
             }
@@ -368,7 +374,7 @@ fun SurahDetailScreen(
             }
         }
 
-        if (surah.number != 1 && surah.number != 9) {
+        if (surah.number != 9) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
